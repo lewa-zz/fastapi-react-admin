@@ -5,6 +5,8 @@ description = "Work Inspection Request 台账管理：多 DC 合并的 WIR 提�
 author = "rico"
 tags = ["other"]
 database = ["mysql", "postgresql", "sqlserver"]
+# 审批流（wir 的 WIR 审批流程接在 workflow 的 handler 注册表上）
+depends_on = ["workflow"]
 
 [app]
 extend = "admin"

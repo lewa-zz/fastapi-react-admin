@@ -1,0 +1,16 @@
+[plugin]
+summary = "工单任务示例"
+version = "0.1.0"
+description = "流程引擎接入示例：工单任务（业务审批），演示定义流程 / 发起 / 填表单 / 审核 / 结束回调"
+author = "rico"
+tags = ["other"]
+database = ["mysql", "postgresql", "sqlserver"]
+# 流程引擎：工单审批流的 handler 挂在 workflow 的注册表上
+depends_on = ["workflow"]
+
+[app]
+extend = "admin"
+
+[api.work_order]
+prefix = "/work-orders"
+tags = "工单任务示例"

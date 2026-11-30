@@ -40,6 +40,7 @@ import { Route as AuthPluginsConfigRouteImport } from './routes/_auth/plugins/co
 import { Route as AuthPluginsDictRouteImport } from './routes/_auth/plugins/dict'
 import { Route as AuthPluginsNoticeRouteImport } from './routes/_auth/plugins/notice'
 import { Route as AuthProjectWirRouteImport } from './routes/_auth/project/wir'
+import { Route as AuthProjectWorkOrderRouteImport } from './routes/_auth/project/work-order'
 import { Route as AuthSandboxComponentsRouteImport } from './routes/_auth/sandbox/components'
 import { Route as AuthSandboxQueryRouteImport } from './routes/_auth/sandbox/query'
 import { Route as AuthSandboxTableRouteImport } from './routes/_auth/sandbox/table'
@@ -213,6 +214,11 @@ const AuthProjectWirRoute = AuthProjectWirRouteImport.update({
   path: '/project/wir',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthProjectWorkOrderRoute = AuthProjectWorkOrderRouteImport.update({
+  id: '/project/work-order',
+  path: '/project/work-order',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthSandboxComponentsRoute = AuthSandboxComponentsRouteImport.update({
   id: '/sandbox/components',
   path: '/sandbox/components',
@@ -340,6 +346,7 @@ export interface FileRoutesByFullPath {
   '/plugins/dict': typeof AuthPluginsDictRoute
   '/plugins/notice': typeof AuthPluginsNoticeRoute
   '/project/wir': typeof AuthProjectWirRoute
+  '/project/work-order': typeof AuthProjectWorkOrderRoute
   '/sandbox/components': typeof AuthSandboxComponentsRoute
   '/sandbox/query': typeof AuthSandboxQueryRoute
   '/sandbox/table': typeof AuthSandboxTableRoute
@@ -390,6 +397,7 @@ export interface FileRoutesByTo {
   '/plugins/dict': typeof AuthPluginsDictRoute
   '/plugins/notice': typeof AuthPluginsNoticeRoute
   '/project/wir': typeof AuthProjectWirRoute
+  '/project/work-order': typeof AuthProjectWorkOrderRoute
   '/sandbox/components': typeof AuthSandboxComponentsRoute
   '/sandbox/query': typeof AuthSandboxQueryRoute
   '/sandbox/table': typeof AuthSandboxTableRoute
@@ -443,6 +451,7 @@ export interface FileRoutesById {
   '/_auth/plugins/dict': typeof AuthPluginsDictRoute
   '/_auth/plugins/notice': typeof AuthPluginsNoticeRoute
   '/_auth/project/wir': typeof AuthProjectWirRoute
+  '/_auth/project/work-order': typeof AuthProjectWorkOrderRoute
   '/_auth/sandbox/components': typeof AuthSandboxComponentsRoute
   '/_auth/sandbox/query': typeof AuthSandboxQueryRoute
   '/_auth/sandbox/table': typeof AuthSandboxTableRoute
@@ -495,6 +504,7 @@ export interface FileRouteTypes {
     | '/plugins/dict'
     | '/plugins/notice'
     | '/project/wir'
+    | '/project/work-order'
     | '/sandbox/components'
     | '/sandbox/query'
     | '/sandbox/table'
@@ -545,6 +555,7 @@ export interface FileRouteTypes {
     | '/plugins/dict'
     | '/plugins/notice'
     | '/project/wir'
+    | '/project/work-order'
     | '/sandbox/components'
     | '/sandbox/query'
     | '/sandbox/table'
@@ -597,6 +608,7 @@ export interface FileRouteTypes {
     | '/_auth/plugins/dict'
     | '/_auth/plugins/notice'
     | '/_auth/project/wir'
+    | '/_auth/project/work-order'
     | '/_auth/sandbox/components'
     | '/_auth/sandbox/query'
     | '/_auth/sandbox/table'
@@ -844,6 +856,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthProjectWirRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/project/work-order': {
+      id: '/_auth/project/work-order'
+      path: '/project/work-order'
+      fullPath: '/project/work-order'
+      preLoaderRoute: typeof AuthProjectWorkOrderRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/sandbox/components': {
       id: '/_auth/sandbox/components'
       path: '/sandbox/components'
@@ -1007,6 +1026,7 @@ interface AuthRouteChildren {
   AuthPluginsDictRoute: typeof AuthPluginsDictRoute
   AuthPluginsNoticeRoute: typeof AuthPluginsNoticeRoute
   AuthProjectWirRoute: typeof AuthProjectWirRoute
+  AuthProjectWorkOrderRoute: typeof AuthProjectWorkOrderRoute
   AuthSandboxComponentsRoute: typeof AuthSandboxComponentsRoute
   AuthSandboxQueryRoute: typeof AuthSandboxQueryRoute
   AuthSandboxTableRoute: typeof AuthSandboxTableRoute
@@ -1055,6 +1075,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthPluginsDictRoute: AuthPluginsDictRoute,
   AuthPluginsNoticeRoute: AuthPluginsNoticeRoute,
   AuthProjectWirRoute: AuthProjectWirRoute,
+  AuthProjectWorkOrderRoute: AuthProjectWorkOrderRoute,
   AuthSandboxComponentsRoute: AuthSandboxComponentsRoute,
   AuthSandboxQueryRoute: AuthSandboxQueryRoute,
   AuthSandboxTableRoute: AuthSandboxTableRoute,

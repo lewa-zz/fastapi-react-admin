@@ -3,6 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Path, Query, Request, UploadFile
 from fastapi.responses import Response
 
+import backend.plugin.wir.handler  # ruff: ignore[unused-import]  # 注册 WirHandler 到 workflow（副作用 import）
+
 from backend.app.admin.schema.data_import import (
     ImportCommitDetail,
     ImportCommitParam,

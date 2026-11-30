@@ -20,6 +20,6 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/_auth/project/pm/materials")({
   validateSearch: searchSchema,
   beforeLoad: requirePerm("pm:material:list"),
-  staticData: { title: "材料" },
+  staticData: { title: "材料管理" },
   component: () => null,
 })

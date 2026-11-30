@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from math import ceil
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Annotated, Any, Generic, TypeVar
 
 from fastapi import Depends, Query
 from fastapi_pagination import pagination_ctx
@@ -11,6 +11,9 @@ from fastapi_pagination.cursor import CursorParams
 from fastapi_pagination.ext.sqlalchemy import apaginate
 from fastapi_pagination.links.bases import create_links
 from pydantic import BaseModel, Field
+
+from backend.common.exception.errors import RequestError
+from backend.common.response.response_code import StandardResponseCode
 
 if TYPE_CHECKING:
     from typing import Self
@@ -199,3 +202,32 @@ async def cursor_paging_data(db: AsyncSession, select: Select, **kwargs) -> dict
 # 分页依赖注入
 DependsPagination = Depends(pagination_ctx(_CustomPage))
 DependsCursorPagination = Depends(pagination_ctx(_CustomCursorPage))
+
+
+class SortingParams(BaseModel):
+    """解析并校验后的排序参数"""
+
+    order_by: str = Field(description='排序字段')
+    order: str = Field(description='排序方向（asc/desc）')
+
+
+def sorting_dep(sortable_fields: frozenset[str]) -> Any:
+    """返回一个 `Depends`，解析 `order_by` / `order` 并按白名单校验。
+
+    排序字段白名单由**每个接口**传进来（每张表的可排序字段不同，不能全局写死）；
+    校验在这里一次堵住，非法字段/方向直接 422，不落进 SQL —— 防注入。
+
+    :param sortable_fields: 该接口允许的排序字段集合
+    """
+
+    def _dependency(
+        order_by: Annotated[str, Query(description='排序字段')] = 'id',
+        order: Annotated[str, Query(description='排序方向')] = 'desc',
+    ) -> SortingParams:
+        if order_by not in sortable_fields:
+            raise RequestError(code=StandardResponseCode.HTTP_422, msg=f'不支持的排序字段：{order_by}')
+        if order not in ('asc', 'desc'):
+            raise RequestError(code=StandardResponseCode.HTTP_422, msg=f'不支持的排序方向：{order}')
+        return SortingParams(order_by=order_by, order=order)
+
+    return Depends(_dependency)

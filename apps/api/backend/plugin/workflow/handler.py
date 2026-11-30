@@ -18,6 +18,8 @@ from typing import TYPE_CHECKING, Any, ClassVar, Protocol
 from backend.plugin.workflow.enums import FORM_BIZ_TYPE, Action, InstanceStatus
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
     from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -36,6 +38,10 @@ class FinishEvent:
     #: payloadJson，一整坨 JSON 被塞进了 varchar(300)
     opinion: str | None
     actor_id: int | None
+    #: 流程定义 code（结束回调按它区分是哪个流程）
+    code: str | None = None
+    #: 表单数据（含审批人填的字段）。表单审批给、业务审批为 None
+    form_data: dict[str, Any] | None = None
 
 
 class WorkflowBizHandler(Protocol):
@@ -74,10 +80,30 @@ class FormHandler:
         return None
 
     async def on_finished(self, db: AsyncSession, biz_id: int | None, event: FinishEvent) -> None:
-        return None
+        hook = _FINISH_HOOKS.get(event.code) if event.code else None
+        if hook:
+            await hook(event)
+        return
 
 
 _REGISTRY: dict[str, WorkflowBizHandler] = {}
+
+#: 表单审批的结束回调，按流程 code 注册（业务模块挂收尾逻辑，如 WIR 的 wir_done）。
+#: 表单审批（`FormHandler`）本身没有业务表，靠这个钩子在流程到终态时做事；
+#: 没注册 code 的流程照旧是 no-op。
+_FINISH_HOOKS: dict[str, Callable[[FinishEvent], Awaitable[None]]] = {}
+
+
+def register_finish_hook(code: str, hook: Callable[[FinishEvent], Awaitable[None]]) -> None:
+    """给某个表单审批流程注册结束回调。重复注册同一个 code 直接抛错（同 register_handler）。"""
+    if code in _FINISH_HOOKS:
+        raise ValueError(f'流程 code {code!r} 已经注册过结束回调')
+    _FINISH_HOOKS[code] = hook
+
+
+def unregister_finish_hook(code: str) -> None:
+    """只给测试用"""
+    _FINISH_HOOKS.pop(code, None)
 
 
 def register_handler(handler: WorkflowBizHandler) -> None:
