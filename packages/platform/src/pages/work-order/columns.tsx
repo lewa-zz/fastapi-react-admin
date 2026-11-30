@@ -3,6 +3,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 
 import { formatDateTime } from "@admin/i18n"
 
+import { SortableHeader } from "../_shared/sortable-header"
 import { StatusPill, type Tone } from "../_shared/status"
 import type { WorkOrder } from "./api"
 import type { features } from "./table-features"
@@ -26,7 +27,7 @@ const STATUS_TONE: Record<string, Tone> = {
 export function buildColumns(t: T) {
   return [
     col.accessor("title", {
-      header: t("标题"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("标题")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className="block max-w-[24rem] min-w-[10rem] whitespace-normal break-words">
           {getValue()}
@@ -34,7 +35,7 @@ export function buildColumns(t: T) {
       ),
     }),
     col.accessor("priority", {
-      header: t("优先级"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("优先级")}</SortableHeader>,
       cell: ({ getValue }) => {
         const value = getValue()
         return (
@@ -45,7 +46,7 @@ export function buildColumns(t: T) {
       },
     }),
     col.accessor("status", {
-      header: t("审批状态"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("审批状态")}</SortableHeader>,
       cell: ({ getValue }) => {
         const value = getValue()
         const label =
@@ -60,7 +61,7 @@ export function buildColumns(t: T) {
       },
     }),
     col.accessor("created_time", {
-      header: t("创建时间"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("创建时间")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className="text-sm text-muted-foreground tabular-nums whitespace-nowrap">
           {formatDateTime(getValue())}

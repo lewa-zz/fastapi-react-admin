@@ -1,12 +1,7 @@
 /*TanStack Table v9 要注册的特性 */
-import {
-  columnVisibilityFeature,
-  rowPaginationFeature,
-  tableFeatures,
-} from "@tanstack/react-table"
+import { tableFeatures } from "@tanstack/react-table"
 
-/** 筛选 / 分页都在服务端；后端固定按 id 降序、没有排序入参，所以不注册排序特性 */
-export const features = tableFeatures({
-  columnVisibilityFeature,
-  rowPaginationFeature,
-})
+import { listTableFeatures } from "../_shared/list-features"
+
+/** 列表页共用特性（列显隐 + 分页 + 排序，都在服务端）。工单无批量动作，不叠加 rowSelection */
+export const features = tableFeatures(listTableFeatures)

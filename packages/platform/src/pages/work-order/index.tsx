@@ -14,6 +14,7 @@ import { ListBody, PageShell } from "../_shared/page-shell"
 import { RefreshButton } from "../_shared/filters"
 import { listState } from "../_shared/list-query"
 import { DEFAULT_PAGE_SIZE } from "../_shared/pagination"
+import { useUrlSorting } from "../_shared/use-sort-params"
 import { workOrdersQuery, type WorkOrderListParams } from "./api"
 import { buildColumns, COLUMN_LABELS } from "./columns"
 import { WorkOrderFormSheet } from "./form"
@@ -22,6 +23,8 @@ import { features } from "./table-features"
 export type WorkOrderPageSearch = {
   page?: number
   size?: number
+  /** 排序 `字段:asc|desc`；不写 = 后端默认 id desc */
+  sort?: string
 }
 
 /**
@@ -41,8 +44,17 @@ export function WorkOrderPage({
 
   const [sheetOpen, setSheetOpen] = React.useState(false)
 
+  // 排序状态进 URL（硬纪律 2）；无排序时 order_by/order 不传，后端按默认 id desc
+  const [sorting, setSorting] = useUrlSorting(
+    search.sort,
+    (s) => onSearchChange?.({ ...search, sort: s })
+  )
+  const firstSort = sorting[0]
+  const orderBy = firstSort?.id
+  const order = firstSort ? (firstSort.desc ? "desc" : "asc") : undefined
+
   const listQuery = useQuery(
-    workOrdersQuery({ page, size } as WorkOrderListParams)
+    workOrdersQuery({ page, size, order_by: orderBy, order } as WorkOrderListParams)
   )
   const { data, isFetching } = listQuery
   // loading / busy / error / onRetry 一次摊开 —— 接口挂了显示错误块，不是「暂无数据」（硬纪律 9）
@@ -58,7 +70,10 @@ export function WorkOrderPage({
     columns: columns as never,
     getRowId: (row) => row.id,
     manualPagination: true,
+    manualSorting: true,
     rowCount: total,
+    state: { sorting },
+    onSortingChange: setSorting,
   })
 
   return (

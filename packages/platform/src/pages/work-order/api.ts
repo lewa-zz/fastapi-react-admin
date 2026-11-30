@@ -36,6 +36,10 @@ export type WorkOrderBody = {
 export type WorkOrderListParams = {
   page: number
   size: number
+  /** 排序字段（后端白名单校验）；不传按默认 id desc */
+  order_by?: string
+  /** asc / desc */
+  order?: "asc" | "desc"
 }
 
 const BASE = "/api/v1/sys/work-orders"
@@ -49,6 +53,8 @@ function qs(p: WorkOrderListParams): string {
   const s = new URLSearchParams()
   s.set("page", String(p.page))
   s.set("size", String(p.size))
+  if (p.order_by) s.set("order_by", p.order_by)
+  if (p.order) s.set("order", p.order)
   return s.toString()
 }
 
