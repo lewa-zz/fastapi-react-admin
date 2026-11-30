@@ -42,3 +42,26 @@ def test_invalid_order_by_rejected(client: TestClient, token_headers: dict[str, 
 def test_invalid_order_rejected(client: TestClient, token_headers: dict[str, str], seeded) -> None:
     res = client.get(BASE, headers=token_headers, params={'order_by': 'name', 'order': 'sideways'})
     assert res.status_code == 422
+
+
+def test_sql_injection_order_by_rejected(client: TestClient, token_headers: dict[str, str], seeded) -> None:
+    """order_by 白名单精确匹配，任何非白名单值（含注入 payload）都 422，不落 SQL。"""
+    payloads = [
+        'id; DROP TABLE crm_customer',
+        "id' OR '1'='1",
+        'id desc, (select 1)',
+        'id); DROP TABLE crm_customer;--',
+        'id/**/union/**/select',
+        'name; SELECT pg_sleep(10)',
+    ]
+    for payload in payloads:
+        res = client.get(BASE, headers=token_headers, params={'order_by': payload})
+        assert res.status_code == 422, f'order_by={payload!r} 应 422，实际 {res.status_code}'
+
+
+def test_sql_injection_order_rejected(client: TestClient, token_headers: dict[str, str], seeded) -> None:
+    """order 只接受 asc/desc，注入 payload 一律 422。"""
+    payloads = ['desc; DROP TABLE', "desc'--", 'desc, (select 1)']
+    for payload in payloads:
+        res = client.get(BASE, headers=token_headers, params={'order_by': 'name', 'order': payload})
+        assert res.status_code == 422, f'order={payload!r} 应 422，实际 {res.status_code}'
