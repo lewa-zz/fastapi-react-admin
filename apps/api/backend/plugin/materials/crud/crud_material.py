@@ -24,6 +24,8 @@ class CRUDPmMaterial(DataScopedCRUD[PmMaterial]):
         brand: str | None = None,
         active: bool | None = None,
         search: str | None = None,
+        order_by: str = 'id',
+        order: str = 'asc',
     ) -> Select:
         filters = {'deleted': 0}
         if kind is not None:
@@ -35,7 +37,7 @@ class CRUDPmMaterial(DataScopedCRUD[PmMaterial]):
         if active is not None:
             filters['active'] = active
         # SQL Server 的 OFFSET/FETCH 强制要求 ORDER BY，所以排序写在 CRUD 里而不是接口层
-        stmt = await self.select_order('id', 'asc', **filters)
+        stmt = await self.select_order(order_by, order, **filters)
         if search is not None:
             pattern = f'%{search}%'
             stmt = stmt.where(

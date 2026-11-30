@@ -5,7 +5,7 @@ from pyrate_limiter import Duration, Rate
 
 from backend.app.admin.schema.export_job import GetExportJobDetail, StartExportParam
 from backend.app.admin.service.export_service import export_service
-from backend.common.pagination import DependsPagination, PageData
+from backend.common.pagination import DependsPagination, PageData, SortingParams, sorting_dep
 from backend.common.response.response_schema import ResponseModel, ResponseSchemaModel, response_base
 from backend.common.security.jwt import DependsJwtAuth
 from backend.common.security.permission import RequestPermission
@@ -130,6 +130,19 @@ async def get_notice(
     return response_base.success(data=notice)
 
 
+#: 列表接口允许的排序字段（白名单 —— 校验在 `sorting_dep` 里做，防 SQL 注入）
+NOTICE_SORTABLE_FIELDS = frozenset({
+    'id',
+    'title',
+    'level',
+    'type',
+    'status',
+    'expire_time',
+    'created_time',
+    'updated_time',
+})
+
+
 @router.get(
     '',
     summary='分页获取所有通知公告',
@@ -141,11 +154,19 @@ async def get_notice(
 )
 async def get_notices_paginated(
     db: CurrentSession,
+    sorting: Annotated[SortingParams, sorting_dep(NOTICE_SORTABLE_FIELDS)],
     title: Annotated[str | None, Query(description='标题')] = None,
     type: Annotated[int | None, Query(description='类型')] = None,
     status: Annotated[int | None, Query(description='状态')] = None,
 ) -> ResponseSchemaModel[PageData[GetNoticeDetail]]:
-    page_data = await notice_service.get_list(db=db, title=title, type=type, status=status)
+    page_data = await notice_service.get_list(
+        db=db,
+        title=title,
+        type=type,
+        status=status,
+        order_by=sorting.order_by,
+        order=sorting.order,
+    )
     return response_base.success(data=page_data)
 
 

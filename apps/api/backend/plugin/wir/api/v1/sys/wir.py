@@ -14,7 +14,7 @@ from backend.app.admin.schema.data_import import (
 from backend.app.admin.schema.export_job import GetExportJobDetail, StartExportParam
 from backend.app.admin.service.export_service import export_service
 from backend.app.admin.service.import_service import import_service
-from backend.common.pagination import DependsPagination, PageData
+from backend.common.pagination import DependsPagination, PageData, SortingParams, sorting_dep
 from backend.common.response.response_schema import ResponseModel, ResponseSchemaModel, response_base
 from backend.common.security.jwt import DependsJwtAuth
 from backend.common.security.permission import RequestPermission
@@ -197,6 +197,20 @@ async def delete_wir_type(
 # ── WirRecord ────────────────────────────────────────────────────────────────────────
 
 
+#: 列表接口允许的排序字段（白名单 —— 校验在 `sorting_dep` 里做，防 SQL 注入）
+WIR_RECORD_SORTABLE_FIELDS = frozenset({
+    'id',
+    'description',
+    'dc',
+    'discipline',
+    'doc_status',
+    'tml_no',
+    'pmweb_no',
+    'created_time',
+    'updated_time',
+})
+
+
 @router.get(
     '',
     summary='分页获取 WIR 台账记录',
@@ -204,6 +218,7 @@ async def delete_wir_type(
 )
 async def get_wir_records(
     db: CurrentSession,
+    sorting: Annotated[SortingParams, sorting_dep(WIR_RECORD_SORTABLE_FIELDS)],
     dc: Annotated[str | None, Query(description='所属 DC')] = None,
     discipline: Annotated[str | None, Query(description='专业')] = None,
     doc_status: Annotated[str | None, Query(description='批复状态')] = None,
@@ -211,7 +226,14 @@ async def get_wir_records(
     search: Annotated[str | None, Query(description='搜索（描述 / 别称 / 编号）')] = None,
 ) -> ResponseSchemaModel[PageData[GetWirRecordDetail]]:
     page_data = await wir_service.get_record_list(
-        db=db, dc=dc, discipline=discipline, doc_status=doc_status, type_id=type_id, search=search
+        db=db,
+        dc=dc,
+        discipline=discipline,
+        doc_status=doc_status,
+        type_id=type_id,
+        search=search,
+        order_by=sorting.order_by,
+        order=sorting.order,
     )
     return response_base.success(data=page_data)
 

@@ -153,7 +153,14 @@ class NotificationService:
 
     @staticmethod
     async def get_list(
-        *, db: AsyncSession, viewer: Viewer, title: str | None, category: int | None, unread: bool | None
+        *,
+        db: AsyncSession,
+        viewer: Viewer,
+        title: str | None,
+        category: int | None,
+        unread: bool | None,
+        order_by: str = 'id',
+        order: str = 'desc',
     ) -> dict[str, Any]:
         """
         获取「我的通知」分页列表
@@ -165,7 +172,9 @@ class NotificationService:
         :param unread: True 只看未读、False 只看已读、None 不筛
         :return:
         """
-        select = await notification_dao.get_select(viewer, title, category, unread=unread)
+        select = await notification_dao.get_select(
+            viewer, title, category, unread=unread, order_by=order_by, order=order
+        )
         page_data = await paging_data(db, select)
 
         # 已读状态**不是** `sys_notification` 上的列（广播不 fan-out，见模型注释），

@@ -36,7 +36,7 @@ from backend.app.admin.service.user_preference_service import user_preference_se
 from backend.app.admin.service.user_service import user_service
 from backend.common.enums import UserPermissionType
 from backend.common.exception import errors
-from backend.common.pagination import DependsPagination, PageData
+from backend.common.pagination import DependsPagination, PageData, SortingParams, sorting_dep
 from backend.common.response.response_schema import ResponseModel, ResponseSchemaModel, response_base
 from backend.common.schema import CustomPhoneNumber, IanaTimeZone
 from backend.common.security.data_scope import bypass_data_scope
@@ -159,6 +159,10 @@ async def get_user_roles(
     return response_base.success(data=data)
 
 
+#: 列表接口允许的排序字段（白名单 —— 校验在 `sorting_dep` 里做，防 SQL 注入）
+USER_SORTABLE_FIELDS = frozenset({'id', 'username', 'phone', 'status', 'created_time', 'updated_time'})
+
+
 @router.get(
     '',
     summary='分页获取所有用户',
@@ -170,13 +174,23 @@ async def get_user_roles(
 )
 async def get_users_paginated(
     db: CurrentSession,
+    sorting: Annotated[SortingParams, sorting_dep(USER_SORTABLE_FIELDS)],
     dept: Annotated[int | None, Query(description='部门 ID')] = None,
     username: Annotated[str | None, Query(description='用户名')] = None,
     phone: Annotated[str | None, Query(description='手机号')] = None,
     status: Annotated[int | None, Query(description='状态')] = None,
     role: Annotated[int | None, Query(description='角色 ID')] = None,
 ) -> ResponseSchemaModel[PageData[GetUserInfoWithRelationDetail]]:
-    page_data = await user_service.get_list(db=db, dept=dept, username=username, phone=phone, status=status, role=role)
+    page_data = await user_service.get_list(
+        db=db,
+        dept=dept,
+        username=username,
+        phone=phone,
+        status=status,
+        role=role,
+        order_by=sorting.order_by,
+        order=sorting.order,
+    )
     return response_base.success(data=page_data)
 
 

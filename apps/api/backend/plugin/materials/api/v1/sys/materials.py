@@ -12,7 +12,7 @@ from backend.app.admin.schema.data_import import (
 from backend.app.admin.schema.export_job import GetExportJobDetail, StartExportParam
 from backend.app.admin.service.export_service import export_service
 from backend.app.admin.service.import_service import import_service
-from backend.common.pagination import DependsPagination, PageData
+from backend.common.pagination import DependsPagination, PageData, SortingParams, sorting_dep
 from backend.common.response.response_schema import ResponseModel, ResponseSchemaModel, response_base
 from backend.common.security.permission import RequestPermission
 from backend.common.security.rbac import DependsRBAC
@@ -95,6 +95,24 @@ async def export_materials(
 # ── PmMaterial ───────────────────────────────────────────────────────────────────────
 
 
+#: 列表接口允许的排序字段（白名单 —— 校验在 `sorting_dep` 里做，防 SQL 注入）
+MATERIAL_SORTABLE_FIELDS = frozenset({
+    'id',
+    'kind',
+    'category',
+    'name_cn',
+    'name_en',
+    'brand',
+    'model',
+    'spec',
+    'qty',
+    'price',
+    'active',
+    'created_time',
+    'updated_time',
+})
+
+
 @router.get(
     '',
     summary='分页获取材料主数据',
@@ -102,6 +120,7 @@ async def export_materials(
 )
 async def get_materials(
     db: CurrentSession,
+    sorting: Annotated[SortingParams, sorting_dep(MATERIAL_SORTABLE_FIELDS)],
     kind: Annotated[str | None, Query(description='类型')] = None,
     category: Annotated[str | None, Query(description='类别')] = None,
     brand: Annotated[str | None, Query(description='品牌')] = None,
@@ -109,7 +128,14 @@ async def get_materials(
     search: Annotated[str | None, Query(description='搜索（中文名/英文名/型号/规格）')] = None,
 ) -> ResponseSchemaModel[PageData[GetPmMaterialDetail]]:
     page_data = await pm_service.get_material_list(
-        db=db, kind=kind, category=category, brand=brand, active=active, search=search
+        db=db,
+        kind=kind,
+        category=category,
+        brand=brand,
+        active=active,
+        search=search,
+        order_by=sorting.order_by,
+        order=sorting.order,
     )
     return response_base.success(data=page_data)
 

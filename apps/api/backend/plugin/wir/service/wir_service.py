@@ -96,9 +96,17 @@ class WirService:
         doc_status: str | None = None,
         type_id: int | None = None,
         search: str | None = None,
+        order_by: str = 'id',
+        order: str = 'asc',
     ) -> dict:
         stmt = await wir_record_dao.get_select(
-            dc=dc, discipline=discipline, doc_status=doc_status, type_id=type_id, search=search
+            dc=dc,
+            discipline=discipline,
+            doc_status=doc_status,
+            type_id=type_id,
+            search=search,
+            order_by=order_by,
+            order=order,
         )
         page_data = await paging_data(db, stmt)
         page_data['items'] = await _with_type_names(db, page_data['items'])

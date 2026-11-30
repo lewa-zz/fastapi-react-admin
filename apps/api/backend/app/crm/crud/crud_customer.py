@@ -21,7 +21,15 @@ class CRUDCustomer(DataScopedCRUD[Customer]):
         rows = await self.select_models(db, id__in=pks, deleted=0)
         return [row.id for row in rows]
 
-    async def get_select(self, name: str | None, phone: str | None, level: int | None, status: int | None) -> Select:
+    async def get_select(
+        self,
+        name: str | None,
+        phone: str | None,
+        level: int | None,
+        status: int | None,
+        order_by: str = 'id',
+        order: str = 'desc',
+    ) -> Select:
         """分页查询表达式（`select_order` → `select()`，数据范围已经在里面了）"""
         filters = {'deleted': 0}
         if name is not None:
@@ -32,7 +40,7 @@ class CRUDCustomer(DataScopedCRUD[Customer]):
             filters['level'] = level
         if status is not None:
             filters['status'] = status
-        return await self.select_order('id', 'desc', **filters)
+        return await self.select_order(order_by, order, **filters)
 
     async def create(self, db: AsyncSession, data: dict) -> None:
         """创建客户"""

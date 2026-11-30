@@ -63,6 +63,8 @@ class CRUDWirRecord(DataScopedCRUD[WirRecord]):
         doc_status: str | None = None,
         type_id: int | None = None,
         search: str | None = None,
+        order_by: str = 'id',
+        order: str = 'asc',
     ) -> Select:
         filters = {'deleted': 0}
         if dc is not None:
@@ -73,7 +75,7 @@ class CRUDWirRecord(DataScopedCRUD[WirRecord]):
             filters['doc_status'] = doc_status
         if type_id is not None:
             filters['type_id'] = type_id
-        stmt = await self.select_order('id', 'asc', **filters)
+        stmt = await self.select_order(order_by, order, **filters)
         if search is not None:
             pattern = f'%{search}%'
             stmt = stmt.where(

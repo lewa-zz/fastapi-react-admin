@@ -32,8 +32,18 @@ class PmService:
         brand: str | None = None,
         active: bool | None = None,
         search: str | None = None,
+        order_by: str = 'id',
+        order: str = 'asc',
     ) -> dict:
-        stmt = await pm_material_dao.get_select(kind=kind, category=category, brand=brand, active=active, search=search)
+        stmt = await pm_material_dao.get_select(
+            kind=kind,
+            category=category,
+            brand=brand,
+            active=active,
+            search=search,
+            order_by=order_by,
+            order=order,
+        )
         return await paging_data(db, stmt)
 
     async def create_material(self, db: AsyncSession, obj: CreatePmMaterialParam) -> PmMaterial:

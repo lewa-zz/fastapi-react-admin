@@ -90,7 +90,15 @@ class UserService:
 
     @staticmethod
     async def get_list(
-        *, db: AsyncSession, dept: int, username: str, phone: str, status: int, role: int | None = None
+        *,
+        db: AsyncSession,
+        dept: int,
+        username: str,
+        phone: str,
+        status: int,
+        role: int | None = None,
+        order_by: str = 'id',
+        order: str = 'desc',
     ) -> dict[str, Any]:
         """
         获取用户列表
@@ -103,7 +111,15 @@ class UserService:
         :param role: 角色 ID
         :return:
         """
-        user_select = await user_dao.get_select(dept=dept, username=username, phone=phone, status=status, role=role)
+        user_select = await user_dao.get_select(
+            dept=dept,
+            username=username,
+            phone=phone,
+            status=status,
+            role=role,
+            order_by=order_by,
+            order=order,
+        )
         data = await paging_data(db, user_select)
         if data['items']:
             # ⚠️ `return_as_dict=True` 是必须的：这个函数默认返回 **namedtuple**，

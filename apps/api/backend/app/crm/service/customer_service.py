@@ -26,9 +26,18 @@ class CustomerService:
 
     @staticmethod
     async def get_list(
-        *, db: AsyncSession, name: str | None, phone: str | None, level: int | None, status: int | None
+        *,
+        db: AsyncSession,
+        name: str | None,
+        phone: str | None,
+        level: int | None,
+        status: int | None,
+        order_by: str = 'id',
+        order: str = 'desc',
     ) -> dict[str, Any]:
-        customer_select = await customer_dao.get_select(name=name, phone=phone, level=level, status=status)
+        customer_select = await customer_dao.get_select(
+            name=name, phone=phone, level=level, status=status, order_by=order_by, order=order
+        )
         return await paging_data(db, customer_select)
 
     @staticmethod
