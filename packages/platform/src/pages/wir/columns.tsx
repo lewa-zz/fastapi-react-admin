@@ -108,7 +108,7 @@ export function buildColumns(
       ),
     }),
     col.accessor("drt_submitted", {
-      header: t("DRT 提交日期"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("DRT 提交日期")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className="text-sm text-muted-foreground tabular-nums whitespace-nowrap">
           {formatDateTime(getValue())}

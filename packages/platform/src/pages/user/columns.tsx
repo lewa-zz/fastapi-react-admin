@@ -84,7 +84,7 @@ export function buildColumns(
       ),
     }),
     col.accessor('join_time', {
-      header: t('注册时间'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('注册时间')}</SortableHeader>,
       cell: ({ getValue }) => (
         <TimeCell value={getValue()} />
       ),

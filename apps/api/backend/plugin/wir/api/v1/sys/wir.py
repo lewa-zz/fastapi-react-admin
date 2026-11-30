@@ -206,6 +206,7 @@ WIR_RECORD_SORTABLE_FIELDS = frozenset({
     'doc_status',
     'tml_no',
     'pmweb_no',
+    'drt_submitted',
     'created_time',
     'updated_time',
 })

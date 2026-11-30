@@ -160,7 +160,7 @@ async def get_user_roles(
 
 
 #: 列表接口允许的排序字段（白名单 —— 校验在 `sorting_dep` 里做，防 SQL 注入）
-USER_SORTABLE_FIELDS = frozenset({'id', 'username', 'phone', 'status', 'created_time', 'updated_time'})
+USER_SORTABLE_FIELDS = frozenset({'id', 'username', 'phone', 'status', 'join_time', 'created_time', 'updated_time'})
 
 
 @router.get(
