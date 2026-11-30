@@ -14,6 +14,7 @@ import { ConfirmDialog } from '../../shell/confirm-dialog'
 import { PageHeader } from '../../shell/page-header'
 import { BulkBar, RefreshButton, ResetButton } from '../_shared/filters'
 import { listState, usePageRecovery } from '../_shared/list-query'
+import { useUrlSorting } from '../_shared/use-sort-params'
 import { useQuerySearch } from '../_shared/use-query-search'
 import { useUrlColumnVisibility } from '../_shared/use-column-visibility'
 import { useUrlColumnOrder } from '../_shared/use-column-order'
@@ -52,6 +53,8 @@ import { ListBody, PageShell } from '../_shared/page-shell'
 export type UserPageSearch = {
   page?: number
   size?: number
+  /** 排序 `字段:asc|desc`；不写 = 后端默认 */
+  sort?: string
   /** 以下由 QueryBar 管，键 = FIELDS 里的 key（这一页恰好和接口入参同名） */
   username?: string
   status?: number
@@ -84,6 +87,13 @@ export function UserPage({
     search.hide,
     React.useCallback((hide) => onSearchChange?.({ ...search, hide }), [onSearchChange, search])
   )
+
+  // 排序状态进 URL（硬纪律 2）；无排序时 order_by/order 不传，后端按默认
+  const [sorting, setSorting] = useUrlSorting(search.sort, (s) => onSearchChange?.({ ...search, sort: s }))
+  const firstSort = sorting[0]
+  const orderBy = firstSort?.id
+  const order = firstSort ? (firstSort.desc ? "desc" : "asc") : undefined
+
 
   // 换页/换筛选就清掉选中：分页在服务端，留着的选中项已经不在可见行里了，
   // 批量删除会打到用户看不见的记录上。
@@ -178,7 +188,7 @@ export function UserPage({
   )
 
   // 接口入参由查询区出（`param` / `rangeParams` 都应用过），页面只补分页
-  const params = { page, size, ...q.params } as UserListParams
+  const params = { page, size, ...q.params, order_by: orderBy, order } as UserListParams
   const listQuery = useQuery(usersQuery(params))
   const { data, isFetching } = listQuery
   // 刷新/重试前清掉选中：重取回来的行可能已经不在了（见 list-query.ts 的注释）
@@ -233,13 +243,15 @@ export function UserPage({
     // TanStack Table v9 的列定义数组在混用不同 TValue 时会形成联合类型，
     // 与 useTable 期望的 ColumnDef<..., unknown>[] 不兼容（库的类型方差限制）
     columns: columns as never,
-    state: { columnVisibility, columnOrder, rowSelection },
+    state: { columnVisibility, columnOrder, rowSelection, sorting },
     getRowId: (row) => row.id,
     // 分页/筛选都在服务端 —— 关掉客户端分页，否则会出现「只筛当前页」
     manualPagination: true,
+    manualSorting: true,
     rowCount: total,
     enableRowSelection: (row) => canDelete(row.original),
     onColumnVisibilityChange: setColumnVisibility,
+    onSortingChange: setSorting,
     onColumnOrderChange: setColumnOrder,
     onRowSelectionChange: setRowSelection,
   })

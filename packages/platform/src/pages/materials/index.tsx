@@ -28,6 +28,7 @@ import { BulkBar, RefreshButton, ResetButton } from "../_shared/filters"
 import { ExportButton } from "../_shared/data-io/export-button"
 import { ImportSheet } from "../_shared/data-io/import-sheet"
 import { listState } from "../_shared/list-query"
+import { useUrlSorting } from "../_shared/use-sort-params"
 import { DEFAULT_PAGE_SIZE } from "../_shared/pagination"
 import { useQuerySearch } from "../_shared/use-query-search"
 import {
@@ -95,6 +96,8 @@ const FIELDS: FilterField[] = [
 export type MaterialPageSearch = {
   page?: number
   size?: number
+  /** 排序 `字段:asc|desc`；不写 = 后端默认 */
+  sort?: string
   /** 摆开但还没填值的格子（见 `_shared/use-query-search`） */
   f?: string
   kind?: string
@@ -127,6 +130,13 @@ export function MaterialPage({
       Object.fromEntries(DEFAULT_HIDDEN_COLUMNS.map((id) => [id, false]))
     )
 
+  // 排序状态进 URL（硬纪律 2）；无排序时 order_by/order 不传，后端按默认
+  const [sorting, setSorting] = useUrlSorting(search.sort, (s) => onSearchChange?.({ ...search, sort: s }))
+  const firstSort = sorting[0]
+  const orderBy = firstSort?.id
+  const order = firstSort ? (firstSort.desc ? "desc" : "asc") : undefined
+
+
   // 换页 / 换筛选清掉选中：分页在服务端，留着的选中项已不在可见行里
   const patch = React.useCallback(
     (next: Partial<MaterialPageSearch>) => {
@@ -156,7 +166,7 @@ export function MaterialPage({
   }, [q])
 
   const listQuery = useQuery(
-    materialsQuery({ page, size, ...q.params } as MaterialListParams)
+    materialsQuery({ page, size, ...q.params, order_by: orderBy, order } as MaterialListParams)
   )
   const { data, isFetching } = listQuery
   // loading / busy / error / onRetry 一次摊开 —— 接口挂了显示错误块，不是「暂无数据」（硬纪律 9）
@@ -192,11 +202,13 @@ export function MaterialPage({
     features,
     data: rows,
     columns: columns as never,
-    state: { columnVisibility, rowSelection },
+    state: { columnVisibility, rowSelection, sorting },
     getRowId: (row) => row.id,
     manualPagination: true,
+    manualSorting: true,
     rowCount: total,
     onColumnVisibilityChange: setColumnVisibility,
+    onSortingChange: setSorting,
     onRowSelectionChange: setRowSelection,
   })
 

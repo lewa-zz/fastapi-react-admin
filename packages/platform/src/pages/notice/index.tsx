@@ -13,6 +13,7 @@ import { ConfirmDialog } from '../../shell/confirm-dialog'
 import { PageHeader } from '../../shell/page-header'
 import { BulkBar, RefreshButton, ResetButton } from '../_shared/filters'
 import { listState, usePageRecovery } from '../_shared/list-query'
+import { useUrlSorting } from '../_shared/use-sort-params'
 import { useQuerySearch } from '../_shared/use-query-search'
 import { noticeKeys, noticesQuery, useDeleteNotices, type Notice, type NoticeListParams } from './api'
 import { COLUMN_LABELS, buildColumns } from './columns'
@@ -72,6 +73,8 @@ const FIELDS: FilterField[] = [
 export type NoticePageSearch = {
   page?: number
   size?: number
+  /** 排序 `字段:asc|desc`；不写 = 后端默认 */
+  sort?: string
   /** 摆开但还没填值的格子（见 `_shared/use-query-search`） */
   f?: string
   title?: string
@@ -104,6 +107,13 @@ export function NoticePage({
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
   const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>({})
 
+  // 排序状态进 URL（硬纪律 2）；无排序时 order_by/order 不传，后端按默认
+  const [sorting, setSorting] = useUrlSorting(search.sort, (s) => onSearchChange?.({ ...search, sort: s }))
+  const firstSort = sorting[0]
+  const orderBy = firstSort?.id
+  const order = firstSort ? (firstSort.desc ? "desc" : "asc") : undefined
+
+
   // 换页/换筛选清掉选中：分页在服务端，留着的选中项已不在可见行里，
   // 批量删除会打到用户看不见的记录上
   const patch = React.useCallback(
@@ -130,7 +140,7 @@ export function NoticePage({
     [q]
   )
 
-  const params = { page, size, ...q.params } as NoticeListParams
+  const params = { page, size, ...q.params, order_by: orderBy, order } as NoticeListParams
   const listQuery = useQuery(noticesQuery(params))
   const { data, isFetching } = listQuery
   const list = listState(listQuery, { onBeforeRefetch: () => setRowSelection({}) })
@@ -181,11 +191,13 @@ export function NoticePage({
     // v9 的列定义数组混用不同 TValue 会形成联合类型，与 useTable 期望的
     // ColumnDef<..., unknown>[] 不兼容（库的类型方差限制）
     columns: columns as never,
-    state: { columnVisibility, rowSelection },
+    state: { columnVisibility, rowSelection, sorting },
     getRowId: (row) => row.id,
     manualPagination: true,
+    manualSorting: true,
     rowCount: total,
     onColumnVisibilityChange: setColumnVisibility,
+    onSortingChange: setSorting,
     onRowSelectionChange: setRowSelection,
   })
 

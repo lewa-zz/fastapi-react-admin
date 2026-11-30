@@ -13,6 +13,7 @@ import {
 
 import { Can } from "../../auth/can"
 import { buildSelectColumn } from "../_shared/select-column"
+import { SortableHeader } from "../_shared/sortable-header"
 import { StatusBadge, StatusPill } from "../_shared/status"
 import { CUSTOMER_LEVEL_LABEL, type Customer } from "./api"
 import type { features } from "./table-features"
@@ -29,17 +30,17 @@ export function buildColumns(
   return [
     buildSelectColumn(col, {}, t),
     col.accessor("name", {
-      header: t("客户名称"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("客户名称")}</SortableHeader>,
       cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
     }),
     col.accessor("phone", {
-      header: t("联系电话"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("联系电话")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className="tabular-nums">{getValue() ?? "—"}</span>
       ),
     }),
     col.accessor("level", {
-      header: t("等级"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("等级")}</SortableHeader>,
       cell: ({ getValue }) => (
         <StatusPill
           tone={
@@ -51,11 +52,11 @@ export function buildColumns(
       ),
     }),
     col.accessor("status", {
-      header: t("状态"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("状态")}</SortableHeader>,
       cell: ({ getValue }) => <StatusBadge value={getValue()} />,
     }),
     col.accessor("created_time", {
-      header: t("创建时间"),
+      header: ({ column }: any) => <SortableHeader column={column}>{t("创建时间")}</SortableHeader>,
       // 时间一律过 formatDateTime（接口下发的是带偏移的 ISO 串）
       cell: ({ getValue }) => (
         <span className="text-sm text-muted-foreground tabular-nums">

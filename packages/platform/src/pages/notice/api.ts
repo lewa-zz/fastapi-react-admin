@@ -142,6 +142,10 @@ export type NoticeListParams = {
   title?: string
   type?: number
   status?: number
+  /** 排序字段（后端白名单校验）；不传按默认 id desc */
+  order_by?: string
+  /** asc / desc */
+  order?: 'asc' | 'desc'
 }
 
 /**
@@ -193,6 +197,8 @@ function qs(p: NoticeListParams): string {
   if (p.title) s.set('title', p.title)
   if (p.type !== undefined) s.set('type', String(p.type))
   if (p.status !== undefined) s.set('status', String(p.status))
+  if (p.order_by) s.set('order_by', p.order_by)
+  if (p.order) s.set('order', p.order)
   return s.toString()
 }
 

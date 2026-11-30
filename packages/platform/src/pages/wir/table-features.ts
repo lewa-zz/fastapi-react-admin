@@ -1,14 +1,7 @@
 /*TanStack Table v9 要注册的特性 */
-import {
-  columnVisibilityFeature,
-  rowPaginationFeature,
-  rowSelectionFeature,
-  tableFeatures,
-} from "@tanstack/react-table"
+import { tableFeatures, rowSelectionFeature } from "@tanstack/react-table"
 
-/** 筛选 / 分页都在服务端；后端固定按 id 升序、没有排序入参，所以不注册排序特性 */
-export const features = tableFeatures({
-  columnVisibilityFeature,
-  rowPaginationFeature,
-  rowSelectionFeature,
-})
+import { listTableFeatures } from "../_shared/list-features"
+
+/** 列表页共用特性（含排序）+ 行选中（批量删除） */
+export const features = tableFeatures({ ...listTableFeatures, rowSelectionFeature })

@@ -29,6 +29,7 @@ import { BulkBar, RefreshButton, ResetButton } from "../_shared/filters"
 import { ExportButton } from "../_shared/data-io/export-button"
 import { ImportSheet } from "../_shared/data-io/import-sheet"
 import { listState } from "../_shared/list-query"
+import { useUrlSorting } from "../_shared/use-sort-params"
 import { DEFAULT_PAGE_SIZE } from "../_shared/pagination"
 import { useQuerySearch } from "../_shared/use-query-search"
 import {
@@ -100,6 +101,8 @@ const BASE_FIELDS: FilterField[] = [
 export type WirPageSearch = {
   page?: number
   size?: number
+  /** 排序 `字段:asc|desc`；不写 = 后端默认 */
+  sort?: string
   /** 摆开但还没填值的格子（见 `_shared/use-query-search`） */
   f?: string
   search?: string
@@ -128,6 +131,13 @@ export function WirPage({
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>({})
+
+  // 排序状态进 URL（硬纪律 2）；无排序时 order_by/order 不传，后端按默认
+  const [sorting, setSorting] = useUrlSorting(search.sort, (s) => onSearchChange?.({ ...search, sort: s }))
+  const firstSort = sorting[0]
+  const orderBy = firstSort?.id
+  const order = firstSort ? (firstSort.desc ? "desc" : "asc") : undefined
+
 
   const typesQuery = useQuery(wirTypesQuery)
 
@@ -178,7 +188,7 @@ export function WirPage({
   }, [q])
 
   const listQuery = useQuery(
-    wirRecordsQuery({ page, size, ...q.params } as WirRecordListParams)
+    wirRecordsQuery({ page, size, ...q.params, order_by: orderBy, order } as WirRecordListParams)
   )
   const { data, isFetching } = listQuery
   // loading / busy / error / onRetry 一次摊开 —— 接口挂了显示错误块，不是「暂无数据」（硬纪律 9）
@@ -215,11 +225,13 @@ export function WirPage({
     features,
     data: rows,
     columns: columns as never,
-    state: { columnVisibility, rowSelection },
+    state: { columnVisibility, rowSelection, sorting },
     getRowId: (row) => row.id,
     manualPagination: true,
+    manualSorting: true,
     rowCount: total,
     onColumnVisibilityChange: setColumnVisibility,
+    onSortingChange: setSorting,
     onRowSelectionChange: setRowSelection,
   })
 

@@ -67,6 +67,10 @@ export type NotificationListParams = {
   category?: number
   /** true 只看未读 · false 只看已读 · undefined 不筛 */
   unread?: boolean
+  /** 排序字段（后端白名单校验）；不传按默认 id desc */
+  order_by?: string
+  /** asc / desc */
+  order?: 'asc' | 'desc'
 }
 
 export type UnreadCount = {
@@ -101,6 +105,8 @@ function qs(p: NotificationListParams): string {
   if (p.title) s.set('title', p.title)
   if (p.category !== undefined) s.set('category', String(p.category))
   if (p.unread !== undefined) s.set('unread', String(p.unread))
+  if (p.order_by) s.set('order_by', p.order_by)
+  if (p.order) s.set('order', p.order)
   return s.toString()
 }
 

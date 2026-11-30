@@ -41,6 +41,10 @@ export type CustomerListParams = {
   phone?: string
   level?: number
   status?: number
+  /** 排序字段（后端白名单校验）；不传按默认 id desc */
+  order_by?: string
+  /** asc / desc */
+  order?: "asc" | "desc"
 }
 
 /** 等级的中文即语言包 key，渲染处过 `t()` */
@@ -65,6 +69,8 @@ function qs(p: CustomerListParams): string {
   if (p.phone) s.set("phone", p.phone)
   if (p.level !== undefined) s.set("level", String(p.level))
   if (p.status !== undefined) s.set("status", String(p.status))
+  if (p.order_by) s.set("order_by", p.order_by)
+  if (p.order) s.set("order", p.order)
   return s.toString()
 }
 

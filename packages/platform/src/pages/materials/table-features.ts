@@ -1,23 +1,10 @@
 /*TanStack Table v9 要注册的特性 */
-import {
-  columnVisibilityFeature,
-  rowPaginationFeature,
-  rowSelectionFeature,
-  tableFeatures,
-} from "@tanstack/react-table"
+import { rowSelectionFeature, tableFeatures } from "@tanstack/react-table"
 
-/**
- * 筛选 / 分页都在服务端；后端固定按 id 升序、没有排序入参，所以不注册排序特性
- * （注册了界面上也没有任何东西会变 —— 表头的排序箭头点了不动，比没有更糟）。
- *
- * 操作列钉右不在这里：那是 `DataTable` 的 `stickyActions` prop，列定义里
- * 操作列的 `id` 必须是 `ACTIONS_COLUMN_ID`（= `"actions"`）它才认得出来。
- */
-export const features = tableFeatures({
-  columnVisibilityFeature,
-  rowPaginationFeature,
-  rowSelectionFeature,
-})
+import { listTableFeatures } from "../_shared/list-features"
+
+/** 列表页共用特性（含排序）+ 行选中（批量删除） */
+export const features = tableFeatures({ ...listTableFeatures, rowSelectionFeature })
 
 /**
  * 一进页面就藏起来的列。

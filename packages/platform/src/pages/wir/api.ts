@@ -76,6 +76,10 @@ export type WirRecordListParams = {
   doc_status?: string
   type_id?: string
   search?: string
+  /** 排序字段（后端白名单校验）；不传按默认 id desc */
+  order_by?: string
+  /** asc / desc */
+  order?: "asc" | "desc"
 }
 
 const BASE = "/api/v1/sys/wir"
@@ -96,6 +100,8 @@ function qs(p: WirRecordListParams): string {
   if (p.doc_status) s.set("doc_status", p.doc_status)
   if (p.type_id) s.set("type_id", p.type_id)
   if (p.search) s.set("search", p.search)
+  if (p.order_by) s.set("order_by", p.order_by)
+  if (p.order) s.set("order", p.order)
   return s.toString()
 }
 

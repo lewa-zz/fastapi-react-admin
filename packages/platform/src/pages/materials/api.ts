@@ -84,6 +84,10 @@ export type MaterialListParams = {
   active?: boolean
   /** 后端搜的是 name_cn / name_en / model / spec */
   search?: string
+  /** 排序字段（后端白名单校验）；不传按默认 id desc */
+  order_by?: string
+  /** asc / desc */
+  order?: "asc" | "desc"
 }
 
 const BASE = "/api/v1/sys/materials"
@@ -111,6 +115,8 @@ function qs(p: MaterialListParams): string {
   // ⚠️ 用 `!== undefined` 判，不要写成 `if (p.active)` —— 那样「只看停用」永远发不出去
   if (p.active !== undefined) s.set("active", p.active ? "true" : "false")
   if (p.search) s.set("search", p.search)
+  if (p.order_by) s.set("order_by", p.order_by)
+  if (p.order) s.set("order", p.order)
   return s.toString()
 }
 

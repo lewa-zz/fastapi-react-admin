@@ -14,6 +14,7 @@ import { NOTICE_TYPE_LABEL, isExpired, isScheduled, type Notice, type NoticeAudi
 import { AttachmentCount, NoticeLevelPill, PinnedMark, RequireAckMark } from './shared'
 import type { features } from './table-features'
 
+import { SortableHeader } from '../_shared/sortable-header'
 const col = createColumnHelper<typeof features, Notice>()
 
 /**
@@ -90,7 +91,7 @@ export function buildColumns(
   return [
     buildSelectColumn(col, {}, t),
     col.accessor('title', {
-      header: t('标题'),
+      header: ({ column }: any) => <SortableHeader column={column}>t('标题')</SortableHeader>,
       cell: ({ row, getValue }) => (
         <span className="flex max-w-[24rem] items-center gap-1.5">
           {row.original.pinned && <PinnedMark />}
@@ -108,11 +109,11 @@ export function buildColumns(
       ),
     }),
     col.accessor('level', {
-      header: t('级别'),
+      header: ({ column }: any) => <SortableHeader column={column}>t('级别')</SortableHeader>,
       cell: ({ getValue }) => <NoticeLevelPill level={getValue()} showNormal />,
     }),
     col.accessor('type', {
-      header: t('类型'),
+      header: ({ column }: any) => <SortableHeader column={column}>t('类型')</SortableHeader>,
       cell: ({ getValue }) => (
         <Badge variant="outline" className="font-normal">
           {t(NOTICE_TYPE_LABEL[getValue()] ?? '—')}
@@ -120,7 +121,7 @@ export function buildColumns(
       ),
     }),
     col.accessor('status', {
-      header: t('状态'),
+      header: ({ column }: any) => <SortableHeader column={column}>t('状态')</SortableHeader>,
       // 这里的语义是显示/隐藏，不是正常/停用 —— 所以用 StatusPill 自带文案，
       // 不用 StatusBadge（那个写死了「正常 / 停用」）
       // 「已过期」挂在状态旁边而不是另起一列：「显示 + 已过期」= 读者看不到，
@@ -171,7 +172,7 @@ export function buildColumns(
       },
     }),
     col.accessor('expire_time', {
-      header: t('过期时间'),
+      header: ({ column }: any) => <SortableHeader column={column}>t('过期时间')</SortableHeader>,
       cell: ({ getValue }) => (
         // 空值显示 '—'（= 不过期）
         <TimeCell value={getValue()} />
@@ -189,13 +190,13 @@ export function buildColumns(
       },
     }),
     col.accessor('created_time', {
-      header: t('创建时间'),
+      header: ({ column }: any) => <SortableHeader column={column}>t('创建时间')</SortableHeader>,
       cell: ({ getValue }) => (
         <TimeCell value={getValue()} />
       ),
     }),
     col.accessor('updated_time', {
-      header: t('更新时间'),
+      header: ({ column }: any) => <SortableHeader column={column}>t('更新时间')</SortableHeader>,
       cell: ({ getValue }) => (
         <TimeCell value={getValue()} />
       ),
