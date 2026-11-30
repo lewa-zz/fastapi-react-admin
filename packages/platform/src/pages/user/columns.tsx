@@ -28,7 +28,7 @@ export function buildColumns(
     // 超管与本人不可删，单条按钮和批量选择共用同一条规则。
     buildSelectColumn(col, { canSelect: canDelete }, t),
     col.accessor('username', {
-      header: ({ column }: any) => <SortableHeader column={column}>t('用户')</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t('用户')}</SortableHeader>,
       cell: ({ row }) => {
         const u = row.original
         return (
@@ -50,7 +50,7 @@ export function buildColumns(
       cell: ({ getValue }) => <span className="text-sm">{getValue() || <span className="text-muted-foreground">—</span>}</span>,
     }),
     col.accessor('phone', {
-      header: ({ column }: any) => <SortableHeader column={column}>t('手机号')</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t('手机号')}</SortableHeader>,
       cell: ({ getValue }) => <span className="text-sm tabular-nums">{getValue() || <span className="text-muted-foreground">—</span>}</span>,
     }),
     col.accessor((r) => r.dept?.name ?? '', {
@@ -73,7 +73,7 @@ export function buildColumns(
       },
     }),
     col.accessor('status', {
-      header: ({ column }: any) => <SortableHeader column={column}>t('状态')</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t('状态')}</SortableHeader>,
       cell: ({ getValue, row }) => (
         <div className="flex items-center gap-1.5">
           <StatusBadge value={getValue()} />

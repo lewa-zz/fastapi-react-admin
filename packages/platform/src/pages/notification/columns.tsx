@@ -33,7 +33,7 @@ export function buildColumns(
 ) {
   return [
     col.accessor('title', {
-      header: ({ column }: any) => <SortableHeader column={column}>t('标题')</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t('标题')}</SortableHeader>,
       cell: ({ row, getValue }) => {
         const n = row.original
         // 公告认 `source` 不认 `link`（见 `noticeIdOf`）：就地开详情，不跳管理页
@@ -86,7 +86,7 @@ export function buildColumns(
       },
     }),
     col.accessor('category', {
-      header: ({ column }: any) => <SortableHeader column={column}>t('分类')</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t('分类')}</SortableHeader>,
       cell: ({ getValue }) => {
         const meta = categoryMeta(getValue())
         return (
@@ -129,7 +129,7 @@ export function buildColumns(
       ),
     }),
     col.accessor('created_time', {
-      header: ({ column }: any) => <SortableHeader column={column}>t('时间')</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t('时间')}</SortableHeader>,
       cell: ({ getValue }) => (
         <TimeCell value={getValue()} />
       ),

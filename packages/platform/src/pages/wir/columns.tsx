@@ -56,7 +56,7 @@ export function buildColumns(
   return [
     buildSelectColumn(col, {}, t),
     col.accessor("description", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("检查内容")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("检查内容")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className={DESCRIPTION_CELL}>{getValue() ?? "—"}</span>
       ),
@@ -70,19 +70,19 @@ export function buildColumns(
       ),
     }),
     col.accessor("dc", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("所属 DC")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("所属 DC")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap">{getValue() ?? "—"}</span>
       ),
     }),
     col.accessor("discipline", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("专业")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("专业")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap">{getValue() ?? "—"}</span>
       ),
     }),
     col.accessor("doc_status", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("批复状态")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("批复状态")}</SortableHeader>,
       cell: ({ getValue }) => {
         const value = getValue()
         if (!value) return <span className="text-muted-foreground">—</span>
@@ -92,7 +92,7 @@ export function buildColumns(
       },
     }),
     col.accessor("tml_no", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("TML 编号")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("TML 编号")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className={`${WRAP_CELL} font-mono text-xs`}>
           {getValue() ?? "—"}
@@ -100,7 +100,7 @@ export function buildColumns(
       ),
     }),
     col.accessor("pmweb_no", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("PMWeb 编号")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("PMWeb 编号")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className={`${WRAP_CELL} font-mono text-xs`}>
           {getValue() ?? "—"}

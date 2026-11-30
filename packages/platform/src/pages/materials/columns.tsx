@@ -78,7 +78,7 @@ export function buildColumns(
       ),
     }),
     col.accessor("kind", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("类型")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("类型")}</SortableHeader>,
       cell: ({ getValue }) => {
         const value = getValue()
         if (!value) return <EmptyCell />
@@ -88,7 +88,7 @@ export function buildColumns(
       },
     }),
     col.accessor("category", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("类别")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("类别")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className={TRUNCATE_CELL} title={getValue() ?? undefined}>
           {getValue() ?? "—"}
@@ -96,13 +96,13 @@ export function buildColumns(
       ),
     }),
     col.accessor("name_cn", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("中文名")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("中文名")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className="font-medium">{getValue() || "—"}</span>
       ),
     }),
     col.accessor("name_en", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("英文名")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("英文名")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className={TRUNCATE_CELL} title={getValue() || undefined}>
           {getValue() || "—"}
@@ -110,7 +110,7 @@ export function buildColumns(
       ),
     }),
     col.accessor("model", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("型号")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("型号")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className={TRUNCATE_CELL} title={getValue() ?? undefined}>
           {getValue() ?? "—"}
@@ -118,7 +118,7 @@ export function buildColumns(
       ),
     }),
     col.accessor("spec", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("规格")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("规格")}</SortableHeader>,
       // 含换行、最长 286 字符：整段铺出来会把这一行顶成五六行高。截断 + tooltip
       cell: ({ getValue }) => (
         <span className={TRUNCATE_CELL} title={getValue() ?? undefined}>
@@ -127,7 +127,7 @@ export function buildColumns(
       ),
     }),
     col.accessor("brand", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("品牌")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("品牌")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className={TRUNCATE_CELL} title={getValue() ?? undefined}>
           {getValue() ?? "—"}
@@ -187,13 +187,13 @@ export function buildColumns(
       ),
     }),
     col.accessor("active", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("启用")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("启用")}</SortableHeader>,
       cell: ({ getValue }) => (
         <YesNoBadge value={getValue()} yes="是" no="否" />
       ),
     }),
     col.accessor("created_time", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("创建时间")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("创建时间")}</SortableHeader>,
       // 时间一律过 formatDateTime（接口下发的是带偏移的 ISO 串），空值它自己给「—」
       cell: ({ getValue }) => (
         <span className="text-sm text-muted-foreground tabular-nums whitespace-nowrap">
@@ -202,7 +202,7 @@ export function buildColumns(
       ),
     }),
     col.accessor("updated_time", {
-      header: ({ column }: any) => <SortableHeader column={column}>t("更新时间")</SortableHeader>,
+      header: ({ column }: any) => <SortableHeader column={column}>{t("更新时间")}</SortableHeader>,
       cell: ({ getValue }) => (
         <span className="text-sm text-muted-foreground tabular-nums whitespace-nowrap">
           {formatDateTime(getValue())}
