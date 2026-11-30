@@ -11,6 +11,7 @@ import { ConfirmDialog } from '../../shell/confirm-dialog'
 import { PageHeader } from '../../shell/page-header'
 import { BulkBar } from '../_shared/filters'
 import { useQuerySearch } from '../_shared/use-query-search'
+import { useUrlSorting } from '../_shared/use-sort-params'
 import { DEFAULT_REFRESH, MetricCard, MonitorError, RefreshBar } from '../_shared/monitor'
 import {
   currentSessionUuid,
@@ -44,6 +45,8 @@ export type LogOnlineSearch = {
   refresh?: number
   /** 摆开但还没填值的格子（见 `_shared/use-query-search`） */
   f?: string
+  /** 排序 `字段:asc|desc`；不写 = 默认按剩余有效期降序 */
+  sort?: string
 }
 
 /**
@@ -92,6 +95,11 @@ export function LogOnlinePage({
     // UUID 平时没人看，但排查「同一个人开了几个端」时要 —— 放进列显隐里默认收起
     session_uuid: false,
   })
+
+  // 排序状态进 URL（硬纪律 2）；本页筛选/排序都在前端（数据全量），但游标仍进 URL
+  const [sorting, setSorting] = useUrlSorting(search.sort, (s) => onSearchChange?.({ ...search, sort: s }))
+  const sortField = sorting[0]?.id
+  const sortDesc = sorting[0]?.desc
 
   const patch = React.useCallback(
     (n: Partial<LogOnlineSearch>) => {
@@ -178,10 +186,18 @@ export function LogOnlinePage({
      *
      * 两个字段都是 'YYYY-MM-DD HH:mm:ss'，可以直接字典序比。
      */
-    return [...list].sort(
-      (a, b) => b.expire_time.localeCompare(a.expire_time) || b.last_login_time.localeCompare(a.last_login_time)
-    )
-  }, [all, qb.params])
+    const key = sortField ? (sortField === 'expire' ? 'expire_time' : sortField) : undefined
+    return [...list].sort((a, b) => {
+      if (!key) {
+        // 默认：剩余有效期倒序，并列时再按登录时间倒序
+        return b.expire_time.localeCompare(a.expire_time) || b.last_login_time.localeCompare(a.last_login_time)
+      }
+      const av = String(a[key as keyof OnlineSession] ?? '')
+      const bv = String(b[key as keyof OnlineSession] ?? '')
+      const cmp = av.localeCompare(bv)
+      return sortDesc ? -cmp : cmp
+    })
+  }, [all, qb.params, sortField, sortDesc])
 
   const total = filtered.length
   const totalPages = Math.max(1, Math.ceil(total / size))
@@ -207,15 +223,17 @@ export function LogOnlinePage({
     features,
     data: rows,
     columns: columns as never,
-    state: { columnVisibility, rowSelection },
+    state: { columnVisibility, rowSelection, sorting },
     // ⚠️ 必须是 session_uuid：`id` 是用户 ID，同一个人多端登录会重复，
     // 用它当行 ID 会让多行共享同一个选中态
     getRowId: (s: OnlineSession) => s.session_uuid,
     manualPagination: true,
+    manualSorting: true,
     rowCount: total,
     enableRowSelection: (row) => row.original.session_uuid !== currentUuid,
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
+    onSortingChange: setSorting,
   })
 
   const selectedUuids = Object.keys(rowSelection).filter((k) => rowSelection[k])
