@@ -44,6 +44,22 @@ class FinishEvent:
     form_data: dict[str, Any] | None = None
 
 
+@dataclass(frozen=True)
+class NodeFinishedEvent:
+    """一个节点办完、流程往下走之前给业务模块的机会。
+
+    和 `on_finished` 的区别：那是流程到终态才回调，这是**每一步办完**就回调
+    （审批事务内，只允许改业务状态）。用于「逐步回写」——比如 PMX 这一步办完
+    要立刻更新业务表的「PMX 提交日期」，而不是等整张单走完。驳回不会走到这里
+    （节点没办完，走的是 `on_finished` 的 rejected 分支）。
+    """
+
+    node_id: str
+    node_name: str
+    #: 这一步办完那一刻的整份表单数据（含这一步的人刚填的字段）
+    form_data: dict[str, Any]
+
+
 class WorkflowBizHandler(Protocol):
     biz_type: ClassVar[str]
     #: 节点 `actions` 为 null 时继承的可选动作（必备的同意 / 驳回不在里面）
@@ -56,6 +72,8 @@ class WorkflowBizHandler(Protocol):
     async def assert_view_allowed(self, db: AsyncSession, biz_id: int | None, user_id: int) -> None: ...
 
     async def on_finished(self, db: AsyncSession, biz_id: int | None, event: FinishEvent) -> None: ...
+
+    # 可选：节点办完的逐步回写钩子（`_leave_node` 里 `getattr` 探测，不进 Protocol 必选集合）
 
 
 class FormHandler:

@@ -57,6 +57,15 @@ def _grant_perms() -> None:
     """
 
     async def run() -> None:
+        import redis.asyncio as aioredis
+
+        from backend.core.conf import settings
+
+        # 独立 redis 连接：全局 redis_client 挂在 TestClient 的事件循环上，这里 asyncio.run 是新循环
+        cache = aioredis.from_url(
+            f'redis://{settings.REDIS_HOST}:{settings.REDIS_PORT}/{settings.REDIS_DATABASE}',
+            password=settings.REDIS_PASSWORD or None,
+        )
         engine = create_database_async_engine(get_database_url(unittest=True))
         maker = create_database_async_session(engine)
         try:
@@ -110,8 +119,12 @@ def _grant_perms() -> None:
                     )
 
                 await s.run_sync(grant)
+            # 权限快照缓存在 Redis（fba:user:*），直接改库不经过服务层不会自动清 ——
+            # 不清的话同一批 STAFF 用户之前登录过（别的测试），旧快照没有新授权 → 403
+            await cache.delete(*[k async for k in cache.scan_iter('fba:user:*')])
         finally:
             await engine.dispose()
+            await cache.aclose()
 
     asyncio.run(run())
 

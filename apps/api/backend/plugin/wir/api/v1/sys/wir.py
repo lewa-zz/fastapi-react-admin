@@ -26,7 +26,9 @@ from backend.plugin.wir.schema.wir import (
     CreateWirTypeParam,
     DeleteWirRecordParam,
     GetWirRecordDetail,
+    GetWirStatsDetail,
     GetWirTypeDetail,
+    StartWirFlowResult,
     UpdateWirRecordParam,
     UpdateWirTypeParam,
 )
@@ -137,6 +139,36 @@ async def export_wir_records(
     # 小批量当场生成完才返回（status=2，前端直接下载）；大批量返回排队（status=0），生成完发站内消息
     data = await export_service.start(db=db, request=request, spec=WIR_RECORD_EXPORT, obj=obj)
     return response_base.success(data=data)
+
+
+# ── 统计 / 发起流程 ─────────────────────────────────────────────────────────────
+# ⚠️ `/stats` 必须声明在 `GET /{pk}` **之前**：它是一段路径，落在 `/{pk}` 后面
+# 会被吞掉，报 `422 pk 不是合法整数`
+
+
+@router.get(
+    '/stats',
+    summary='WIR 台账统计（总数 / 已批复 / 审批中）',
+    dependencies=[Depends(RequestPermission('wir:record:list')), DependsRBAC],
+)
+async def get_wir_stats(db: CurrentSession) -> ResponseSchemaModel[GetWirStatsDetail]:
+    data = await wir_service.get_stats(db=db)
+    return response_base.success(data=GetWirStatsDetail.model_validate(data))
+
+
+@router.post(
+    '/{pk}/start-flow',
+    summary='发起 WIR 业务流程（上传待审核 PDF，记 DRT 提交日期）',
+    dependencies=[Depends(RequestPermission('wir:record:start')), DependsRBAC],
+)
+async def start_wir_flow(
+    request: Request,
+    db: CurrentSessionTransaction,
+    pk: Annotated[int, Path(description='WIR 记录 ID')],
+    file: Annotated[UploadFile, File(description='待审核 PDF')],
+) -> ResponseSchemaModel[StartWirFlowResult]:
+    inst = await wir_service.start_flow(db=db, pk=pk, file=file, user=request.user)
+    return response_base.success(data=StartWirFlowResult(instance_id=inst.id))
 
 
 # ── WirType ──────────────────────────────────────────────────────────────────────────

@@ -39,7 +39,14 @@ from backend.common.i18n import t
 from backend.common.log import log
 from backend.common.schema import SchemaBase
 from backend.plugin.wir.crud.crud_wir import wir_record_dao, wir_type_dao
-from backend.plugin.wir.model.wir import WirRecord, WirType
+from backend.plugin.wir.model.wir import (
+    DOC_STATUS_APPROVED,
+    DOC_STATUS_APPROVED_AS_NOTED,
+    DOC_STATUS_CHOICES,
+    DOC_STATUS_PENDING,
+    WirRecord,
+    WirType,
+)
 from backend.plugin.wir.schema.wir import (
     CreateWirRecordParam,
     CreateWirTypeParam,
@@ -75,6 +82,25 @@ def _chunks(values: set[Any]) -> list[list[Any]]:
     return [ordered[start : start + _CHUNK] for start in range(0, len(ordered), _CHUNK)]
 
 
+#: 旧 Excel 的批复状态写法 → 新三态（历史数据 Approved / Approved as Noted）
+_DOC_STATUS_NORMALIZE = {
+    'approved': DOC_STATUS_APPROVED,
+    'approved as noted': DOC_STATUS_APPROVED_AS_NOTED,
+    'pending review': DOC_STATUS_PENDING,
+    '': DOC_STATUS_PENDING,
+}
+
+
+def _normalize_doc_status(value: Any) -> str:
+    """批复状态归一：旧写法映射到三态；空值回落 Pending Review；未知值原样返回（校验层报错）。"""
+    if value in (None, ''):
+        return DOC_STATUS_PENDING
+    text = str(value).strip()
+    if text in DOC_STATUS_CHOICES:
+        return text
+    return _DOC_STATUS_NORMALIZE.get(text.casefold(), text)
+
+
 def _fields(values: Mapping[str, Any], current: Any) -> dict[str, Any]:
     """更新时空白单元格表示保持原值（同部门 / 字典导入）。新建时空白就是空。"""
     out: dict[str, Any] = {}
@@ -82,6 +108,8 @@ def _fields(values: Mapping[str, Any], current: Any) -> dict[str, Any]:
         value = values.get(key)
         if value is None and current is not None:
             value = getattr(current, key)
+        if key == 'doc_status':
+            value = _normalize_doc_status(value)
         out[key] = value
     return out
 
@@ -315,7 +343,9 @@ def _resolve_type(
     return by_cn.get(text.casefold()) or by_en.get(text.casefold())
 
 
-async def _record_validate(db: AsyncSession, rows: list[ImportRow], mode: str, _ctx: ImportContext) -> None:
+async def _record_validate(  # ruff: ignore[complex-structure] —— 逐条校验分支多，拆开反而难读
+    db: AsyncSession, rows: list[ImportRow], mode: str, _ctx: ImportContext
+) -> None:
     by_id, by_cn, by_en = await _load_types(db)
     by_source, by_tml = await _load_existing(db, rows)
 
@@ -351,6 +381,9 @@ async def _record_validate(db: AsyncSession, rows: list[ImportRow], mode: str, _
         fields = _fields(values, current)
         if wir_type is not None:
             fields['type_id'] = wir_type.id
+        if fields.get('doc_status') not in DOC_STATUS_CHOICES:
+            row.errors.append(t('error.wir.import_doc_status_unknown', value=fields.get('doc_status')))
+            continue
         try:
             param = (CreateWirRecordParam if current is None else UpdateWirRecordParam)(**fields)
         except ValidationError as e:

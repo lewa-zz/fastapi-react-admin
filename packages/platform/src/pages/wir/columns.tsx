@@ -1,6 +1,11 @@
 /* 列定义 + 行操作（按钮用 <Can> 包住）*/
 import { createColumnHelper } from "@tanstack/react-table"
-import { IconDotsVertical, IconPencil, IconTrash } from "@tabler/icons-react"
+import {
+  IconDotsVertical,
+  IconPencil,
+  IconPlayerPlay,
+  IconTrash,
+} from "@tabler/icons-react"
 
 import { formatDateTime } from "@admin/i18n"
 import { Button } from "@admin/ui/components/button"
@@ -14,7 +19,7 @@ import {
 import { Can } from "../../auth/can"
 import { buildSelectColumn } from "../_shared/select-column"
 import { StatusPill, type Tone } from "../_shared/status"
-import type { WirRecord } from "./api"
+import { DOC_STATUS, type WirRecord } from "./api"
 import type { features } from "./table-features"
 
 import { SortableHeader } from "../_shared/sortable-header"
@@ -22,12 +27,18 @@ const col = createColumnHelper<typeof features, WirRecord>()
 
 type T = (k: string, vars?: Record<string, unknown>) => string
 
-/** 批复状态的色：只有「Approved」是绿的，「as Noted」是带条件通过 */
+/** 批复状态三态的色：已批复绿、带意见黄、未提交 / 审批中蓝 */
 const STATUS_TONE: Record<string, Tone> = {
-  Approved: "success",
-  "Approved as Noted": "warning",
-  Rejected: "danger",
-  Pending: "info",
+  [DOC_STATUS.approved]: "success",
+  [DOC_STATUS.approvedAsNoted]: "warning",
+  [DOC_STATUS.pending]: "info",
+}
+
+/** 批复状态三态的显示文案（键是后端存的英文值） */
+export const DOC_STATUS_LABEL: Record<string, string> = {
+  [DOC_STATUS.approved]: "已批复",
+  [DOC_STATUS.approvedAsNoted]: "批复（带意见）",
+  [DOC_STATUS.pending]: "Pending Review",
 }
 
 /**
@@ -51,6 +62,7 @@ const WRAP_CELL = "block max-w-[16rem] whitespace-normal break-words"
 export function buildColumns(
   onEdit: (r: WirRecord) => void,
   onDelete: (r: WirRecord) => void,
+  onStartFlow: (r: WirRecord) => void,
   t: T
 ) {
   return [
@@ -87,7 +99,9 @@ export function buildColumns(
         const value = getValue()
         if (!value) return <span className="text-muted-foreground">—</span>
         return (
-          <StatusPill tone={STATUS_TONE[value] ?? "muted"}>{value}</StatusPill>
+          <StatusPill tone={STATUS_TONE[value] ?? "muted"}>
+            {DOC_STATUS_LABEL[value] ?? value}
+          </StatusPill>
         )
       },
     }),
@@ -138,6 +152,14 @@ export function buildColumns(
             <IconDotsVertical className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-32">
+            <Can perm="wir:record:start">
+              {row.original.doc_status === DOC_STATUS.pending && (
+                <DropdownMenuItem onClick={() => onStartFlow(row.original)}>
+                  <IconPlayerPlay className="size-4" />
+                  {t("发起流程")}
+                </DropdownMenuItem>
+              )}
+            </Can>
             <Can perm="wir:record:edit" fallback={null}>
               <DropdownMenuItem onClick={() => onEdit(row.original)}>
                 <IconPencil className="size-4" />

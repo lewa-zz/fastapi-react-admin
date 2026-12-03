@@ -10,7 +10,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 
-import { api, type PageData } from "../../api-client/client"
+import { api, uploadFile, type PageData } from "../../api-client/client"
 
 /** 雪花 ID 一律字符串，不要 `Number()`（硬纪律 6） */
 export type WirType = {
@@ -18,6 +18,13 @@ export type WirType = {
   type_cn: string
   type_en: string
 }
+
+/** 批复状态三态（后端 `wir_record.doc_status`，非空、默认 Pending Review） */
+export const DOC_STATUS = {
+  pending: "Pending Review",
+  approved: "approved",
+  approvedAsNoted: "approved as noted",
+} as const
 
 export type WirRecord = {
   id: string
@@ -30,7 +37,7 @@ export type WirRecord = {
   drt_submitted: string | null
   pmx_submitted: string | null
   cb_inspection: string | null
-  doc_status: string | null
+  doc_status: string
   comment: string | null
   another_desc: string | null
   dc: string | null
@@ -41,6 +48,12 @@ export type WirRecord = {
   type_en: string | null
   created_time: string
   updated_time: string | null
+}
+
+export type WirStats = {
+  total: number
+  approved: number
+  in_flow: number
 }
 
 /** 日期只到天，但接口字段是 datetime —— 统一发当天 00:00（按显示时区，见 `wall-time.ts`） */
@@ -54,7 +67,7 @@ export type WirRecordBody = {
   drt_submitted: string | null
   pmx_submitted: string | null
   cb_inspection: string | null
-  doc_status: string | null
+  doc_status: string
   comment: string | null
   another_desc: string | null
   dc: string | null
@@ -88,6 +101,7 @@ export const wirKeys = {
   all: ["wir"] as const,
   records: ["wir", "records"] as const,
   list: (p: WirRecordListParams) => [...wirKeys.records, "list", p] as const,
+  stats: ["wir", "stats"] as const,
   types: ["wir", "types"] as const,
 }
 
@@ -118,6 +132,12 @@ export const wirTypesQuery = queryOptions({
   queryFn: () => api.GET<WirType[]>(`${BASE}/types`),
   // 类型是下拉参考数据，改一次之后所有页面共用同一份
   staleTime: 60_000,
+})
+
+/** 台账统计（总数 / 已批复 / 审批中）——列表的筛选不影响它 */
+export const wirStatsQuery = queryOptions({
+  queryKey: wirKeys.stats,
+  queryFn: () => api.GET<WirStats>(`${BASE}/stats`),
 })
 
 function useInvalidateRecords() {
@@ -155,6 +175,20 @@ export function useDeleteWirRecords() {
   return useMutation({
     mutationFn: (pks: string[]) => api.DELETE(BASE, { body: { pks } }),
     onSuccess: invalidate,
+  })
+}
+
+/** 发起业务流程：上传待审核 PDF（multipart），后端建实例 + 记 DRT 提交日期 */
+export function useStartWirFlow() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) =>
+      uploadFile<{ instance_id: string }>(`${BASE}/${id}/start-flow`, file, "file"),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: wirKeys.records })
+      void qc.invalidateQueries({ queryKey: wirKeys.stats })
+    },
+    meta: { suppressErrorToast: true },
   })
 }
 

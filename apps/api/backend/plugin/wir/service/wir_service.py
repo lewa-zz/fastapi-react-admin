@@ -1,11 +1,16 @@
+from fastapi import UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.app.admin.model import User
+from backend.app.admin.service.file_service import file_service
+from backend.common.after_commit import run_after_commit
 from backend.common.exception import errors
 from backend.common.i18n import t
 from backend.common.pagination import paging_data
 from backend.plugin.wir.crud.crud_wir import wir_record_dao, wir_type_dao
-from backend.plugin.wir.model.wir import WirRecord, WirType
+from backend.plugin.wir.handler import WIR_BIZ_TYPE, WIR_CODE
+from backend.plugin.wir.model.wir import DOC_STATUS_SETTLED, WirRecord, WirType
 from backend.plugin.wir.schema.wir import (
     CreateWirRecordParam,
     CreateWirTypeParam,
@@ -15,6 +20,10 @@ from backend.plugin.wir.schema.wir import (
     UpdateWirRecordParam,
     UpdateWirTypeParam,
 )
+from backend.plugin.workflow.enums import InstanceStatus
+from backend.plugin.workflow.model.workflow import WfInstance
+from backend.plugin.workflow.service.runtime_service import Actor, start_for_biz
+from backend.utils.timezone import timezone
 
 
 async def _with_type_names(db: AsyncSession, items: list[dict]) -> list[dict]:
@@ -131,6 +140,46 @@ class WirService:
 
     async def delete_records(self, db: AsyncSession, obj: DeleteWirRecordParam) -> int:
         return await wir_record_dao.delete(db, obj.pks)
+
+    # ── 统计 / 审批 ──────────────────────────────────────────────────────────────
+
+    @staticmethod
+    async def get_stats(db: AsyncSession) -> dict:
+        """台账统计：总数 / 已批复（approved + approved as noted）/ 审批中（在途业务审批实例）。"""
+        base = select(WirRecord).where(WirRecord.deleted == 0)
+        total = await db.scalar(select(func.count()).select_from(base.subquery()))
+        approved = await db.scalar(
+            select(func.count())
+            .select_from(WirRecord)
+            .where(WirRecord.doc_status.in_(DOC_STATUS_SETTLED), WirRecord.deleted == 0)
+        )
+        in_flow = await db.scalar(
+            select(func.count(func.distinct(WfInstance.biz_id)))
+            .join(WirRecord, WirRecord.id == WfInstance.biz_id)
+            .where(
+                WfInstance.biz_type == WIR_BIZ_TYPE,
+                WfInstance.status == InstanceStatus.running.value,
+                WirRecord.deleted == 0,
+            )
+        )
+        return {'total': total or 0, 'approved': approved or 0, 'in_flow': in_flow or 0}
+
+    @staticmethod
+    async def start_flow(db: AsyncSession, pk: int, file: UploadFile, user: User) -> WfInstance:
+        """发起业务流程：上传待审核 PDF、建审批实例、记 DRT 提交日期（同一事务，起不来整单回滚）。"""
+        record = await wir_record_dao.get(db, pk)
+        if not record:
+            raise errors.NotFoundError(msg=t('error.wir.record_not_found', pk=pk))
+        # 上传待审核 PDF（本人上传，进审批表单的 f_doc_pdf 字段）
+        stored = await file_service.upload(db=db, file=file, user_id=user.id)
+        actor = Actor.from_user(user)
+        inst, effects = await start_for_biz(
+            db, code=WIR_CODE, biz_id=pk, actor=actor, form_data={'f_doc_pdf': [str(stored.id)]}
+        )
+        record.drt_submitted = timezone.now()
+        for i, eff in enumerate(effects):
+            run_after_commit(db, f'wir:{pk}:{i}', eff)
+        return inst
 
 
 wir_service = WirService()

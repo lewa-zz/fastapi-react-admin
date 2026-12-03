@@ -33,15 +33,18 @@ import { useUrlSorting } from "../_shared/use-sort-params"
 import { DEFAULT_PAGE_SIZE } from "../_shared/pagination"
 import { useQuerySearch } from "../_shared/use-query-search"
 import {
+  DOC_STATUS,
   useDeleteWirRecords,
   wirKeys,
   wirRecordsQuery,
+  wirStatsQuery,
   wirTypesQuery,
   type WirRecord,
   type WirRecordListParams,
 } from "./api"
 import { COLUMN_LABELS, buildColumns } from "./columns"
 import { WirRecordFormSheet } from "./form"
+import { WirStartFlowSheet } from "./start-flow"
 import { WirTypeManager } from "./type-manager"
 import { features } from "./table-features"
 
@@ -58,8 +61,9 @@ const DISCIPLINE_OPTIONS = [
 ]
 
 const DOC_STATUS_OPTIONS = [
-  { value: "Approved", label: "Approved" },
-  { value: "Approved as Noted", label: "Approved as Noted" },
+  { value: DOC_STATUS.pending, label: "Pending Review（未提交）" },
+  { value: DOC_STATUS.approved, label: "已批复" },
+  { value: DOC_STATUS.approvedAsNoted, label: "批复（带意见）" },
 ]
 
 /** 可筛字段。`key` 和接口入参同名，不用 `param` 映射；类型选项在组件里按接口补 */
@@ -203,10 +207,14 @@ export function WirPage({
   const [pendingDelete, setPendingDelete] = React.useState<WirRecord | null>(
     null
   )
+  const [startFlow, setStartFlow] = React.useState<WirRecord | null>(null)
   const [bulkOpen, setBulkOpen] = React.useState(false)
   const [importOpen, setImportOpen] = React.useState(false)
   const [typeOpen, setTypeOpen] = React.useState(false)
   const del = useDeleteWirRecords()
+
+  const statsQuery = useQuery(wirStatsQuery)
+  const stats = statsQuery.data
 
   const columns = React.useMemo(
     () =>
@@ -216,6 +224,7 @@ export function WirPage({
           setSheetOpen(true)
         },
         setPendingDelete,
+        setStartFlow,
         t
       ),
     [t]
@@ -254,6 +263,41 @@ export function WirPage({
             onRetry={() => void typesQuery.refetch()}
             title={t("类型列表加载失败")}
           />
+        )}
+        {/* 台账统计：总数 / 已批复（approved + approved as noted）/ 审批中 */}
+        {statsQuery.isError ? (
+          <QueryError
+            error={statsQuery.error}
+            onRetry={() => void statsQuery.refetch()}
+            title={t("统计加载失败")}
+          />
+        ) : (
+          <div className="flex gap-3">
+            <div className="flex-1 rounded-md border bg-card p-3">
+              <div className="text-xs text-muted-foreground">
+                {t("WIR 总数")}
+              </div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums">
+                {stats?.total ?? "—"}
+              </div>
+            </div>
+            <div className="flex-1 rounded-md border bg-card p-3">
+              <div className="text-xs text-muted-foreground">
+                {t("已批复")}
+              </div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-500">
+                {stats?.approved ?? "—"}
+              </div>
+            </div>
+            <div className="flex-1 rounded-md border bg-card p-3">
+              <div className="text-xs text-muted-foreground">
+                {t("审批中")}
+              </div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-sky-600 dark:text-sky-500">
+                {stats?.in_flow ?? "—"}
+              </div>
+            </div>
+          </div>
         )}
         <QueryBar
           fields={FIELDS}
@@ -360,6 +404,12 @@ export function WirPage({
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         editing={editing}
+      />
+
+      <WirStartFlowSheet
+        open={startFlow !== null}
+        onOpenChange={(o) => !o && setStartFlow(null)}
+        record={startFlow}
       />
 
       <WirTypeManager open={typeOpen} onOpenChange={setTypeOpen} />

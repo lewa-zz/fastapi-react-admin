@@ -34,6 +34,7 @@ import { useFieldError } from "../_shared/form-error"
 import { FormField } from "../_shared/form-fields"
 import { toWallTime, wallTimeToIso } from "../_shared/wall-time"
 import {
+  DOC_STATUS,
   useCreateWirRecord,
   useUpdateWirRecord,
   wirTypesQuery,
@@ -65,7 +66,7 @@ const EMPTY: Values = {
   type_id: "",
   dc: "",
   discipline: "",
-  doc_status: "",
+  doc_status: DOC_STATUS.pending,
   from_party: "",
   tml_no: "",
   pmweb_no: "",
@@ -86,7 +87,13 @@ const toIso = (date: string) =>
   wallTimeToIso(date ? `${date} 00:00:00` : undefined)
 
 const DISCIPLINES = ["BMS", "SEC", "ELV"]
-const DOC_STATUS = ["Approved", "Approved as Noted", "Rejected", "Pending"]
+
+/** 批复状态三态下拉（后端值 → 显示文案） */
+const DOC_STATUS_ITEMS: Record<string, string> = {
+  [DOC_STATUS.pending]: "Pending Review（未提交）",
+  [DOC_STATUS.approved]: "已批复",
+  [DOC_STATUS.approvedAsNoted]: "批复（带意见）",
+}
 
 export function WirRecordFormSheet({
   open,
@@ -117,7 +124,7 @@ export function WirRecordFormSheet({
             type_id: editing.type_id ?? NONE,
             dc: editing.dc ?? "",
             discipline: editing.discipline ?? "",
-            doc_status: editing.doc_status ?? "",
+            doc_status: editing.doc_status ?? DOC_STATUS.pending,
             from_party: editing.from_party ?? "",
             tml_no: editing.tml_no ?? "",
             pmweb_no: editing.pmweb_no ?? "",
@@ -164,7 +171,7 @@ export function WirRecordFormSheet({
               type_id: v.type_id === NONE || !v.type_id ? null : v.type_id,
               dc: v.dc.trim() || null,
               discipline: v.discipline.trim() || null,
-              doc_status: v.doc_status.trim() || null,
+              doc_status: v.doc_status.trim() || DOC_STATUS.pending,
               from_party: v.from_party.trim() || null,
               tml_no: v.tml_no.trim() || null,
               pmweb_no: v.pmweb_no.trim() || null,
@@ -233,10 +240,28 @@ export function WirRecordFormSheet({
               </FormField>
               <FormField
                 label={t("批复状态")}
-                hint={t("常用：{{list}}", { list: DOC_STATUS.join(" / ") })}
                 error={fe(errs.doc_status?.message)}
               >
-                <Input {...form.register("doc_status")} autoComplete="off" />
+                <Select
+                  value={form.watch("doc_status") || DOC_STATUS.pending}
+                  items={DOC_STATUS_ITEMS}
+                  onValueChange={(v) =>
+                    form.setValue("doc_status", v ?? DOC_STATUS.pending, {
+                      shouldDirty: true,
+                    })
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(DOC_STATUS_ITEMS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </FormField>
               <FormField
                 label={t("提交方")}

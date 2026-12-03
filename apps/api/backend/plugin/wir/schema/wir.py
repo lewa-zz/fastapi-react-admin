@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import ConfigDict, Field
 
 from backend.common.schema import ColumnLengthChecked, SchemaBase
-from backend.plugin.wir.model.wir import WirRecord, WirType
+from backend.plugin.wir.model.wir import DOC_STATUS_PENDING, WirRecord, WirType
 
 # ── WirType ──────────────────────────────────────────────────────────────────────────
 
@@ -43,7 +43,7 @@ class WirRecordSchemaBase(SchemaBase):
     drt_submitted: datetime | None = Field(None, description='DRT 提交日期')
     pmx_submitted: datetime | None = Field(None, description='PMX 提交日期')
     cb_inspection: datetime | None = Field(None, description='C&B 检查日期')
-    doc_status: str | None = Field(None, description='文件批复状态')
+    doc_status: str = Field(DOC_STATUS_PENDING, description='文件批复状态')
     comment: str | None = Field(None, description='顾问意见')
     another_desc: str | None = Field(None, description='别称/中文描述')
     dc: str | None = Field(None, description='所属 DC')
@@ -67,7 +67,7 @@ class UpdateWirRecordParam(ColumnLengthChecked, SchemaBase):
     drt_submitted: datetime | None = Field(None, description='DRT 提交日期')
     pmx_submitted: datetime | None = Field(None, description='PMX 提交日期')
     cb_inspection: datetime | None = Field(None, description='C&B 检查日期')
-    doc_status: str | None = Field(None, description='文件批复状态')
+    doc_status: str = Field(DOC_STATUS_PENDING, description='文件批复状态')
     comment: str | None = Field(None, description='顾问意见')
     another_desc: str | None = Field(None, description='别称/中文描述')
     dc: str | None = Field(None, description='所属 DC')
@@ -77,6 +77,18 @@ class UpdateWirRecordParam(ColumnLengthChecked, SchemaBase):
 
 class DeleteWirRecordParam(SchemaBase):
     pks: list[int] = Field(description='WIR 记录 ID 列表')
+
+
+class GetWirStatsDetail(SchemaBase):
+    """台账统计：总数 / 已批复 / 审批中"""
+
+    total: int = Field(description='台账记录总数')
+    approved: int = Field(description='已批复条数（approved + approved as noted）')
+    in_flow: int = Field(description='正在走流程的条数')
+
+
+class StartWirFlowResult(SchemaBase):
+    instance_id: int = Field(description='审批实例 ID')
 
 
 class GetWirRecordDetail(SchemaBase):
@@ -92,7 +104,7 @@ class GetWirRecordDetail(SchemaBase):
     drt_submitted: datetime | None = Field(None, description='DRT 提交日期')
     pmx_submitted: datetime | None = Field(None, description='PMX 提交日期')
     cb_inspection: datetime | None = Field(None, description='C&B 检查日期')
-    doc_status: str | None = Field(None, description='文件批复状态')
+    doc_status: str = Field(DOC_STATUS_PENDING, description='文件批复状态')
     comment: str | None = Field(None, description='顾问意见')
     another_desc: str | None = Field(None, description='别称/中文描述')
     dc: str | None = Field(None, description='所属 DC')

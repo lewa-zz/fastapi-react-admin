@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.common.after_commit import run_after_commit
 from backend.common.exception import errors
+from backend.common.i18n import t
 from backend.common.pagination import paging_data
 from backend.plugin.example_workorder.crud.crud_work_order import work_order_dao
 from backend.plugin.example_workorder.flow import WORKORDER_CODE
@@ -18,8 +19,7 @@ class WorkOrderService:
     async def get(self, db: AsyncSession, pk: int) -> GetWorkOrderDetail:
         wo = await work_order_dao.get(db, pk)
         if not wo:
-            # 示例用中文原文；生产插件要过 i18n（`t('error.workorder.not_found', pk=pk)`）
-            raise errors.NotFoundError(msg='工单不存在')
+            raise errors.NotFoundError(msg=t('error.workorder.not_found', pk=pk))
         return GetWorkOrderDetail.model_validate(wo)
 
     async def create_and_start(self, db: AsyncSession, obj: CreateWorkOrderParam, actor: Actor) -> WorkOrder:

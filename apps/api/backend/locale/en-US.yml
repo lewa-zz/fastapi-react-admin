@@ -161,6 +161,11 @@ error:
     import_row_key_missing: This row has neither an ID nor a TML number, so we cannot tell whether it was already imported
     import_type_unknown: 'WIR type "{value}" does not exist; import the WIR types first'
     type_source_id_conflict: 'Type ID={source_id} is already used by "{type_cn}"; use another ID or leave it blank'
+    already_settled: 'Doc status is "{status}"; settled records cannot start the flow again'
+    flow_in_progress: This record is already being reviewed; wait for the flow to finish
+    import_doc_status_unknown: 'Doc status "{value}" is not a valid value (approved / approved as noted / Pending Review)'
+  workorder:
+    not_found: 'Work order ID={pk} does not exist'
   pm:
     import_bad_number: "{column}: {value} is not a valid number"
     import_source_id_required: This row has no source ID (id column), so there is no material to update

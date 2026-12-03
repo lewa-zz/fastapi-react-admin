@@ -30,6 +30,16 @@ _TML_NO_UNIQUE = (
     else sa.UniqueConstraint('tml_no', 'deleted', name='uk_wir_record_tml_no_deleted')
 )
 
+#: 批复状态三态（用户口径：默认 Pending Review，字段不能为空）。
+#: 存量归一：'Approved' → approved、'Approved as Noted' → approved as noted、
+#: NULL → Pending Review（见迁移 xxxxxx）
+DOC_STATUS_PENDING = 'Pending Review'
+DOC_STATUS_APPROVED = 'approved'
+DOC_STATUS_APPROVED_AS_NOTED = 'approved as noted'
+DOC_STATUS_CHOICES = frozenset({DOC_STATUS_PENDING, DOC_STATUS_APPROVED, DOC_STATUS_APPROVED_AS_NOTED})
+#: 已批复 = approved + approved as noted（统计口径）
+DOC_STATUS_SETTLED = (DOC_STATUS_APPROVED, DOC_STATUS_APPROVED_AS_NOTED)
+
 
 class WirType(Base):
     """WIR 类型参考表"""
@@ -72,8 +82,11 @@ class WirRecord(Base):
     drt_submitted: Mapped[datetime | None] = mapped_column(TimeZone, default=None, comment='DRT 提交日期')
     pmx_submitted: Mapped[datetime | None] = mapped_column(TimeZone, default=None, comment='PMX 提交日期')
     cb_inspection: Mapped[datetime | None] = mapped_column(TimeZone, default=None, comment='C&B 顾问检查日期')
-    doc_status: Mapped[str | None] = mapped_column(
-        UniversalStr(64), default=None, index=True, comment='文件批复状态（Approved / Approved as Noted）'
+    doc_status: Mapped[str] = mapped_column(
+        UniversalStr(64),
+        default=DOC_STATUS_PENDING,
+        index=True,
+        comment='文件批复状态（approved / approved as noted / Pending Review，默认 Pending Review）',
     )
     comment: Mapped[str | None] = mapped_column(UniversalText, default=None, comment='顾问意见')
     another_desc: Mapped[str | None] = mapped_column(UniversalStr(512), default=None, comment='别称/中文描述')

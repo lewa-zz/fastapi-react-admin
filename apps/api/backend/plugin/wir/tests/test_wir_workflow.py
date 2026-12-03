@@ -1,115 +1,124 @@
-"""WIR 审批流（`biz_type='wir'`）：走完到 approved 时调 `wir_done`，以及字段权限。
+"""WIR 业务流程（业务审批，biz_type='wir_record'）端到端测试。
 
-WIR 台账本身是纯数据表，审批流是**表单式业务审批**（`plugin/wir/handler.py` 的
-`WirHandler`）：发起人填表单（名称 / PDF / 位置）→ 直属主管（填 DOC 编号）→
-人事备案（填 TML 备号）→ 抄送交接人，`approved` 时 `on_finished` 调 `wir_done`。
+流程（种子里的「WIR 业务流程」，code='WIR'）：
+    台账发起（上传待审核 PDF，记 `drt_submitted`）
+    → PMX 审核（`PMXWIR_001` 角色，填 PMWeb 编号 + 改后 PDF）
+    → CB 审核（`CB` 角色，填 TML 编号 + 签名 PDF + 批复状态）
 
-这里用 `user` 规则把「直属主管 / 人事备案」固定到测试用户上（不依赖角色 ID 和
-部门负责人，那两个是种子 / 迁移里才有的真实语义），专盯三件事：
+结束回调 `WirHandler.on_finished` 把编号 / 日期 / 批复状态写回台账。
 
-- 表单式业务审批（biz_type 非 form 但 biz_id 为空）走通，不撞 `active_key` 唯一约束
-- `approved` 时 `wir_done` 被调、拿到完整 form_data（含主管 / 人事回填的编号）
-- 「可编辑 + 必填」的字段在对应节点没填就不许同意
+测试库由 `reset_test_db` 灌种子：流程定义、PMXWIR_001 / CB 角色、wir 菜单和授权
+（含 `wir:record:start`、`sys:file:upload`）都在。这里只补「谁当审核人」：
+给 zhoumin 绑 PMXWIR_001、wangfang 绑 CB（sunqiang 是 STAFF，当发起人）。
 """
 
 import asyncio
 
 from collections.abc import Callable, Generator
-from typing import Any
 
 import pytest
 
 from sqlalchemy import text
 from starlette.testclient import TestClient
 
+from backend.core.conf import settings
 from backend.database.db import create_database_async_engine, create_database_async_session, get_database_url
 from backend.plugin.workflow.tests.conftest import key, ok
 
 Login = Callable[[str], dict[str, str]]
-Uid = Callable[[str], str]
 
 PASSWORD = '123456'
 
+#: 测试建的台账记录带这个标记，清理时只删自己的
+_MARK = 'PYTEST 业务流程'
 
-def _purge_workflow() -> None:
-    """硬删测试建出来的审批数据（workflow 的 conftest 清不到 wir 测试目录）。"""
+
+def _purge() -> None:
+    """硬删测试建出来的数据：审批实例 + 测试台账记录 + 审核人角色绑定。"""
 
     async def run() -> None:
         engine = create_database_async_engine(get_database_url(unittest=True))
         maker = create_database_async_session(engine)
         try:
             async with maker.begin() as s:
-                for table in ('wf_cc', 'wf_action_record', 'wf_task', 'wf_instance'):
+                for table in ('wf_ai_assist', 'wf_ai_review', 'wf_cc', 'wf_action_record', 'wf_task', 'wf_instance'):
                     await s.execute(text(f'DELETE FROM {table}'))
+                await s.execute(text('DELETE FROM wir_record WHERE description LIKE :m'), {'m': f'{_MARK}%'})
                 await s.execute(
                     text(
-                        'DELETE FROM wf_definition_version WHERE definition_id IN '
-                        "(SELECT id FROM wf_definition WHERE code LIKE 'PYTEST%')"
+                        'DELETE FROM sys_user_role WHERE role_id IN '
+                        "(SELECT id FROM sys_role WHERE code IN ('PMXWIR_001', 'CB'))"
                     )
                 )
-                await s.execute(text("DELETE FROM wf_definition WHERE code LIKE 'PYTEST%'"))
         finally:
             await engine.dispose()
 
     asyncio.run(run())
 
 
+def _bind_reviewers() -> None:
+    """zhoumin → PMXWIR_001（PMX 审核人）、wangfang → CB（CB 审核人）。"""
+
+    async def run() -> None:
+        import redis.asyncio as aioredis
+
+        # 独立 redis 连接：全局 redis_client 挂在 TestClient 的事件循环上，这里 asyncio.run 是新循环
+        cache = aioredis.from_url(
+            f'redis://{settings.REDIS_HOST}:{settings.REDIS_PORT}/{settings.REDIS_DATABASE}',
+            password=settings.REDIS_PASSWORD or None,
+        )
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as s:
+                rows = (
+                    await s.execute(
+                        text(
+                            'SELECT r.code AS role, u.id AS uid FROM sys_user u '
+                            'JOIN sys_user_role ur ON ur.user_id = u.id '
+                            'JOIN sys_role r ON r.id = ur.role_id '
+                            "WHERE u.username IN ('zhoumin', 'wangfang') AND r.code IN ('PMXWIR_001', 'CB')"
+                        )
+                    )
+                ).all()
+                pairs = {(r[0], r[1]) for r in rows}
+                for seq, (role, uid, rid) in enumerate(
+                    (
+                        (
+                            'PMXWIR_001',
+                            (await s.execute(text("SELECT id FROM sys_user WHERE username='zhoumin'"))).scalar(),
+                            (await s.execute(text("SELECT id FROM sys_role WHERE code='PMXWIR_001'"))).scalar(),
+                        ),
+                        (
+                            'CB',
+                            (await s.execute(text("SELECT id FROM sys_user WHERE username='wangfang'"))).scalar(),
+                            (await s.execute(text("SELECT id FROM sys_role WHERE code='CB'"))).scalar(),
+                        ),
+                    ),
+                    start=1,
+                ):
+                    if (role, uid) in pairs:
+                        continue
+                    await s.execute(
+                        text('INSERT INTO sys_user_role (id, user_id, role_id) VALUES (:i, :u, :r)'),
+                        {'i': 4000000000000000601 + seq, 'u': uid, 'r': rid},
+                    )
+                    # 权限快照缓存在 Redis（fba:user:<id>），直接改库不经过服务层不会自动清 ——
+                    # 不清的话旧快照里没有新角色的权限，RBAC 拿旧权限判 403
+                    await cache.delete(f'{settings.JWT_USER_REDIS_PREFIX}:{uid}')
+        finally:
+            await engine.dispose()
+            await cache.aclose()
+
+    asyncio.run(run())
+
+
 @pytest.fixture(scope='module', autouse=True)
-def _clean_workflow() -> Generator[None, None, None]:
-    _purge_workflow()
+def _clean() -> Generator[None, None, None]:
+    _purge()
+    _bind_reviewers()
     yield
-    _purge_workflow()
-
-
-#: 测试用表单 —— f_file 不设 required（附件上传机制另有 test_attachments.py 覆盖）
-WIR_FORM = {
-    'schemaVersion': 1,
-    'fields': [
-        {'id': 'f_name', 'type': 'text', 'label': 'WIR 名称', 'required': True},
-        {'id': 'f_file', 'type': 'attachment', 'label': 'PDF 文件'},
-        {'id': 'f_location', 'type': 'text', 'label': 'WIR 位置', 'required': True},
-        {'id': 'f_handover', 'type': 'user', 'label': '交接人'},
-        {'id': 'f_doc_no', 'type': 'text', 'label': 'WIR DOC 编号', 'required': True, 'placeholder': '主管审批时填写'},
-        {'id': 'f_tml_no', 'type': 'text', 'label': 'TML 备号', 'required': True, 'placeholder': '人事备案时填写'},
-    ],
-}
-
-
-def _model(supervisor: str, hr: str) -> dict:
-    """直属主管（填 f_doc_no）→ 人事备案（填 f_tml_no）→ 抄送交接人（表单选的 f_handover）"""
-    return {
-        'schemaVersion': 1,
-        'root': {
-            'type': 'start',
-            'id': 'start',
-            'fieldPerms': {'f_doc_no': 'hidden', 'f_tml_no': 'hidden'},
-            'next': {
-                'type': 'approval',
-                'id': 'n_leader',
-                'name': '直属主管',
-                'mode': 'any',
-                'assignee': {'kind': 'user', 'user_ids': [supervisor]},
-                'onEmpty': 'reject',
-                'fieldPerms': {'f_doc_no': 'editable', 'f_tml_no': 'hidden'},
-                'next': {
-                    'type': 'approval',
-                    'id': 'n_hr',
-                    'name': '人事备案',
-                    'mode': 'any',
-                    'assignee': {'kind': 'user', 'user_ids': [hr]},
-                    'onEmpty': 'reject',
-                    'fieldPerms': {'f_doc_no': 'readonly', 'f_tml_no': 'editable'},
-                    'next': {
-                        'type': 'cc',
-                        'id': 'cc_handover',
-                        'name': '抄送交接人',
-                        'targets': [{'kind': 'var_user', 'field': 'f_handover'}],
-                        'next': None,
-                    },
-                },
-            },
-        },
-    }
+    _purge()
 
 
 @pytest.fixture(scope='module')
@@ -127,138 +136,181 @@ def login(client: TestClient) -> Login:
     return _login
 
 
-@pytest.fixture(scope='module')
-def uid(client: TestClient, token_headers: dict[str, str]) -> Uid:
-    cache: dict[str, str] = {}
-
-    def _uid(username: str) -> str:
-        if username not in cache:
-            data = client.get('/sys/users', headers=token_headers, params={'username': username}).json()['data']
-            hits = [u for u in data['items'] if u['username'] == username]
-            assert len(hits) == 1, f'找不到用户 {username}'
-            cache[username] = str(hits[0]['id'])
-        return cache[username]
-
-    return _uid
-
-
-def _publish_wir(client: TestClient, admin: dict[str, str], code: str, supervisor: str, hr: str) -> None:
-    pk = ok(
+def _create_record(client: TestClient, headers: dict[str, str], description: str | None = None) -> str:
+    data = ok(
         client.post(
-            '/sys/workflow/definitions',
-            headers=admin,
-            json={'code': code, 'name': code, 'biz_type': 'form', 'form': WIR_FORM, 'model': _model(supervisor, hr)},
+            '/sys/wir',
+            headers=headers,
+            json={'from_party': 'DRT', 'description': description or _MARK, 'dc': 'DC1-Fitout'},
         )
-    )['id']
-    res = ok(client.post(f'/sys/workflow/definitions/{pk}/publish', headers=admin))
-    assert res['published'], res
+    )
+    assert data['doc_status'] == 'Pending Review', data
+    return str(data['id'])
 
 
-def test_wir_flow_runs_to_approved_and_calls_wir_done(
-    client: TestClient,
-    token_headers: dict[str, str],
-    login: Login,
-    uid: Uid,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """走完 → approved，`wir_done` 被调且拿到含回填编号的完整 form_data。"""
-    from backend.plugin.workflow import handler as wf_handler
+def _pdf() -> tuple[str, bytes, str]:
+    return ('review.pdf', b'%PDF-1.4 PYTEST', 'application/pdf')
 
-    calls: list[dict[str, Any]] = []
 
-    async def _fake_done(event: Any) -> None:  # ruff: ignore[unused-async] —— 结束钩子被 await 调用
-        calls.append(event.form_data)
+def _start_flow(client: TestClient, headers: dict[str, str], pk: str) -> str:
+    name, content, mime = _pdf()
+    data = ok(client.post(f'/sys/wir/{pk}/start-flow', headers=headers, files={'file': (name, content, mime)}))
+    return str(data['instance_id'])
 
-    # 结束钩子按流程 code 注册；测试流程 code 是 PYTEST_WIR_FLOW，直接挂到钩子表上
-    monkeypatch.setitem(wf_handler._FINISH_HOOKS, 'PYTEST_WIR_FLOW', _fake_done)
 
-    supervisor, hr = uid('zhaolei'), uid('zhoumin')
-    _publish_wir(client, token_headers, 'PYTEST_WIR_FLOW', supervisor, hr)
+def _upload_file(client: TestClient, headers: dict[str, str], name: str = 'doc.pdf') -> str:
+    data = ok(
+        client.post('/sys/files/upload', headers=headers, files={'file': (name, b'%PDF-1.4 PYTEST', 'application/pdf')})
+    )
+    return str(data['id'])
 
-    pk = ok(
+
+def test_doc_status_defaults_to_pending_review(client: TestClient, login: Login) -> None:
+    """新建台账记录不传批复状态 → 默认 Pending Review，且库里非空。"""
+    headers = login('sunqiang')
+    pk = _create_record(client, headers, f'{_MARK} default')
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=headers))
+    assert detail['doc_status'] == 'Pending Review'
+
+
+def test_stats_count_total_settled_and_in_flow(client: TestClient, login: Login) -> None:
+    """统计：总数 / 已批复 / 审批中三个口径。"""
+    headers = login('sunqiang')
+
+    p1 = _create_record(client, headers, f'{_MARK} stats pending')
+    p2 = _create_record(client, headers, f'{_MARK} stats settled')
+
+    async def _set(pk: str) -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as s:
+                await s.execute(text("UPDATE wir_record SET doc_status='approved' WHERE id=:pk"), {'pk': int(pk)})
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_set(p2))
+    stats = ok(client.get('/sys/wir/stats', headers=headers))
+    assert stats['total'] >= 2, stats
+    assert stats['approved'] >= 1, stats
+    assert stats['in_flow'] == 0, stats
+
+    _start_flow(client, headers, p1)
+    stats = ok(client.get('/sys/wir/stats', headers=headers))
+    assert stats['in_flow'] == 1, stats
+
+
+def test_start_flow_guards_settled_and_running(client: TestClient, login: Login) -> None:
+    """已批复的记录不能再发起；在途的记录不能重复发起。"""
+    headers = login('sunqiang')
+    p1 = _create_record(client, headers, f'{_MARK} guards')
+    _start_flow(client, headers, p1)
+    # 在途：重复发起被拒
+    resp = client.post(f'/sys/wir/{p1}/start-flow', headers=headers, files={'file': _pdf()})
+    assert resp.status_code == 409, resp.text
+
+    # 已批复：直接改库成 approved 后再发起被拒
+    async def _settle(pk: str) -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as s:
+                await s.execute(text("UPDATE wir_record SET doc_status='approved' WHERE id=:pk"), {'pk': int(pk)})
+        finally:
+            await engine.dispose()
+
+    p2 = _create_record(client, headers, f'{_MARK} guards settled')
+    asyncio.run(_settle(p2))
+    resp = client.post(f'/sys/wir/{p2}/start-flow', headers=headers, files={'file': _pdf()})
+    assert resp.status_code == 409, resp.text
+
+
+def test_flow_runs_to_approved_and_writes_back(client: TestClient, login: Login) -> None:
+    """全链路：发起 → PMX 填编号同意 → CB 填 TML + 批复状态同意 → 台账回写。"""
+    pk = _create_record(client, login('sunqiang'), f'{_MARK} full')
+    instance_id = _start_flow(client, login('sunqiang'), pk)
+
+    # 发起后 drt_submitted 已记
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=login('sunqiang')))
+    assert detail['drt_submitted'] is not None
+
+    # PMX（zhoumin）填 PMWeb 编号 + 改后 PDF，同意
+    pmx_pdf = _upload_file(client, login('zhoumin'), 'pmx.pdf')
+    ok(
         client.post(
-            '/sys/workflow/instances',
-            headers=login('sunqiang'),
+            f'/sys/workflow/instances/{instance_id}/actions',
+            headers=login('zhoumin'),
+            json={'action': 'approve', 'key': key(), 'form': {'f_pmweb_no': 'PMWEB-2026-001', 'f_pmx_pdf': [pmx_pdf]}},
+        )
+    )
+
+    # 逐步回写：PMX 一步办完，PMWeb 编号 + PMX 提交日期立刻进台账（不用等流程结束）
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=login('sunqiang')))
+    assert detail['pmweb_no'] == 'PMWEB-2026-001', detail
+    assert detail['pmx_submitted'] is not None, detail
+    assert detail['doc_status'] == 'Pending Review', detail
+
+    # CB（wangfang）填 TML 编号 + 签名 PDF + 批复状态，同意 → 流程结束
+    cb_pdf = _upload_file(client, login('wangfang'), 'cb.pdf')
+    ok(
+        client.post(
+            f'/sys/workflow/instances/{instance_id}/actions',
+            headers=login('wangfang'),
             json={
-                'code': 'PYTEST_WIR_FLOW',
-                'form': {'f_name': '线槽安装检查', 'f_location': 'DC1-Fitout', 'f_handover': uid('wangfang')},
+                'action': 'approve',
                 'key': key(),
+                'form': {'f_tml_no': 'TML-2026-001', 'f_cb_pdf': [cb_pdf], 'f_doc_status': 'approved'},
             },
         )
-    )['instance_id']
-
-    # 主管填 WIR DOC 编号同意
-    ok(
-        client.post(
-            f'/sys/workflow/instances/{pk}/actions',
-            headers=login('zhaolei'),
-            json={'action': 'approve', 'key': key(), 'form': {'f_doc_no': 'DOC-2026-001'}},
-        )
     )
-    # 人事填 TML 备号同意 → 走到抄送节点后实例结束
+
+    # 台账回写：编号 / 日期 / 批复状态
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=login('sunqiang')))
+    assert detail['doc_status'] == 'approved', detail
+    assert detail['pmweb_no'] == 'PMWEB-2026-001', detail
+    assert detail['tml_no'] == 'TML-2026-001', detail
+    assert detail['drt_submitted'] is not None
+    assert detail['pmx_submitted'] is not None
+    assert detail['cb_inspection'] is not None
+
+
+def test_cb_must_fill_tml_and_status(client: TestClient, login: Login) -> None:
+    """CB 节点 TML 编号 / 批复状态「可编辑 + 必填」：不填就同意被拒。"""
+    pk = _create_record(client, login('sunqiang'), f'{_MARK} cb required')
+    instance_id = _start_flow(client, login('sunqiang'), pk)
+
+    pmx_pdf = _upload_file(client, login('zhoumin'), 'pmx.pdf')
     ok(
         client.post(
-            f'/sys/workflow/instances/{pk}/actions',
+            f'/sys/workflow/instances/{instance_id}/actions',
             headers=login('zhoumin'),
-            json={'action': 'approve', 'key': key(), 'form': {'f_tml_no': 'TML-2026-001'}},
+            json={'action': 'approve', 'key': key(), 'form': {'f_pmweb_no': 'PMWEB-X', 'f_pmx_pdf': [pmx_pdf]}},
         )
     )
-
-    assert len(calls) == 1, f'wir_done 应被调用一次，实际 {len(calls)} 次'
-    assert calls[0]['f_doc_no'] == 'DOC-2026-001'
-    assert calls[0]['f_tml_no'] == 'TML-2026-001'
-    assert calls[0]['f_name'] == '线槽安装检查'
-
-    detail = ok(client.get(f'/sys/workflow/instances/{pk}', headers=login('sunqiang')))
-    assert detail['instance']['status'] == 'approved'
-
-
-def test_wir_supervisor_must_fill_doc_no(
-    client: TestClient, token_headers: dict[str, str], login: Login, uid: Uid
-) -> None:
-    """主管节点 `f_doc_no` 可编辑 + 必填：不填就同意被拒。"""
-    supervisor, hr = uid('zhaolei'), uid('zhoumin')
-    _publish_wir(client, token_headers, 'PYTEST_WIR_DOC', supervisor, hr)
-    pk = ok(
-        client.post(
-            '/sys/workflow/instances',
-            headers=login('sunqiang'),
-            json={'code': 'PYTEST_WIR_DOC', 'form': {'f_name': 'x', 'f_location': 'y'}, 'key': key()},
-        )
-    )['instance_id']
-
     resp = client.post(
-        f'/sys/workflow/instances/{pk}/actions',
-        headers=login('zhaolei'),
+        f'/sys/workflow/instances/{instance_id}/actions',
+        headers=login('wangfang'),
         json={'action': 'approve', 'key': key()},
     )
     assert resp.status_code != 200, resp.text
 
 
-def test_wir_hr_must_fill_tml_no(client: TestClient, token_headers: dict[str, str], login: Login, uid: Uid) -> None:
-    """人事节点 `f_tml_no` 可编辑 + 必填：主管过了之后，人事不填 TML 就同意被拒。"""
-    supervisor, hr = uid('zhaolei'), uid('zhoumin')
-    _publish_wir(client, token_headers, 'PYTEST_WIR_TML', supervisor, hr)
-    pk = ok(
-        client.post(
-            '/sys/workflow/instances',
-            headers=login('sunqiang'),
-            json={'code': 'PYTEST_WIR_TML', 'form': {'f_name': 'x', 'f_location': 'y'}, 'key': key()},
-        )
-    )['instance_id']
+def test_reject_keeps_pending_and_allows_restart(client: TestClient, login: Login) -> None:
+    """驳回：doc_status 保持 Pending Review、意见进 comment，可重新发起。"""
+    pk = _create_record(client, login('sunqiang'), f'{_MARK} reject')
+    instance_id = _start_flow(client, login('sunqiang'), pk)
 
-    # 主管先填 DOC 通过，单子到人事
     ok(
         client.post(
-            f'/sys/workflow/instances/{pk}/actions',
-            headers=login('zhaolei'),
-            json={'action': 'approve', 'key': key(), 'form': {'f_doc_no': 'DOC-1'}},
+            f'/sys/workflow/instances/{instance_id}/actions',
+            headers=login('zhoumin'),
+            json={'action': 'reject', 'key': key(), 'opinion': 'PDF 内容不完整，请修改后重新提交'},
         )
     )
-    # 人事不填 TML 就同意 → 被拒
-    resp = client.post(
-        f'/sys/workflow/instances/{pk}/actions',
-        headers=login('zhoumin'),
-        json={'action': 'approve', 'key': key()},
-    )
-    assert resp.status_code != 200, resp.text
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=login('sunqiang')))
+    assert detail['doc_status'] == 'Pending Review', detail
+    assert detail['comment'] == 'PDF 内容不完整，请修改后重新提交', detail
+
+    # 可以重新发起（新实例 seq=2）
+    instance_id2 = _start_flow(client, login('sunqiang'), pk)
+    assert instance_id2 != instance_id

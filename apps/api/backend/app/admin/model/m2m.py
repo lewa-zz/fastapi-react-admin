@@ -16,12 +16,22 @@ def _pk_column() -> sa.Column:
     """
     if PrimaryKeyType.autoincrement == settings.DATABASE_PK_MODE:
         return sa.Column(
-            'id', sa.BigInteger, primary_key=True, unique=True, index=True,
-            autoincrement=True, comment='主键 ID',
+            'id',
+            sa.BigInteger,
+            primary_key=True,
+            unique=True,
+            index=True,
+            autoincrement=True,
+            comment='主键 ID',
         )
     return sa.Column(
-        'id', sa.BigInteger, primary_key=True, unique=True, index=True,
-        default=snowflake.generate, comment='雪花算法主键 ID',
+        'id',
+        sa.BigInteger,
+        primary_key=True,
+        unique=True,
+        index=True,
+        default=snowflake.generate,
+        comment='雪花算法主键 ID',
     )
 
 

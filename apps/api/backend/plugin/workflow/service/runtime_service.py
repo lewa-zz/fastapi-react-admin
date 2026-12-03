@@ -492,6 +492,20 @@ def resume_jump(inst: WfInstance, nodes: dict[str, Any], from_node_id: str) -> d
 
 async def _leave_node(ctx: _Ctx, inst: WfInstance, nodes: dict[str, Any], node_id: str) -> None:
     """一个节点办完，往下走：先看要不要直达退回的那一步，再清掉这个节点的加签组"""
+    # 业务钩子：节点办完 → 业务模块先回写这一步的字段（审批事务内，往下走失败就一起回滚）
+    hook = getattr(get_handler(inst.biz_type), 'on_node_finished', None)
+    if hook is not None:
+        from backend.plugin.workflow.handler import NodeFinishedEvent
+
+        await hook(
+            ctx.db,
+            inst.biz_id,
+            NodeFinishedEvent(
+                node_id=node_id,
+                node_name=nodes[node_id].node['name'],
+                form_data=_json(inst.form_data),
+            ),
+        )
     jump = resume_jump(inst, nodes, node_id)
     if (_json(inst.variables).get('resume') or {}).get('from') == node_id:
         _set_var(inst, 'resume', None)
@@ -1182,17 +1196,25 @@ async def start_form(
 
 
 async def start_for_biz(
-    db: AsyncSession, *, code: str, biz_id: int, actor: Actor
+    db: AsyncSession,
+    *,
+    code: str,
+    biz_id: int,
+    actor: Actor,
+    form_data: dict[str, Any] | None = None,
 ) -> tuple[WfInstance, list[Callable[[], Awaitable[None]]]]:
     """业务审批：在业务**自己的事务**里调。返回实例和提交后要跑的推送（业务提交后调 `run_effects`）。
 
     条件变量由 handler 的 `snapshot().variables` 给 —— 原来这里另收一个 `variables` 参数当表单数据，
     结果被表单校验整个滤掉（业务流程的表单是空的），条件分支永远走兜底（独立审查发现）。
+
+    `form_data` 是发起人填的字段（如 WIR 发起时上传的待审 PDF）：只收开始节点可填的
+    （hidden / readonly 的字段给审批人留），默认空（纯业务审批不填任何表单字段）。
     """
     d, v = await published_definition(db, code)
     ctx = _Ctx(db=db, actor_id=actor.id)
     inst = await start_in_tx(
-        ctx, definition=d, version=v, actor=actor, form_data={}, selected={}, biz_id=biz_id, key=None
+        ctx, definition=d, version=v, actor=actor, form_data=form_data or {}, selected={}, biz_id=biz_id, key=None
     )
     await ctx.flush_assigned()
     return inst, ctx.effects
