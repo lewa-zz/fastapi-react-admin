@@ -8,6 +8,7 @@ import { cn } from '@admin/ui/lib/utils'
 
 import { RowActions, TimeCell } from '../_shared/cells'
 import { buildSelectColumn } from '../_shared/select-column'
+import { SortableHeader } from '../_shared/sortable-header'
 import { StatusPill } from '../_shared/status'
 import { remainingText, type OnlineSession } from './api'
 import type { features } from './table-features'
@@ -54,7 +55,7 @@ export function buildColumns({
       ),
     }),
     col.accessor('username', {
-      header: t('用户'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('用户')}</SortableHeader>,
       cell: ({ row }) => {
         const s = row.original
         const isMe = s.session_uuid === currentUuid
@@ -82,7 +83,7 @@ export function buildColumns({
       ),
     }),
     col.accessor('status', {
-      header: t('实时连接'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('实时连接')}</SortableHeader>,
       cell: ({ getValue }) => {
         const online = getValue() === 1
         return (
@@ -98,7 +99,7 @@ export function buildColumns({
       },
     }),
     col.accessor('ip', {
-      header: t('登录 IP'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('登录 IP')}</SortableHeader>,
       cell: ({ getValue }) => <span className="font-mono text-xs tabular-nums">{getValue()}</span>,
     }),
     col.accessor('browser', {
@@ -121,13 +122,13 @@ export function buildColumns({
       ),
     }),
     col.accessor('last_login_time', {
-      header: t('登录时间'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('登录时间')}</SortableHeader>,
       cell: ({ getValue }) => (
         <TimeCell value={getValue()} />
       ),
     }),
     col.accessor('last_active_time', {
-      header: t('最后活跃'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('最后活跃')}</SortableHeader>,
       cell: ({ getValue }) => (
         <span title={t('按用户操作算，页面的后台轮询不算')}>
           <TimeCell value={getValue()} />
@@ -136,7 +137,7 @@ export function buildColumns({
     }),
     col.accessor((s) => s.expire_time, {
       id: 'expire',
-      header: t('剩余有效期'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('剩余有效期')}</SortableHeader>,
       cell: ({ row }) => {
         const { text, hours } = remainingText(row.original.expire_time, now)
         return (

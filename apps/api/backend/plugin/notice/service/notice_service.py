@@ -459,7 +459,14 @@ class NoticeService:
         return item
 
     @staticmethod
-    async def get_list(db: AsyncSession, title: str | None, type: int | None, status: int | None) -> dict[str, Any]:
+    async def get_list(
+        db: AsyncSession,
+        title: str | None,
+        type: int | None,
+        status: int | None,
+        order_by: str = 'created_time',
+        order: str = 'desc',
+    ) -> dict[str, Any]:
         """
         获取通知公告列表（管理端）
 
@@ -469,7 +476,7 @@ class NoticeService:
         :param status: 通知公告状态
         :return:
         """
-        notice_select = await notice_dao.get_select(title, type, status)
+        notice_select = await notice_dao.get_select(title, type, status, order_by=order_by, order=order)
         page_data = await paging_data(db, notice_select)
         await _decorate_for_admin(db, list(page_data['items']))
         return page_data

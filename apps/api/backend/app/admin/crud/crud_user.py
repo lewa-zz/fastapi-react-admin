@@ -134,6 +134,8 @@ class CRUDUser(DataScopedCRUD[User]):
         phone: str | None,
         status: int | None,
         role: int | None = None,
+        order_by: str = 'id',
+        order: str = 'desc',
     ) -> Select:
         """
         获取用户列表查询表达式
@@ -176,8 +178,8 @@ class CRUDUser(DataScopedCRUD[User]):
         # 角色由 `user_service.get_pagination` 在分页**之后**按本页的 ID 批量补，
         # 一条查询，不影响行数。
         stmt = await self.select_order(
-            'id',
-            'desc',
+            order_by,
+            order,
             join_conditions=[
                 JoinConfig(
                     model=Dept,

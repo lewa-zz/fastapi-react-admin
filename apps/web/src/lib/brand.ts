@@ -32,9 +32,9 @@ export const BRAND = {
    * 这也是**唯一**在用的名字：挂在榫卯标记旁边的地方（侧边栏顶部、
    * 登录页左上角的徽章旁、页脚落款）直接读它，不另设中文名字段——见上面的注释。
    */
-  wordmark: "fastapi-react-admin",
+  wordmark: "DRT管理平台",
   /** 一句话定位，含品类词。站点标题读它，窄屏登录页的品牌条也挂着它 */
-  tagline: "FastAPI + React 19 中后台底座",
+  tagline: "DRT中后台底座",
   /**
    * 版本号**不在这里写死** —— 它来自 `package.json`，构建时注入成
    * `VITE_APP_VERSION`（见 `vite.config.ts`）。

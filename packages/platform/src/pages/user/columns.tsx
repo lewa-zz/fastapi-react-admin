@@ -11,6 +11,7 @@ import { StatusBadge } from '../_shared/status'
 import type { User } from './api'
 import type { features } from './table-features'
 
+import { SortableHeader } from '../_shared/sortable-header'
 const col = createColumnHelper<typeof features, User>()
 
 export function buildColumns(
@@ -27,7 +28,7 @@ export function buildColumns(
     // 超管与本人不可删，单条按钮和批量选择共用同一条规则。
     buildSelectColumn(col, { canSelect: canDelete }, t),
     col.accessor('username', {
-      header: t('用户'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('用户')}</SortableHeader>,
       cell: ({ row }) => {
         const u = row.original
         return (
@@ -49,7 +50,7 @@ export function buildColumns(
       cell: ({ getValue }) => <span className="text-sm">{getValue() || <span className="text-muted-foreground">—</span>}</span>,
     }),
     col.accessor('phone', {
-      header: t('手机号'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('手机号')}</SortableHeader>,
       cell: ({ getValue }) => <span className="text-sm tabular-nums">{getValue() || <span className="text-muted-foreground">—</span>}</span>,
     }),
     col.accessor((r) => r.dept?.name ?? '', {
@@ -72,7 +73,7 @@ export function buildColumns(
       },
     }),
     col.accessor('status', {
-      header: t('状态'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('状态')}</SortableHeader>,
       cell: ({ getValue, row }) => (
         <div className="flex items-center gap-1.5">
           <StatusBadge value={getValue()} />
@@ -83,7 +84,7 @@ export function buildColumns(
       ),
     }),
     col.accessor('join_time', {
-      header: t('注册时间'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('注册时间')}</SortableHeader>,
       cell: ({ getValue }) => (
         <TimeCell value={getValue()} />
       ),

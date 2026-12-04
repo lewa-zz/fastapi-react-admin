@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Request
 
-from backend.common.pagination import DependsPagination, PageData
+from backend.common.pagination import DependsPagination, PageData, SortingParams, sorting_dep
 from backend.common.response.response_schema import ResponseModel, ResponseSchemaModel, response_base
 from backend.common.security.jwt import DependsJwtAuth
 from backend.common.security.permission import RequestPermission
@@ -29,6 +29,10 @@ router = APIRouter()
 # （能读到别人的数据），和这里不是一类。
 
 
+#: 列表接口允许的排序字段（白名单 —— 校验在 `sorting_dep` 里做，防 SQL 注入）
+NOTIFICATION_SORTABLE_FIELDS = frozenset({'id', 'title', 'category', 'created_time'})
+
+
 @router.get(
     '',
     summary='分页获取我的通知',
@@ -40,12 +44,19 @@ router = APIRouter()
 async def get_my_notifications_paginated(
     request: Request,
     db: CurrentSession,
+    sorting: Annotated[SortingParams, sorting_dep(NOTIFICATION_SORTABLE_FIELDS)],
     title: Annotated[str | None, Query(description='标题')] = None,
     category: Annotated[int | None, Query(description='分类（0：系统、1：公告、2：任务事件、3：审批）')] = None,
     unread: Annotated[bool | None, Query(description='只看未读 / 只看已读，不传则不筛')] = None,
 ) -> ResponseSchemaModel[PageData[GetNotificationDetail]]:
     page_data = await notification_service.get_list(
-        db=db, viewer=await viewer_of(db, request.user), title=title, category=category, unread=unread
+        db=db,
+        viewer=await viewer_of(db, request.user),
+        title=title,
+        category=category,
+        unread=unread,
+        order_by=sorting.order_by,
+        order=sorting.order,
     )
     return response_base.success(data=page_data)
 

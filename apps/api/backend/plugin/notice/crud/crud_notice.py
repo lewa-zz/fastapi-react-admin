@@ -140,7 +140,14 @@ class CRUDNotice(DataScopedCRUD[Notice]):
         """
         return await self.select_model(db, pk, deleted=0)
 
-    async def get_select(self, title: str, type: int | None, status: int | None) -> Select:
+    async def get_select(
+        self,
+        title: str,
+        type: int | None,
+        status: int | None,
+        order_by: str = 'created_time',
+        order: str = 'desc',
+    ) -> Select:
         """
         获取通知公告列表查询表达式
 
@@ -158,7 +165,7 @@ class CRUDNotice(DataScopedCRUD[Notice]):
         if status is not None:
             filters['status'] = status
 
-        return await self.select_order('created_time', 'desc', **filters)
+        return await self.select_order(order_by, order, **filters)
 
     async def get_readable(self, db: AsyncSession, viewer: Viewer, pk: int) -> Notice | None:
         """

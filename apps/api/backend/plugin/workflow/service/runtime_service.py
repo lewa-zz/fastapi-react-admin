@@ -604,8 +604,17 @@ async def _finish(ctx: _Ctx, inst: WfInstance, status: InstanceStatus, opinion: 
     inst.current_node_id = None
     inst.active_key = None
     inst.finished_time = timezone.now()
+    code = await ctx.db.scalar(select(WfDefinition.code).where(WfDefinition.id == inst.definition_id))
     await get_handler(inst.biz_type).on_finished(
-        ctx.db, inst.biz_id, FinishEvent(status=status, opinion=opinion, actor_id=ctx.actor_id)
+        ctx.db,
+        inst.biz_id,
+        FinishEvent(
+            status=status,
+            opinion=opinion,
+            actor_id=ctx.actor_id,
+            code=code,
+            form_data=_json(inst.form_data),
+        ),
     )
     await _emit_instance(ctx.db, inst, InstanceStatus(status).value)
     if status in {InstanceStatus.approved, InstanceStatus.rejected, InstanceStatus.terminated}:

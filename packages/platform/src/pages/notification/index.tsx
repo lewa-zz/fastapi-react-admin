@@ -13,6 +13,7 @@ import { NoticeReaderSheet } from '../notice/reader-sheet'
 import { PageHeader } from '../../shell/page-header'
 import { RefreshButton } from '../_shared/filters'
 import { listState, usePageRecovery } from '../_shared/list-query'
+import { useUrlSorting } from '../_shared/use-sort-params'
 import { DEFAULT_PAGE_SIZE } from '../_shared/pagination'
 import { useQuerySearch } from '../_shared/use-query-search'
 import {
@@ -77,6 +78,8 @@ const FIELDS: FilterField[] = [
 export type NotificationPageSearch = {
   page?: number
   size?: number
+  /** 排序 `字段:asc|desc`；不写 = 后端默认 */
+  sort?: string
   /** 摆开但还没填值的格子（见 `_shared/use-query-search`） */
   f?: string
   title?: string
@@ -112,6 +115,13 @@ export function NotificationPage({
   const size = search.size ?? DEFAULT_PAGE_SIZE
 
   const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>({})
+
+  // 排序状态进 URL（硬纪律 2）；无排序时 order_by/order 不传，后端按默认
+  const [sorting, setSorting] = useUrlSorting(search.sort, (s) => onSearchChange?.({ ...search, sort: s }))
+  const firstSort = sorting[0]
+  const orderBy = firstSort?.id
+  const order = firstSort ? (firstSort.desc ? "desc" : "asc") : undefined
+
   const [markAllOpen, setMarkAllOpen] = React.useState(false)
 
   const q = useQuerySearch({ fields: FIELDS, search, onSearchChange, refreshKey: notificationKeys.all })
@@ -125,6 +135,8 @@ export function NotificationPage({
     // 1/0 → true/false。`undefined` 保持 undefined（= 不筛），
     // 不能写成 `raw.unread === 1`：那会把「不限」变成「只看已读」
     unread: raw.unread === undefined ? undefined : raw.unread === 1,
+    order_by: orderBy,
+    order,
   }
 
   const listQuery = useQuery(notificationsQuery(params))
@@ -159,11 +171,13 @@ export function NotificationPage({
     // v9 的列定义数组混用不同 TValue 会形成联合类型，与 useTable 期望的
     // ColumnDef<..., unknown>[] 不兼容（库的类型方差限制）
     columns: columns as never,
-    state: { columnVisibility },
+    state: { columnVisibility, sorting },
     getRowId: (row) => row.id,
     manualPagination: true,
+    manualSorting: true,
     rowCount: total,
     onColumnVisibilityChange: setColumnVisibility,
+    onSortingChange: setSorting,
   })
 
   // 「全部已读」标得掉的条数：必须确认的公告后端会跳过（#190），按总数判的话只剩它们时按钮还亮着、点了什么都不变

@@ -17,6 +17,7 @@ import type { NotificationLink } from './use-open'
 import { categoryMeta, type TFn } from './shared'
 import type { features } from './table-features'
 
+import { SortableHeader } from '../_shared/sortable-header'
 const col = createColumnHelper<typeof features, Notification>()
 
 export function buildColumns(
@@ -32,7 +33,7 @@ export function buildColumns(
 ) {
   return [
     col.accessor('title', {
-      header: t('标题'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('标题')}</SortableHeader>,
       cell: ({ row, getValue }) => {
         const n = row.original
         // 公告认 `source` 不认 `link`（见 `noticeIdOf`）：就地开详情，不跳管理页
@@ -85,7 +86,7 @@ export function buildColumns(
       },
     }),
     col.accessor('category', {
-      header: t('分类'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('分类')}</SortableHeader>,
       cell: ({ getValue }) => {
         const meta = categoryMeta(getValue())
         return (
@@ -128,7 +129,7 @@ export function buildColumns(
       ),
     }),
     col.accessor('created_time', {
-      header: t('时间'),
+      header: ({ column }: any) => <SortableHeader column={column}>{t('时间')}</SortableHeader>,
       cell: ({ getValue }) => (
         <TimeCell value={getValue()} />
       ),

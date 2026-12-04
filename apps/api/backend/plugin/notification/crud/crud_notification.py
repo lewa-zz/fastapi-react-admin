@@ -115,7 +115,14 @@ class CRUDNotification(DataScopedCRUD[Notification]):
         )
 
     async def get_select(
-        self, viewer: Viewer, title: str | None, category: int | None, *, unread: bool | None
+        self,
+        viewer: Viewer,
+        title: str | None,
+        category: int | None,
+        *,
+        unread: bool | None,
+        order_by: str = 'id',
+        order: str = 'desc',
     ) -> Select:
         """
         获取「我的通知」列表查询表达式
@@ -142,7 +149,7 @@ class CRUDNotification(DataScopedCRUD[Notification]):
         # 排 `id` 而不是 `created_time`：雪花 ID 单调递增、且同一毫秒内也唯一，
         # 而 created_time 在批量插入时会撞成同一个值 —— 撞了之后翻页的行序
         # 在两次请求之间可以不一样，表现是「第 2 页有第 1 页看过的那条」。
-        return await self.select_order('id', 'desc', *filters, **kwargs)
+        return await self.select_order(order_by, order, *filters, **kwargs)
 
     async def get_read_map(self, db: AsyncSession, user_id: int, pks: Sequence[int]) -> dict[int, datetime]:
         """
