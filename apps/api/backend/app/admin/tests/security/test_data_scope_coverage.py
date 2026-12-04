@@ -66,6 +66,9 @@ EXEMPT: dict[str, str] = {
     ),
     'CRUDWirType': 'WIR 类型是全局参考数据（下拉选项），表里没有部门 / 归属人维度；过滤只有 fail-closed 一种效果',
     'CRUDWirRecord': 'WIR 台账是项目级共享记录，表里没有可过滤维度，过滤只有 fail-closed 一种效果',
+    # ⚠️ 这条是补登记的：`CRUDWorkOrder` 在 `09e7129` 里就写着 `data_scope_enabled = False`
+    # （注释「示例工单没有部门 / 归属人维度」），但当时没同步进这份清单，守卫从那一刻起就是红的。
+    'CRUDWorkOrder': '示例工单是项目级共享记录（同 CRUDWirRecord），表里没有可过滤维度，过滤只有 fail-closed 一种效果',
     'CRUDPmMaterial': '材料是项目级共享主数据，表里没有部门/归属人维度；过滤只有 fail-closed（受限用户看到 0 条）',
 }
 

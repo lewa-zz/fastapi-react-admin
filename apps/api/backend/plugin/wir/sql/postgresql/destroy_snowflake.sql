@@ -7,3 +7,7 @@ drop table if exists wir_type;
 delete from sys_role_menu where menu_id = 2049629108299000112;
 delete from sys_menu where name = 'StartWirFlow';
 delete from sys_role where code in ('PMXWIR_001', 'CB');
+
+delete from wf_definition_version where definition_id in (select id from wf_definition where code = 'WIR');
+
+delete from wf_definition where code = 'WIR';

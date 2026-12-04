@@ -78,12 +78,20 @@ class WfInstance(DataClassBase, DateTimeMixin):
     """审批实例表"""
 
     __tablename__ = 'wf_instance'
-    __table_args__ = (_ACTIVE_KEY_UNIQUE, {'comment': '审批实例表'})
+    __table_args__ = (
+        # 业务单据找在途 / 历史实例：查询永远是 biz_type + biz_id 一对（见 wir 的
+        # `_assert_startable` / `runtime_service.start_for_biz`），所以做成复合索引。
+        # `biz_type` 的单列索引被这条的前缀覆盖，已删（`ix_wf_instance_biz_type` 由
+        # 迁移 `wf000000bizidx` 一起 drop 掉）——留着只是多一份写放大。
+        sa.Index('ix_wf_instance_biz_type_biz_id', 'biz_type', 'biz_id'),
+        _ACTIVE_KEY_UNIQUE,
+        {'comment': '审批实例表'},
+    )
 
     id: Mapped[id_key] = mapped_column(init=False)
     definition_id: Mapped[int] = mapped_column(sa.BigInteger, index=True, comment='流程定义 ID')
     version_id: Mapped[int] = mapped_column(sa.BigInteger, comment='发起时的定义版本 ID')
-    biz_type: Mapped[str] = mapped_column(UniversalStr(64), index=True, comment='业务类型')
+    biz_type: Mapped[str] = mapped_column(UniversalStr(64), comment='业务类型')
     biz_id: Mapped[int | None] = mapped_column(sa.BigInteger, comment='业务单据 ID（表单审批为空）')
     seq: Mapped[int] = mapped_column(comment='同一单据第几次送审')
     title: Mapped[str] = mapped_column(UniversalStr(128), comment='标题')

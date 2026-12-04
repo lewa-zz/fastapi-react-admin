@@ -295,6 +295,56 @@ def test_cb_must_fill_tml_and_status(client: TestClient, login: Login) -> None:
     assert resp.status_code != 200, resp.text
 
 
+def test_attachment_fields_stay_visible_at_every_step(client: TestClient, login: Login) -> None:
+    """附件字段在「非填写节点」是 readonly 而不是 hidden —— 发起人 + 各级审核人都能看 / 下载各级 PDF。
+
+    期望（`n_pmx` = PMX 审核节点、`n_cb` = CB 审核节点）：
+
+    | 字段 | start | n_pmx | n_cb |
+    |---|---|---|---|
+    | f_doc_pdf  | editable | readonly | readonly |
+    | f_pmx_pdf  | readonly | editable | readonly |
+    | f_cb_pdf   | readonly | readonly | editable |
+
+    判据分两层：**可见**看 `form_schema`（hidden 的字段被服务端从 schema 里删掉，不做成前端隐藏）；
+    **可改**看 `field_perms`（只有当前有待办的人才有这个字典，没待办时是空的）。
+    """
+    pk = _create_record(client, login('sunqiang'), f'{_MARK} perms')
+    instance_id = _start_flow(client, login('sunqiang'), pk)
+
+    # 发起人：他那一步已经办完（没有待办 → field_perms 为空），所以看 schema 里还在不在
+    detail = ok(client.get(f'/sys/workflow/instances/{instance_id}', headers=login('sunqiang')))
+    visible = {f['id'] for f in detail['form_schema']['fields']}
+    assert {'f_doc_pdf', 'f_pmx_pdf', 'f_cb_pdf'} <= visible, visible
+    start_perms = detail['model']['root']['fieldPerms']
+    assert start_perms['f_doc_pdf'] == 'editable', start_perms
+    assert start_perms['f_pmx_pdf'] == 'readonly', start_perms
+    assert start_perms['f_cb_pdf'] == 'readonly', start_perms
+
+    # PMX（zhoumin）：自己那份可填，CB 那份可见不可改（发起人那份也只能看）
+    pmx = ok(client.get(f'/sys/workflow/instances/{instance_id}', headers=login('zhoumin')))
+    assert {'f_doc_pdf', 'f_pmx_pdf', 'f_cb_pdf'} <= {f['id'] for f in pmx['form_schema']['fields']}
+    assert pmx['field_perms']['f_pmx_pdf'] == 'editable', pmx['field_perms']
+    assert pmx['field_perms']['f_doc_pdf'] == 'readonly', pmx['field_perms']
+    assert pmx['field_perms']['f_cb_pdf'] == 'readonly', pmx['field_perms']
+
+    pmx_pdf = _upload_file(client, login('zhoumin'), 'pmx.pdf')
+    ok(
+        client.post(
+            f'/sys/workflow/instances/{instance_id}/actions',
+            headers=login('zhoumin'),
+            json={'action': 'approve', 'key': key(), 'form': {'f_pmweb_no': 'PMWEB-PERM', 'f_pmx_pdf': [pmx_pdf]}},
+        )
+    )
+
+    # CB（wangfang）：自己那份可填，前两级上传的 PDF 都还看得见
+    cb = ok(client.get(f'/sys/workflow/instances/{instance_id}', headers=login('wangfang')))
+    assert {'f_doc_pdf', 'f_pmx_pdf', 'f_cb_pdf'} <= {f['id'] for f in cb['form_schema']['fields']}
+    assert cb['field_perms']['f_cb_pdf'] == 'editable', cb['field_perms']
+    assert cb['field_perms']['f_doc_pdf'] == 'readonly', cb['field_perms']
+    assert cb['field_perms']['f_pmx_pdf'] == 'readonly', cb['field_perms']
+
+
 def test_reject_keeps_pending_and_allows_restart(client: TestClient, login: Login) -> None:
     """驳回：doc_status 保持 Pending Review、意见进 comment，可重新发起。"""
     pk = _create_record(client, login('sunqiang'), f'{_MARK} reject')
