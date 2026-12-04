@@ -370,7 +370,7 @@ export function WirPage({
           <DataTable
             table={table}
             showColumnVisibility={false}
-            /* 10 列 + 长文本，实测最小宽度约 990px：1280 以下的窗口一进来就要横向滚，
+            /* 11 列 + 长文本，实测最小宽度约 990px：1280 以下的窗口一进来就要横向滚，
                不钉住的话 `…` 跟着内容滚出视口，行操作等于不存在 */
             stickyActions
             rows={table.getRowModel().rows}
@@ -404,6 +404,12 @@ export function WirPage({
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         editing={editing}
+        onStartFlow={(record) => {
+          // 先关编辑抽屉、再开发起抽屉：两个抽屉叠着开会多一层遮罩，
+          // 也说不清焦点在哪一个上（保存已经成功，这一步只是换抽屉）
+          setSheetOpen(false)
+          setStartFlow(record)
+        }}
       />
 
       <WirStartFlowSheet

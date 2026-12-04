@@ -26,6 +26,35 @@ export const DOC_STATUS = {
   approvedAsNoted: "approved as noted",
 } as const
 
+/**
+ * 审批实例状态（后端的 `wf_instance.status`，只读透传）。
+ *
+ * 后端 `GetWirRecordDetail` 的 `flow_*` 一组字段：**有流程的行才有值**，没有流程的五字段全 null。
+ * 取的是**最新一轮**（`seq` 最大的那条实例）—— 驳回重提之后 `flow_seq` 是 2、状态看第 2 轮。
+ */
+export type WirFlowStatus =
+  | "running"
+  | "approved"
+  | "rejected"
+  | "withdrawn"
+  | "terminated"
+
+/**
+ * 能不能发起流程 —— 行操作菜单和编辑抽屉的按钮共用这一条，两处规则不许漂。
+ *
+ * 只有「未提交」的台账才发得起来；**已经在跑的不能再发**：`wf_instance` 上有
+ * `uk_wf_instance_active_key`（同业务对象只能有一个在途实例），再发一次后端直接报唯一约束。
+ * 在途期间 `doc_status` 仍然是 `Pending Review`，所以光看 `doc_status` 挡不住这件事。
+ */
+export function canStartFlow(record: {
+  doc_status: string | null
+  flow_status: string | null
+}): boolean {
+  return (
+    record.doc_status === DOC_STATUS.pending && record.flow_status !== "running"
+  )
+}
+
 export type WirRecord = {
   id: string
   from_party: string | null
@@ -46,6 +75,16 @@ export type WirRecord = {
   type_id: string | null
   type_cn: string | null
   type_en: string | null
+  /** 审批实例（雪花 ID，字符串）；没有流程时为 null */
+  flow_instance_id: string | null
+  /** 最新一轮实例的状态；没有流程时为 null */
+  flow_status: WirFlowStatus | null
+  /** 第几轮（驳回重提会 +1）；没有流程时为 null */
+  flow_seq: number | null
+  /** 当前停在哪个节点 —— 只有 running 时有值，实例到终态后端会清空 */
+  flow_current_node_id: string | null
+  /** 流程结束时间（ISO 带偏移）；没有流程或还在跑时为 null */
+  flow_finished_time: string | null
   created_time: string
   updated_time: string | null
 }

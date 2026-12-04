@@ -1,7 +1,7 @@
 /*发起流程抽屉：选待审核 PDF → 提交，后端建审批实例 + 记 DRT 提交日期 */
 import * as React from "react"
 import { useTranslation } from "react-i18next"
-import { IconFileText, IconLoader2, IconUpload } from "@tabler/icons-react"
+import { IconLoader2, IconUpload } from "@tabler/icons-react"
 
 import { Button } from "@admin/ui/components/button"
 import {
@@ -15,8 +15,16 @@ import {
 } from "@admin/ui/components/sheet"
 
 import { ApiError } from "../../api-client/errors"
+import { CardField, CardFields } from "../_shared/resource-card"
 import { useStartWirFlow, type WirRecord } from "./api"
 
+/**
+ * 发起流程抽屉。
+ *
+ * 顶部是台账的业务信息（只读、**有值才显示**）—— 这张表 289 行里 243 行没有 TML 号，
+ * 摆一排「—」会让人以为界面坏了。顺序按「先看是什么，再看编号，最后看出处」：
+ * 检查内容 / 别称 → 两个编号 → DC / 专业 / 提交方 / 文件类型。
+ */
 export function WirStartFlowSheet({
   open,
   onOpenChange,
@@ -39,6 +47,24 @@ export function WirStartFlowSheet({
     if (inputRef.current) inputRef.current.value = ""
   }, [open])
 
+  /** 有值的那几行；空串和纯空白都算没值（台账是 Excel 导进来的，空格很常见） */
+  const info = React.useMemo(() => {
+    const fields: { label: string; value: string | null | undefined }[] = [
+      { label: t("检查内容"), value: record?.description },
+      { label: t("别称 / 中文描述"), value: record?.another_desc },
+      { label: t("TML 编号"), value: record?.tml_no },
+      { label: t("PMWeb 编号"), value: record?.pmweb_no },
+      { label: t("所属 DC"), value: record?.dc },
+      { label: t("专业"), value: record?.discipline },
+      { label: t("提交方"), value: record?.from_party },
+      { label: t("文件类型"), value: record?.doc_type },
+    ]
+    return fields.filter(
+      (f): f is { label: string; value: string } =>
+        typeof f.value === "string" && f.value.trim() !== ""
+    )
+  }, [record, t])
+
   const pending = start.isPending
 
   return (
@@ -54,17 +80,23 @@ export function WirStartFlowSheet({
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-2">
-          <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <IconFileText className="size-4" />
-              {record?.tml_no ?? record?.pmweb_no ?? record?.description ?? ""}
-            </div>
-            <div className="mt-1 text-xs">
-              {t("批复状态：{{status}}", {
-                status: record?.doc_status ?? "—",
-              })}
-            </div>
-          </div>
+          {info.length > 0 && (
+            <section
+              className="rounded-md border bg-muted/40 p-3"
+              aria-label={t("台账信息")}
+            >
+              <h3 className="mb-2 text-xs font-medium text-muted-foreground">
+                {t("台账信息")}
+              </h3>
+              <CardFields>
+                {info.map((f) => (
+                  <CardField key={f.label} label={f.label}>
+                    {f.value}
+                  </CardField>
+                ))}
+              </CardFields>
+            </section>
+          )}
 
           <label
             htmlFor="wir-review-pdf"

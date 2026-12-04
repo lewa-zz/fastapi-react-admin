@@ -30,11 +30,13 @@ import {
 import { Textarea } from "@admin/ui/components/textarea"
 
 import { ApiError } from "../../api-client/errors"
+import { Can } from "../../auth/can"
 import { useFieldError } from "../_shared/form-error"
 import { FormField } from "../_shared/form-fields"
 import { toWallTime, wallTimeToIso } from "../_shared/wall-time"
 import {
   DOC_STATUS,
+  canStartFlow,
   useCreateWirRecord,
   useUpdateWirRecord,
   wirTypesQuery,
@@ -95,14 +97,41 @@ const DOC_STATUS_ITEMS: Record<string, string> = {
   [DOC_STATUS.approvedAsNoted]: "批复（带意见）",
 }
 
+/** 表单值 → 接口体。抽出来是因为「保存修改」和「发起流程」（先保存）走同一条路，不许两处漂 */
+function toBody(v: Values): WirRecordBody {
+  return {
+    type_id: v.type_id === NONE || !v.type_id ? null : v.type_id,
+    dc: v.dc.trim() || null,
+    discipline: v.discipline.trim() || null,
+    doc_status: v.doc_status.trim() || DOC_STATUS.pending,
+    from_party: v.from_party.trim() || null,
+    tml_no: v.tml_no.trim() || null,
+    pmweb_no: v.pmweb_no.trim() || null,
+    doc_type: v.doc_type.trim() || null,
+    description: v.description.trim() || null,
+    another_desc: v.another_desc.trim() || null,
+    filepath: v.filepath.trim() || null,
+    comment: v.comment.trim() || null,
+    drt_submitted: toIso(v.drt_submitted),
+    pmx_submitted: toIso(v.pmx_submitted),
+    cb_inspection: toIso(v.cb_inspection),
+  }
+}
+
 export function WirRecordFormSheet({
   open,
   onOpenChange,
   editing,
+  onStartFlow,
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   editing: WirRecord | null
+  /**
+   * 「发起流程」：保存成功后把**刚存下的**这条记录交出去，由页面关编辑抽屉、开发起抽屉。
+   * 不传就不显示这个按钮（页面没接的时候不摆一个点了没反应的按钮）。
+   */
+  onStartFlow?: (record: WirRecord) => void
 }) {
   const { t } = useTranslation()
   const fe = useFieldError()
@@ -152,6 +181,29 @@ export function WirRecordFormSheet({
   const errs = form.formState.errors
   const pending = create.isPending || update.isPending
 
+  /**
+   * 「发起流程」：**先保存再发起** —— 抽屉里显示的业务信息、后端发起的都是刚存下的这条。
+   *
+   * 保存失败就停在编辑抽屉（错误挂在下面那行红字上），不打开流程抽屉 ——
+   * 否则用户以为发起的是改过的内容，实际是旧的。
+   * 校验没过时 `handleSubmit` 根本不进第一个回调，所以第二个回调要自己说一句，
+   * 不然按了没反应（字段旁边的红字在滚动区里，可能已经滚出视野）。
+   */
+  const saveThenStart = form.handleSubmit(
+    async (v) => {
+      if (!editing || !onStartFlow) return
+      setErr(null)
+      try {
+        const body = toBody(v)
+        await update.mutateAsync({ id: editing.id, body })
+        onStartFlow({ ...editing, ...body })
+      } catch (e) {
+        setErr(e instanceof ApiError ? e.message : t("保存失败"))
+      }
+    },
+    () => setErr(t("表单里有没填对的地方，改完再发起流程"))
+  )
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="data-[side=right]:sm:max-w-2xl">
@@ -167,26 +219,9 @@ export function WirRecordFormSheet({
         <form
           onSubmit={form.handleSubmit(async (v) => {
             setErr(null)
-            const body: WirRecordBody = {
-              type_id: v.type_id === NONE || !v.type_id ? null : v.type_id,
-              dc: v.dc.trim() || null,
-              discipline: v.discipline.trim() || null,
-              doc_status: v.doc_status.trim() || DOC_STATUS.pending,
-              from_party: v.from_party.trim() || null,
-              tml_no: v.tml_no.trim() || null,
-              pmweb_no: v.pmweb_no.trim() || null,
-              doc_type: v.doc_type.trim() || null,
-              description: v.description.trim() || null,
-              another_desc: v.another_desc.trim() || null,
-              filepath: v.filepath.trim() || null,
-              comment: v.comment.trim() || null,
-              drt_submitted: toIso(v.drt_submitted),
-              pmx_submitted: toIso(v.pmx_submitted),
-              cb_inspection: toIso(v.cb_inspection),
-            }
             try {
-              if (editing) await update.mutateAsync({ id: editing.id, body })
-              else await create.mutateAsync(body)
+              if (editing) await update.mutateAsync({ id: editing.id, body: toBody(v) })
+              else await create.mutateAsync(toBody(v))
               onOpenChange(false)
             } catch (e) {
               setErr(e instanceof ApiError ? e.message : t("保存失败"))
@@ -360,6 +395,23 @@ export function WirRecordFormSheet({
               {pending && <IconLoader2 className="size-4 animate-spin" />}
               {editing ? t("保存修改") : t("创建记录")}
             </Button>
+            {/* 只有编辑态、并且这条台账确实发得起来（未提交且没有在途实例）才给这个入口 */}
+            {editing && onStartFlow && canStartFlow(editing) && (
+              <Can perm="wir:record:start">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={saveThenStart}
+                  data-testid="wir-form-start-flow"
+                >
+                  {update.isPending && (
+                    <IconLoader2 className="size-4 animate-spin" />
+                  )}
+                  {t("发起流程")}
+                </Button>
+              </Can>
+            )}
             <SheetClose render={<Button variant="outline" type="button" />}>
               {t("取消")}
             </SheetClose>
