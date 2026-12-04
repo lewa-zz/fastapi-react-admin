@@ -165,6 +165,23 @@ def _upload_file(client: TestClient, headers: dict[str, str], name: str = 'doc.p
     return str(data['id'])
 
 
+def _file_path(file_id: str) -> str:
+    """`sys_file.path` —— 相对落盘根目录的路径（台账 `filepath` 列要存的就是它）。"""
+
+    async def run() -> str:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as s:
+                value = await s.scalar(text('SELECT path FROM sys_file WHERE id = :i'), {'i': int(file_id)})
+                assert value, f'sys_file {file_id} 没有 path'
+                return str(value)
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(run())
+
+
 def test_doc_status_defaults_to_pending_review(client: TestClient, login: Login) -> None:
     """新建台账记录不传批复状态 → 默认 Pending Review，且库里非空。"""
     headers = login('sunqiang')
@@ -272,6 +289,83 @@ def test_flow_runs_to_approved_and_writes_back(client: TestClient, login: Login)
     assert detail['drt_submitted'] is not None
     assert detail['pmx_submitted'] is not None
     assert detail['cb_inspection'] is not None
+    # 签字件：台账里存的是 CB 那份 PDF 的落盘路径（sys_file.path），不是文件 ID / 原名
+    assert detail['filepath'] == _file_path(cb_pdf), detail
+
+    # 审批详情的摘要带着台账业务信息（发起时只填了 DC / 提交方，PMWeb / TML 是后面填的 ——
+    # 每办完一步刷新一次，所以流程结束时两个编号都在）
+    inst = ok(client.get(f'/sys/workflow/instances/{instance_id}', headers=login('sunqiang')))
+    summary = inst['instance']['summary']
+    assert 'PMWeb: PMWEB-2026-001' in summary, summary
+    assert 'TML: TML-2026-001' in summary, summary
+    assert 'DC: DC1-Fitout' in summary, summary
+    assert '提交方: DRT' in summary, summary
+
+
+def test_snapshot_summary_carries_ledger_business_fields(client: TestClient, login: Login) -> None:
+    """发起时写入实例摘要的就是台账业务信息：有值才拼、空的不拼；标题仍是检查内容。"""
+    headers = login('sunqiang')
+    description = f'{_MARK} summary'
+    data = ok(
+        client.post(
+            '/sys/wir',
+            headers=headers,
+            json={
+                'from_party': 'DRT',
+                'description': description,
+                'dc': 'DC2-Fitout',
+                'discipline': 'BMS',
+                'doc_type': 'MIR',
+                # tml_no / pmweb_no 发起时还没有（PMX / CB 之后才填）→ 摘要里不该出现
+            },
+        )
+    )
+    pk = str(data['id'])
+    instance_id = _start_flow(client, headers, pk)
+
+    inst = ok(client.get(f'/sys/workflow/instances/{instance_id}', headers=headers))
+    summary = inst['instance']['summary']
+    assert '专业: BMS' in summary, summary
+    assert 'DC: DC2-Fitout' in summary, summary
+    assert '提交方: DRT' in summary, summary
+    assert '类型: MIR' in summary, summary
+    assert 'TML' not in summary, summary
+    assert 'PMWeb' not in summary, summary
+    # 标题保持原口径：检查内容优先
+    assert inst['instance']['title'] == description, inst['instance']['title']
+
+
+def test_filepath_joins_every_cb_pdf_path(client: TestClient, login: Login) -> None:
+    """CB 挂了两份签名 PDF → 台账 `filepath` 是两个落盘路径用 `、` 拼起来。"""
+    pk = _create_record(client, login('sunqiang'), f'{_MARK} multi pdf')
+    instance_id = _start_flow(client, login('sunqiang'), pk)
+
+    pmx_pdf = _upload_file(client, login('zhoumin'), 'pmx.pdf')
+    ok(
+        client.post(
+            f'/sys/workflow/instances/{instance_id}/actions',
+            headers=login('zhoumin'),
+            json={'action': 'approve', 'key': key(), 'form': {'f_pmweb_no': 'PMWEB-MULTI', 'f_pmx_pdf': [pmx_pdf]}},
+        )
+    )
+
+    cb_pdf_a = _upload_file(client, login('wangfang'), 'cb-a.pdf')
+    cb_pdf_b = _upload_file(client, login('wangfang'), 'cb-b.pdf')
+    ok(
+        client.post(
+            f'/sys/workflow/instances/{instance_id}/actions',
+            headers=login('wangfang'),
+            json={
+                'action': 'approve',
+                'key': key(),
+                'form': {'f_tml_no': 'TML-MULTI', 'f_cb_pdf': [cb_pdf_a, cb_pdf_b], 'f_doc_status': 'approved'},
+            },
+        )
+    )
+
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=login('sunqiang')))
+    expected = f'{_file_path(cb_pdf_a)}、{_file_path(cb_pdf_b)}'
+    assert detail['filepath'] == expected, detail
 
 
 def test_cb_must_fill_tml_and_status(client: TestClient, login: Login) -> None:
