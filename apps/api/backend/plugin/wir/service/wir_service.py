@@ -1,5 +1,7 @@
+from typing import Any
+
 from fastapi import UploadFile
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.admin.model import User
@@ -40,6 +42,67 @@ async def _with_type_names(db: AsyncSession, items: list[dict]) -> list[dict]:
         wir_type = type_map.get(item.get('type_id'))
         item['type_cn'] = wir_type.type_cn if wir_type else None
         item['type_en'] = wir_type.type_en if wir_type else None
+    return items
+
+
+#: 台账行上透出的「最新一轮审批实例」字段 —— 没走过审批的行这 5 个键都在、值全为 None
+#: （键在、值为 None 而不是缺键：前端按 `flow_status ?? '—'` 渲染，缺键在 TS 里是另一回事）
+FLOW_FIELDS = (
+    'flow_instance_id',
+    'flow_status',
+    'flow_seq',
+    'flow_current_node_id',
+    'flow_finished_time',
+)
+
+
+def _flow_fields(instance: WfInstance | None) -> dict[str, Any]:
+    """一条审批实例 → 台账行 / 详情上的 `flow_*` 字段（实例为 None 时全 None）。"""
+    if instance is None:
+        return dict.fromkeys(FLOW_FIELDS)
+    return {
+        'flow_instance_id': instance.id,
+        'flow_status': instance.status,
+        'flow_seq': instance.seq,
+        'flow_current_node_id': instance.current_node_id,
+        'flow_finished_time': instance.finished_time,
+    }
+
+
+async def _latest_instances(db: AsyncSession, biz_ids: list[int]) -> dict[int, WfInstance]:
+    """一次查出这批台账行各自最新一轮（`seq` 最大）的审批实例 —— 不按行查，避免 N+1。
+
+    `wf_instance` 对业务表是**多态引用**（`biz_type` + `biz_id = wir_record.id`，没有外键），
+    一张台账驳回重提就会有多行实例。所以先按 `group by biz_id / max(seq)` 收敛成每台账一行，
+    再回连实例本身 —— 而不是「每行一次 `ORDER BY seq DESC LIMIT 1`」（那才是 N+1）。
+    """
+    if not biz_ids:
+        return {}
+    latest = (
+        select(WfInstance.biz_id, func.max(WfInstance.seq).label('max_seq'))
+        .where(WfInstance.biz_type == WIR_BIZ_TYPE, WfInstance.biz_id.in_(biz_ids))
+        .group_by(WfInstance.biz_id)
+        .subquery()
+    )
+    rows = (
+        await db.scalars(
+            select(WfInstance)
+            # 回连要同时带 biz_type：`biz_id` 是多态的，光按 id 连会把别的业务的实例连进来
+            .join(latest, and_(WfInstance.biz_id == latest.c.biz_id, WfInstance.seq == latest.c.max_seq))
+            .where(WfInstance.biz_type == WIR_BIZ_TYPE)
+        )
+    ).all()
+    return {int(row.biz_id): row for row in rows}
+
+
+async def _with_flow_fields(db: AsyncSession, items: list[dict]) -> list[dict]:
+    """给分页结果补最新一轮审批实例的字段（整页一次查询，不按行 N+1）。"""
+    flow_map = await _latest_instances(db, [int(item['id']) for item in items if item.get('id') is not None])
+    for item in items:
+        if item.get('id') is None:
+            item.update(_flow_fields(None))
+            continue
+        item.update(_flow_fields(flow_map.get(int(item['id']))))
     return items
 
 
@@ -95,6 +158,10 @@ class WirService:
             if wir_type:
                 detail.type_cn = wir_type.type_cn
                 detail.type_en = wir_type.type_en
+        # 最新一轮审批实例（没走过审批 → 5 个字段全 None）
+        latest = await _latest_instances(db, [int(record.id)])
+        for name, value in _flow_fields(latest.get(int(record.id))).items():
+            setattr(detail, name, value)
         return detail
 
     async def get_record_list(
@@ -119,6 +186,8 @@ class WirService:
         )
         page_data = await paging_data(db, stmt)
         page_data['items'] = await _with_type_names(db, page_data['items'])
+        # 每页一次查询补最新一轮审批实例（不是每行一次）
+        page_data['items'] = await _with_flow_fields(db, page_data['items'])
         return page_data
 
     async def create_record(self, db: AsyncSession, obj: CreateWirRecordParam) -> WirRecord:

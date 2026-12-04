@@ -112,5 +112,12 @@ class GetWirRecordDetail(SchemaBase):
     type_id: int | None = Field(None, description='WIR 类型 ID')
     type_cn: str | None = Field(None, description='类型中文名（join wir_type）')
     type_en: str | None = Field(None, description='类型英文名（join wir_type）')
+    # 最新一轮审批实例（`wf_instance.biz_type='wir_record'` + `biz_id`，同一张台账驳回重提
+    # 会有多行，这里给的是 `seq` 最大的那一轮）。没走过审批的记录 5 个字段全为 None
+    flow_instance_id: int | None = Field(None, description='最新一轮审批实例 ID')
+    flow_status: str | None = Field(None, description='最新一轮实例状态（running / approved / rejected / …）')
+    flow_seq: int | None = Field(None, description='最新一轮是第几次送审')
+    flow_current_node_id: str | None = Field(None, description='最新一轮的当前节点（仅运行中有值）')
+    flow_finished_time: datetime | None = Field(None, description='最新一轮的结束时间（仅终态有值）')
     created_time: datetime = Field(description='创建时间')
     updated_time: datetime | None = Field(None, description='更新时间')

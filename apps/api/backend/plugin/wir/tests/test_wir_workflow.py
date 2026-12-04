@@ -458,3 +458,142 @@ def test_reject_keeps_pending_and_allows_restart(client: TestClient, login: Logi
     # 可以重新发起（新实例 seq=2）
     instance_id2 = _start_flow(client, login('sunqiang'), pk)
     assert instance_id2 != instance_id
+
+
+# ── 最新一轮审批实例透出（列表 + 详情）─────────────────────────────────────────────
+# 台账行和审批实例是**多态引用**（`wf_instance.biz_type='wir_record'` + `biz_id=wir_record.id`，
+# 没有外键）。一张台账可以驳回重提多轮，所以透出的必须是 `seq` 最大的那一轮 ——
+# 否则驳回后重提的台账在列表里还显示「已驳回」，前端状态整页都是旧的。
+
+#: 列表行 / 详情里透出的流程字段（没有流程的行这 5 个键都在、值全为 None）
+_FLOW_FIELDS = (
+    'flow_instance_id',
+    'flow_status',
+    'flow_seq',
+    'flow_current_node_id',
+    'flow_finished_time',
+)
+
+
+def _find_list_row(client: TestClient, headers: dict[str, str], pk: str, description: str) -> dict:
+    """按描述过滤列表（默认 size=20 + 按 id 升序，测试库里翻不到自己那行），取出 pk 那一行。"""
+    page = ok(client.get('/sys/wir', headers=headers, params={'search': description}))
+    rows = {str(item['id']): item for item in page['items']}
+    assert pk in rows, f'列表里没有 {pk}（total={page["total"]}, items={sorted(rows)}）'
+    return rows[pk]
+
+
+def _reject(client: TestClient, headers: dict[str, str], instance_id: str, opinion: str) -> None:
+    """PMX 节点驳回（驳回即结束本轮实例，台账保持 Pending Review 可重提）。"""
+    ok(
+        client.post(
+            f'/sys/workflow/instances/{instance_id}/actions',
+            headers=headers,
+            json={'action': 'reject', 'key': key(), 'opinion': opinion},
+        )
+    )
+
+
+def test_list_and_detail_report_no_flow_as_null(client: TestClient, login: Login) -> None:
+    """没走过审批的台账：列表行和详情里五个 flow_* 字段都在、值全是 null。
+
+    判据是「键在、值为 None」而不是「字段不存在」—— 前端拿 `flow_status ?? '—'` 渲染，
+    字段缺失时 TS 类型对不上、运行时却是 undefined；缺键也是一种静默的漂移。
+    """
+    headers = login('sunqiang')
+    description = f'{_MARK} no flow'
+    pk = _create_record(client, headers, description)
+
+    row = _find_list_row(client, headers, pk, description)
+    for field in _FLOW_FIELDS:
+        assert field in row, f'列表行缺字段 {field}：{sorted(row)}'
+        assert row[field] is None, row
+
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=headers))
+    for field in _FLOW_FIELDS:
+        assert field in detail, f'详情缺字段 {field}：{sorted(detail)}'
+        assert detail[field] is None, detail
+
+
+def test_running_flow_exposes_instance_status_and_current_node(client: TestClient, login: Login) -> None:
+    """在途实例：flow_instance_id / running / seq=1 / 当前节点有值、结束时间为 null。"""
+    headers = login('sunqiang')
+    description = f'{_MARK} running flow'
+    pk = _create_record(client, headers, description)
+    instance_id = _start_flow(client, headers, pk)
+
+    row = _find_list_row(client, headers, pk, description)
+    assert str(row['flow_instance_id']) == instance_id, row
+    assert row['flow_status'] == 'running', row
+    assert row['flow_seq'] == 1, row
+    # 发起后停在 PMX 审核节点上 —— 「当前节点」只有运行中才该有值
+    assert row['flow_current_node_id'], row
+    assert row['flow_finished_time'] is None, row
+
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=headers))
+    assert str(detail['flow_instance_id']) == instance_id, detail
+    assert detail['flow_status'] == 'running', detail
+    assert detail['flow_seq'] == 1, detail
+    assert detail['flow_current_node_id'] == row['flow_current_node_id'], detail
+    assert detail['flow_finished_time'] is None, detail
+
+
+def test_latest_round_wins_after_two_rejections(client: TestClient, login: Login) -> None:
+    """驳回 → 重提 → 再驳回 → 再重提 → 批完：透出的永远是 seq 最大的那一轮。
+
+    三轮实例的状态分别是 rejected(1) / rejected(2) / approved(3)，且只有第 3 轮有结束时间。
+    断言分两次做：第 2 轮驳回后（此时正确答案是「第 2 轮 rejected」，取错成第 1 轮也是
+    rejected、光看状态分辨不出来，所以同时钉住 instance_id 和 seq），和第 3 轮批准后。
+    """
+    headers = login('sunqiang')
+    description = f'{_MARK} rounds'
+    pk = _create_record(client, headers, description)
+
+    first = _start_flow(client, headers, pk)
+    _reject(client, login('zhoumin'), first, '第 1 轮驳回：PDF 缺页')
+
+    second = _start_flow(client, headers, pk)
+    _reject(client, login('zhoumin'), second, '第 2 轮驳回：签字不完整')
+
+    # 中间态：第 2 轮驳回后 —— 透出的必须是第 2 轮，不是第 1 轮
+    row = _find_list_row(client, headers, pk, description)
+    assert row['flow_seq'] == 2, row
+    assert row['flow_status'] == 'rejected', row
+    assert str(row['flow_instance_id']) == second, row
+
+    # 第 3 轮：走完到 approved
+    third = _start_flow(client, headers, pk)
+    pmx_pdf = _upload_file(client, login('zhoumin'), 'pmx.pdf')
+    ok(
+        client.post(
+            f'/sys/workflow/instances/{third}/actions',
+            headers=login('zhoumin'),
+            json={'action': 'approve', 'key': key(), 'form': {'f_pmweb_no': 'PMWEB-ROUND3', 'f_pmx_pdf': [pmx_pdf]}},
+        )
+    )
+    cb_pdf = _upload_file(client, login('wangfang'), 'cb.pdf')
+    ok(
+        client.post(
+            f'/sys/workflow/instances/{third}/actions',
+            headers=login('wangfang'),
+            json={
+                'action': 'approve',
+                'key': key(),
+                'form': {'f_tml_no': 'TML-ROUND3', 'f_cb_pdf': [cb_pdf], 'f_doc_status': 'approved'},
+            },
+        )
+    )
+
+    detail = ok(client.get(f'/sys/wir/{pk}', headers=headers))
+    assert detail['flow_seq'] == 3, detail
+    assert detail['flow_status'] == 'approved', detail
+    assert str(detail['flow_instance_id']) == third, detail
+    assert detail['flow_finished_time'] is not None, detail
+    # 结束的实例没有「当前节点」（runtime_service._finish 会清掉）
+    assert detail['flow_current_node_id'] is None, detail
+
+    row = _find_list_row(client, headers, pk, description)
+    assert row['flow_seq'] == 3, row
+    assert row['flow_status'] == 'approved', row
+    assert str(row['flow_instance_id']) == third, row
+    assert row['flow_finished_time'] is not None, row
