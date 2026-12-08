@@ -20,7 +20,12 @@ sio = socketio.AsyncServer(
         },
     ),
     async_mode='asgi',
-    cors_allowed_origins=settings.CORS_ALLOWED_ORIGINS,
+    # 🔴 dev 环境放行任意来源：局域网设备经 vite 同源代理访问时，握手 Origin 是
+    # `http://<本机局域网IP>:8888`，不在 CORS_ALLOWED_ORIGINS 白名单里。那个白名单给
+    # 浏览器 CORS 中间件用（同源代理下浏览器不跨源，用不上）；socket.io 服务端则
+    # **自己**校验 Origin，不放开的话局域网设备能打开页面、接口也通，但 websocket
+    # 握手被拒，在线状态 / 实时推送全断。prod 仍走白名单，不受影响。
+    cors_allowed_origins='*' if settings.ENVIRONMENT != 'prod' else settings.CORS_ALLOWED_ORIGINS,
     cors_credentials=True,
     namespaces=['/ws'],
 )

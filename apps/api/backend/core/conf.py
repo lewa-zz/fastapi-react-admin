@@ -10,7 +10,11 @@ from re import Pattern
 from typing import Any, Literal
 
 from pydantic import Field, model_validator
-from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+)
 
 from backend.core.path_conf import ENV_EXAMPLE_FILE_PATH, ENV_FILE_PATH
 from backend.plugin.settings_source import PluginSettingsSource
@@ -261,7 +265,7 @@ class Settings(BaseSettings):
     CORS_ALLOWED_ORIGINS: list[str] = [  # 末尾不带斜杠
         'http://127.0.0.1',
         # 本项目前端 dev server（端口固定在 vite.config.ts 的 server.port）
-        'http://127.0.0.1:8888',
+        'http://0.0.0.0:8888',
         'http://localhost:8888',
         # 🔴 桌面端（apps/desktop）的渲染层跑在自定义协议 `app://local` 上，
         # 对后端就是跨源。漏了这条的表现是「桌面端装好了、页面也出来了，
@@ -320,7 +324,17 @@ class Settings(BaseSettings):
     # （见 utils/file_ops.py: upload_file_verify 的注释）。真要拦住超大请求
     # 得在反代 / 中间件层限 Content-Length，这里的值只是「业务上允许多大」。
     UPLOAD_READ_SIZE: int = 1024
-    UPLOAD_IMAGE_EXT_INCLUDE: list[str] = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'ico', 'avif']
+    UPLOAD_IMAGE_EXT_INCLUDE: list[str] = [
+        'jpg',
+        'jpeg',
+        'png',
+        'gif',
+        'webp',
+        'bmp',
+        'svg',
+        'ico',
+        'avif',
+    ]
     UPLOAD_IMAGE_SIZE_MAX: int = 5 * 1024 * 1024  # 5 MB
     UPLOAD_DOCUMENT_EXT_INCLUDE: list[str] = [
         'pdf',
@@ -986,16 +1000,32 @@ def check_production_settings(s: Settings) -> None:
             min_bits=128,
             min_distinct=16,
         ),
-        _check_secret('DATABASE_PASSWORD', s.DATABASE_PASSWORD, min_len=12, min_bits=48, min_distinct=8),
+        _check_secret(
+            'DATABASE_PASSWORD',
+            s.DATABASE_PASSWORD,
+            min_len=12,
+            min_bits=48,
+            min_distinct=8,
+        ),
         # Redis 里放着全部 token 和用户缓存，而默认密码是空串
-        _check_secret('REDIS_PASSWORD', s.REDIS_PASSWORD, min_len=12, min_bits=48, min_distinct=8),
+        _check_secret(
+            'REDIS_PASSWORD',
+            s.REDIS_PASSWORD,
+            min_len=12,
+            min_bits=48,
+            min_distinct=8,
+        ),
     ])
 
     # 只在真用 rabbitmq 当 broker 时才要求它的口令
     if s.CELERY_BROKER == 'rabbitmq':
         problems.append(
             _check_secret(
-                'CELERY_RABBITMQ_PASSWORD', s.CELERY_RABBITMQ_PASSWORD, min_len=12, min_bits=48, min_distinct=8
+                'CELERY_RABBITMQ_PASSWORD',
+                s.CELERY_RABBITMQ_PASSWORD,
+                min_len=12,
+                min_bits=48,
+                min_distinct=8,
             )
         )
 

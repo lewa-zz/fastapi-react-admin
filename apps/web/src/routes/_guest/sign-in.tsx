@@ -45,6 +45,7 @@ import { BRAND } from "@/lib/brand"
 import { MfaStep } from "@/routes/_guest/-mfa-step"
 import { PublicNotices } from "@/routes/_guest/-public-notices"
 import { SignInBrandPanel, SignInBrandStrip } from "@/routes/_guest/-sign-in-brand"
+import type { CastMood } from "@/routes/_guest/-sign-in-cast"
 
 export const Route = createFileRoute("/_guest/sign-in")({
   // 返回类型标成可选：别处跳登录页时只带自己关心的那一两个参数（新加一个键不该让每个调用点都改）
@@ -117,6 +118,11 @@ function SignInPage() {
   const [username, setUsername] = React.useState(() => readRemembered() || (import.meta.env.DEV ? "admin" : ""))
   const [password, setPassword] = React.useState(() => (import.meta.env.DEV ? "123456" : ""))
   const [showPassword, setShowPassword] = React.useState(false)
+  /**
+   * 哪个输入框拿着焦点 —— 只为了驱动左栏那四坨方块（`-sign-in-cast.tsx`）：
+   * 账号框聚焦它们对看一眼，密码框聚焦它们遮眼。空串 = 都不在。
+   */
+  const [focusField, setFocusField] = React.useState<"" | "username" | "password">("")
   const [remember, setRemember] = React.useState(() => readRemembered() !== "")
   const [captcha, setCaptcha] = React.useState("")
   const [captchaImg, setCaptchaImg] = React.useState<string | null>(null)
@@ -353,9 +359,25 @@ function SignInPage() {
     )
   }
 
+  /**
+   * 左栏那四坨方块的心情（`-sign-in-cast.tsx`）。判定顺序照原型：
+   * 密码框 > 账号框 > 明文可见 > 默认。密码框聚焦时**永远**遮眼，不管框里有没有内容 ——
+   * 那正是它存在的意义；只有切成明文时才改成扭头躲开（躲开还看得见，等于白躲，所以有偷看）。
+   */
+  const castMood: CastMood =
+    focusField === "password"
+      ? showPassword && password.length > 0
+        ? "away"
+        : "guard"
+      : focusField === "username"
+        ? "look"
+        : showPassword && password.length > 0
+          ? "away"
+          : "idle"
+
   return (
     <div className="min-h-svh bg-background lg:grid lg:h-svh lg:grid-cols-2 xl:grid-cols-[1.15fr_1fr]">
-      <SignInBrandPanel />
+      <SignInBrandPanel mood={castMood} alarm={error ?? phoneError} />
 
       <main className="flex min-h-svh flex-col px-6 py-5 sm:px-10 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-border/60">
         <div className="flex shrink-0 items-center justify-end gap-1">
@@ -406,6 +428,8 @@ function SignInPage() {
                         placeholder={t("请输入账号")}
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
+                        onFocus={() => setFocusField("username")}
+                        onBlur={() => setFocusField("")}
                         required
                         autoComplete="username"
                       />
@@ -429,6 +453,8 @@ function SignInPage() {
                         placeholder={t("请输入密码")}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        onFocus={() => setFocusField("password")}
+                        onBlur={() => setFocusField("")}
                         required
                         autoComplete="current-password"
                       />

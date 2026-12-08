@@ -146,8 +146,9 @@ export default defineConfig({
   // `E2E_WEB_PORT` 是唯一的例外口子：E2E 起的是完全隔离的第二个实例（连 fba_test，
   // 不是 fba），不设置这个变量时行为和以前完全一样，还是 8888。
   server: {
-    // Playwright 的 E2E webServer 用 127.0.0.1 探活；macOS 上 Vite 默认可能只绑定 ::1。
-    host: "127.0.0.1",
+    // 绑 0.0.0.0（含 127.0.0.1 loopback），既放开局域网访问，也不影响 Playwright
+    // E2E 用 127.0.0.1 探活。macOS 上 Vite 默认可能只绑定 ::1。
+    host: "0.0.0.0",
     port: Number(process.env.E2E_WEB_PORT) || 8888,
     strictPort: true,
     proxy: {
@@ -163,6 +164,17 @@ export default defineConfig({
       // 生产环境前后端同域，相对地址天然可用，这条代理只在 dev 需要。
       "/uploads": {
         target: process.env.VITE_API_BASE ?? "http://127.0.0.1:8088",
+      },
+      // 🔴 局域网访问的关键：API 和 socket.io 也走 dev server 同源转发，镜像生产
+      // nginx.conf 的 `location /api/` 与 `location /ws/`。配合 apps/web/.env.development
+      // 里的 `VITE_API_BASE=`（空串 = 同源相对路径），浏览器端只访问 8888 一个端口，
+      // 不跨源、没有 CORS/cookie 问题；局域网设备也就不用知道后端 8088 的存在。
+      "/api": {
+        target: process.env.VITE_API_BASE ?? "http://127.0.0.1:8088",
+      },
+      "/ws": {
+        target: process.env.VITE_API_BASE ?? "http://127.0.0.1:8088",
+        ws: true,
       },
     },
   },

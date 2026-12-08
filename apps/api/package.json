@@ -3,7 +3,7 @@
   "version": "1.1.3",
   "private": true,
   "scripts": {
-    "dev": "uv run python -m uvicorn backend.main:app --port 8088 --reload --reload-dir backend",
+    "dev": "uv run python -m uvicorn backend.main:app --host 0.0.0.0 --port 8088 --reload --reload-dir backend",
     "test": "uv run --no-sync pytest",
     "test:db": "uv run --no-sync python -m backend.scripts.reset_test_db",
     "db:init": "cd backend && uv run python -c \"import sys; sys.argv=['fba','init']; from backend.cli import main; main()\"",

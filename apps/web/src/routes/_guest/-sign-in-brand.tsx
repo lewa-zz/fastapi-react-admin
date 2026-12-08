@@ -1,12 +1,17 @@
 /**
  * 登录页左栏：品牌面板。
  *
- * 主角是 `TenonStage` 那枚立体榫卯 —— 品牌标记本身，而不是一张讲架构的示意图。
- * 原来这里画的是「用户 → 角色 → 菜单 / 数据范围」授权链路：那是给读 README 的开发者看的，
- * 每天来登录的人不需要被教育 RBAC，而且整页唯一的饱和色只剩登录按钮（#124）。
+ * 主角是 `SignInCast` 那四坨会看人的方块（`-sign-in-cast.tsx`）—— 它们跟着光标转头、
+ * 密码框聚焦时遮眼、密码切成明文时扭头躲开、登录失败时甩头。原来的主角是一枚立体榫卯
+ * （`-tenon-stage.tsx`，文件留着没挂），换掉的理由是：登录页每天要被人看几十遍，
+ * 一块「会注意到你在敲密码」的东西比一块讲架构的摆件更容易让人记住。
  *
- * 它**跟随主题**：浅色下是一块淡紫渐变面，深色下是近黑偏紫。一整套色走 `.tenon-panel`
- * 上的自定义属性，深色分支交给 `.dark .tenon-panel` —— 纯 CSS 切换，不把主题状态读进 React。
+ * 再往前这里画的是「用户 → 角色 → 菜单 / 数据范围」授权链路：那是给读 README 的开发者看的，
+ * 每天来登录的人不需要被教育 RBAC。
+ *
+ * 配色照甲方那份 `login.html`：深藏青渐变 + 两团蓝光 + 一层 40px 网格，**深浅主题共用一套**
+ * —— 这块本来就是深色面，`.dark` 下唯一要动的是方块本体那坨近黑的（见 `-sign-in-cast.tsx`）。
+ * 一整套色走 `.tenon-panel` 上的自定义属性，不把主题状态读进 React。
  *
  * 文件名带 `-` 前缀，TanStack Router 的文件路由会跳过它（同 routes/-404.tsx）。
  */
@@ -15,34 +20,32 @@ import { Trans, useTranslation } from "react-i18next"
 
 import { TenonBadge } from "@/components/tenon-mark"
 import { BRAND } from "@/lib/brand"
-import { TenonStage } from "@/routes/_guest/-tenon-stage"
+import { SignInCast, type CastMood } from "@/routes/_guest/-sign-in-cast"
 
 const CSS = `
 .tenon-panel {
-  --tenon-bg: linear-gradient(165deg, oklch(0.982 0.008 285) 0%, oklch(0.955 0.02 277) 48%, oklch(0.982 0.012 320) 100%);
-  --tenon-glow: oklch(0.457 0.24 277 / 0.2);
-  --tenon-glow-2: oklch(0.65 0.22 350 / 0.12);
-  --tenon-ring: oklch(0.145 0 0 / 0.06);
-  --tenon-ink: oklch(0.145 0 0);
-  --tenon-dim: oklch(0.44 0.02 277);
-  --tenon-accent: oklch(0.457 0.24 277);
-  --tenon-shine-mid: oklch(0.62 0.19 283);
-  --tenon-shine-hot: oklch(0.65 0.23 350);
-  --tenon-chip-bg: oklch(1 0 0 / 0.72);
-  --tenon-chip-line: oklch(0.457 0.24 277 / 0.2);
+  /* 照 login.html：linear-gradient(145deg, #0f172a, #1e3a8a, #1e40af) */
+  --tenon-bg: linear-gradient(145deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
+  --tenon-glow: rgb(59 130 246 / 0.25);
+  --tenon-glow-2: rgb(30 64 175 / 0.3);
+  --tenon-ring: rgb(255 255 255 / 0.12);
+  --tenon-ink: #ffffff;
+  --tenon-dim: rgb(226 232 240 / 0.74);
+  --tenon-accent: #93c5fd;
+  --tenon-shine-mid: #60a5fa;
+  --tenon-shine-hot: #22d3ee;
+  --tenon-chip-bg: rgb(255 255 255 / 0.1);
+  --tenon-chip-line: rgb(255 255 255 / 0.22);
+  --tenon-grid: rgb(255 255 255 / 0.03);
 }
-.dark .tenon-panel {
-  --tenon-bg: linear-gradient(165deg, oklch(0.205 0.045 282) 0%, oklch(0.16 0.03 277) 50%, oklch(0.175 0.04 305) 100%);
-  --tenon-glow: oklch(0.55 0.24 277 / 0.32);
-  --tenon-glow-2: oklch(0.6 0.22 350 / 0.14);
-  --tenon-ring: oklch(1 0 0 / 0.07);
-  --tenon-ink: oklch(0.98 0 0);
-  --tenon-dim: oklch(0.74 0.03 277);
-  --tenon-accent: oklch(0.78 0.15 277);
-  --tenon-shine-mid: oklch(0.86 0.09 283);
-  --tenon-shine-hot: oklch(0.76 0.17 350);
-  --tenon-chip-bg: oklch(1 0 0 / 0.06);
-  --tenon-chip-line: oklch(0.78 0.15 277 / 0.25);
+/* 网格：40px 一格、白 3%（login.html 的 .decorGrid），压在渐变之上、内容之下 */
+.tenon-grid {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--tenon-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tenon-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 .tenon-in { animation: tenon-in .62s cubic-bezier(.2,.7,.2,1) both }
 @keyframes tenon-in { from { opacity:0; transform: translateY(10px) } to { opacity:1; transform:none } }
@@ -69,67 +72,64 @@ function PanelStyles() {
 }
 
 const panelBg: React.CSSProperties = { background: "var(--tenon-bg)" }
-const glow: React.CSSProperties = { background: "radial-gradient(closest-side, var(--tenon-glow), transparent 70%)" }
-const glow2: React.CSSProperties = { background: "radial-gradient(closest-side, var(--tenon-glow-2), transparent 70%)" }
-
 /**
- * 鼠标视差：在左栏里移动，舞台跟着俯仰 / 偏航几度。
- *
- * 只写两个 CSS 自定义属性，不走 React state —— pointermove 一秒几十次，
- * 每次重渲染 50 来个薄片 div 不值得。旋转本身和它的过渡都在 `-tenon-stage.tsx` 的 CSS 里，
- * `prefers-reduced-motion` 时那边直接把 transform 钉死，这里写不写都不影响。
- * 只认鼠标：触屏的 pointermove 是在拖，跟着转会很怪。
+ * 两团光用 `filter: blur()` 摊开，不拿 radial-gradient 近似 —— 原型的观感就是一团虚边，
+ * 渐变在中段掉得太快，边缘会显出一个圆。静态元素只光栅一次，之后是合成层，不占每帧。
  */
-function useTilt() {
-  // 合帧：一帧里只落最后一次 pointermove
-  const frame = React.useRef(0)
-  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return
-    const el = e.currentTarget
-    const r = el.getBoundingClientRect()
-    const x = (e.clientX - r.left) / r.width - 0.5
-    const y = (e.clientY - r.top) / r.height - 0.5
-    cancelAnimationFrame(frame.current)
-    frame.current = requestAnimationFrame(() => {
-      el.style.setProperty("--tilt-x", x.toFixed(3))
-      el.style.setProperty("--tilt-y", y.toFixed(3))
-    })
-  }
-  const onPointerLeave = (e: React.PointerEvent<HTMLElement>) => {
-    cancelAnimationFrame(frame.current)
-    e.currentTarget.style.setProperty("--tilt-x", "0")
-    e.currentTarget.style.setProperty("--tilt-y", "0")
-  }
-  return { onPointerMove, onPointerLeave }
+const glow: React.CSSProperties = {
+  background: "var(--tenon-glow)",
+  borderRadius: "50%",
+  filter: "blur(80px)",
+}
+const glow2: React.CSSProperties = {
+  background: "var(--tenon-glow-2)",
+  borderRadius: "50%",
+  filter: "blur(100px)",
 }
 
-export function SignInBrandPanel() {
+export function SignInBrandPanel({
+  mood = "idle",
+  alarm = null,
+}: {
+  mood?: CastMood
+  alarm?: string | null
+}) {
   const { t } = useTranslation()
-  const tilt = useTilt()
   return (
     <aside
       className="tenon-panel relative hidden min-h-0 flex-col overflow-hidden text-[var(--tenon-ink)] lg:flex"
       style={panelBg}
-      {...tilt}
     >
       <PanelStyles />
-      <div aria-hidden className="pointer-events-none absolute top-[8%] left-[6%] size-[56rem] max-w-none" style={glow} />
-      <div aria-hidden className="pointer-events-none absolute -bottom-64 -left-48 size-[38rem]" style={glow2} />
+      {/* 两团光 + 网格，位置和 login.html 的 .decorBlur1 / .decorBlur2 / .decorGrid 一一对应 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-[15%] right-[10%] size-[26rem]"
+        style={glow}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-[10%] left-[5%] size-[34rem]"
+        style={glow2}
+      />
+      <div aria-hidden className="tenon-grid" />
 
       <header className="tenon-in relative z-10 flex items-center gap-3 px-10 pt-9 xl:px-14 xl:pt-11">
         <TenonBadge className="size-8" />
         {/* 19 个字符，字距不能再拉 0.42em —— 那是给短 wordmark 的 */}
-        <span className="font-mono text-sm tracking-[0.04em]">{BRAND.wordmark}</span>
+        <span className="font-mono text-sm tracking-[0.04em]">
+          {BRAND.wordmark}
+        </span>
       </header>
 
-      <TenonStage />
+      <SignInCast mood={mood} alarm={alarm} />
 
       <div className="relative z-10 flex flex-col gap-4 px-10 pb-10 xl:px-14 xl:pb-14">
         <p
           className="tenon-in font-mono text-2xs tracking-[0.32em] text-[var(--tenon-accent)]"
           style={{ animationDelay: "120ms" }}
         >
-          FASTAPI + REACT 19
+          DRT + BKK 03
         </p>
         <h2
           className="tenon-in max-w-2xl text-[clamp(2.1rem,3.6vw,3.5rem)] leading-[1.08] font-extrabold tracking-[-0.035em]"
@@ -141,15 +141,19 @@ export function SignInBrandPanel() {
             components={{ br: <br />, shine: <span className="tenon-shine" /> }}
           />
         </h2>
-        <p
+        {/* <p
           className="tenon-in max-w-md text-sm leading-relaxed text-[var(--tenon-dim)] xl:text-[15px]"
           style={{ animationDelay: "240ms" }}
         >
           {t("组织、角色、数据范围各自成件，靠结构咬合，不靠胶水粘。改一处授权，落到每一个菜单、按钮和数据行。")}
-        </p>
+        </p> */}
         {/* 同类里没人同时有的三样（见 brand.ts 顶部注释） */}
-        <ul className="tenon-in mt-1 flex flex-wrap gap-2" style={{ animationDelay: "300ms" }}>
-          {[t("行级数据权限"), t("保状态多页签"), t("原生 SQL Server")].map((label) => (
+        <ul
+          className="tenon-in mt-1 flex flex-wrap gap-2"
+          style={{ animationDelay: "300ms" }}
+        >
+          {/* {[t("行级数据权限"), t("保状态多页签"), t("原生 SQL Server")].map( */}
+          {["DAMAC", "BKK 03", "DRT", "PMX", "C&B"].map((label) => (
             <li
               key={label}
               className="flex h-7 items-center rounded-full border border-[var(--tenon-chip-line)] bg-[var(--tenon-chip-bg)] px-3 text-xs font-medium text-[var(--tenon-accent)]"
@@ -172,11 +176,19 @@ export function SignInBrandStrip() {
       style={panelBg}
     >
       <PanelStyles />
-      <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-48" style={glow} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-16 -right-10 size-48"
+        style={glow}
+      />
       <TenonBadge className="relative size-9 shrink-0" />
       <span className="relative flex min-w-0 flex-col">
-        <span className="font-mono text-xs tracking-[0.04em]">{BRAND.wordmark}</span>
-        <span className="truncate text-xs text-[var(--tenon-dim)]">{t(BRAND.tagline)}</span>
+        <span className="font-mono text-xs tracking-[0.04em]">
+          {BRAND.wordmark}
+        </span>
+        <span className="truncate text-xs text-[var(--tenon-dim)]">
+          {t(BRAND.tagline)}
+        </span>
       </span>
     </div>
   )

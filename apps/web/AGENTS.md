@@ -76,10 +76,35 @@ E2E 靠 `page.route` 造一个不同的 `buildId` 来验，见
 明确和模块加载相关的文案（Chrome / Firefox / Safari 各不相同，是一组不是一条），
 **不要**放宽到 `Failed to fetch`。
 
-## 登录页左栏的 3D 榫卯（`src/routes/_guest/-tenon-stage.tsx`）
+## 登录页左栏：现在是四坨会看人的方块（`src/routes/_guest/-sign-in-cast.tsx`）
+
+2026-12 换的主角，原来那枚 3D 榫卯（`-tenon-stage.tsx`）**还在仓库里但没人挂**，
+换回只需把 `-sign-in-brand.tsx` 里的 `<SignInCast />` 改回 `<TenonStage />`。
+四个 `mood` 由 `sign-in.tsx` 按输入框焦点算：`look`（账号框）/ `guard`（密码框）/
+`away`（密码明文）/ `idle`，外加 `alarm` 变了就甩一次头。
+
+🔴 **它是自己写的 rAF 循环，没有 GSAP。** 别为了「更顺」去 `pnpm add gsap`：
+`-sign-in-cast.tsx` 用的是每帧指数逼近（`v += (target - v) * (1 - exp(-dt/τ))`），
+掉帧只表现为慢一点；换成固定 duration 的补间反而会在低帧率下跳。
+另外**别把位移写回 `left` / `top`**：原型（甲方给的 `login.html`）每帧动 8 个元素的 `left`，
+等于每帧一次重排；这版只有眼白眨眼用 `height`。
+
+⚠️ **它跟的是全页光标（window 级 mousemove），不是只在左栏里跟。** 光标移到右侧表单上
+它们照样转头，那正是「有人在看着你敲密码」的来源；改成只在左栏内跟会把这个效果弄没。
+
+实测（2026-12-07，1440×900，读 DOM 上的 inline transform）：
+账号框聚焦 0.4s 后两块的脸是 `translate3d(10px, 25px)` / `translate3d(6px, -20px)`（互相看），
+密码框聚焦是 `(-21,-18)` / `(-12,-12)` / `(-60,-18)` / `(-32,-18)`（遮眼），
+切成明文是 `(-25,-5)` / `(-16,-4)` / `(-32,-5)` / `(-32,-5)`（躲开）。
+甩头用 CDP `Network.setBlockedURLs` 把 `/auth/login` 拦掉造失败验的，采样 9 帧：
+translate 在 ±3.4~5.8px、skew 在 ±2~3.4deg 之间来回，约 0.9 秒衰减到 0 ——
+**不要**用真账号连点错密码来验，会把自己锁了。
+
+### 还留着的那份：3D 榫卯（`-tenon-stage.tsx`）
 
 纯 CSS 3D：每片零件是 30 层 `clip-path` 薄片沿 Z 轴叠出来的，轮廓和侧边栏那枚
 `TenonMark` 共用 `src/components/tenon-outline.ts`。尺寸全走 `cqw`，舞台边长随左栏变。
+下面这条结论是它踩出来的，**但它是通用的** —— 任何「JS 关动画 + CSS 兜底」的地方都适用：
 
 🔴 **`prefers-reduced-motion` 的覆盖规则，选择器必须和挂动画的那条一样具体。**
 症状：系统开了「减弱动态效果」，榫块照样来回滑，而且截图那一刻停在离卯最远的位置 ——
@@ -92,10 +117,15 @@ E2E 靠 `page.route` 造一个不同的 `buildId` 来验，见
 而那正是这里要避免的「改一处、另一处静默跟着变」。
 实测：Playwright `reducedMotion: "reduce"` 截图，修前榫块停在 `translateX(-24%)`（动画起点），
 修后停在 `translateX(3%)`、光缝半亮，与设计一致。
+（`-sign-in-cast.tsx` 走的是另一条路：`matchMedia` 命中就**根本不启动** rAF，只留缩放 ——
+不靠 CSS 覆盖，也就没有这个特异性问题。）
 
-⚠️ 换主题、换语言都不用碰舞台：配色是 `.tenon-stage-box` / `.dark .tenon-stage-box` 上的一组
-自定义属性，文案在 `-sign-in-brand.tsx`。验收截图要覆盖 390 / 1024 / 1280 / 1440 / 1920 五档宽度、
-浅深两套、英文一套、减弱动效一套 —— 英文标题会换成三行，最容易在 1024 宽把舞台挤扁。
+⚠️ 换主题、换语言都不用碰左栏：配色是 `.tenon-panel` 上的一组自定义属性（深藏青渐变 + 两团
+`filter: blur()` 的蓝光 + 40px 网格，**深浅主题共用一套** —— 这块本来就是深色面），
+方块本体在 `.cast-stage` 上，文案在 `-sign-in-brand.tsx`。
+⚠️ 那两层光的 div 是**独立元素**（`.decorBlur1/2` 的对应物），别想着用 `radial-gradient`
+近似 —— 渐变中段掉得快，边缘会显出一个圆。
+验收截图要覆盖 390 / 1024 / 1280 / 1440 / 1920 五档宽度、浅深两套、英文一套、减弱动效一套。
 
 ## TLS 在外层终结时，容器的 `$scheme` 仍是 HTTP（#322）
 
