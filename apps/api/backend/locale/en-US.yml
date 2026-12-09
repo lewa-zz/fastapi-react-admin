@@ -180,6 +180,7 @@ error:
     quote_generate_out_requires_in: 'Quote {quote_no} is not an inbound quote and cannot generate an outbound quote'
     quote_in_not_confirmed: 'Inbound quote {quote_no} is not confirmed yet and has no lines to copy'
     quote_no_items: 'Quote {quote_no} has no lines'
+    quote_out_already_generated: 'An outbound quote already exists for this inbound quote: {out_no}'
     quote_items_out_only: 'Quote {quote_no} is not an outbound quote; line editing is outbound-only'
     quote_items_locked: 'Quote {quote_no} is confirmed; its lines are locked and cannot be edited'
     quote_item_not_found: 'Quote line ID={pk} does not exist'

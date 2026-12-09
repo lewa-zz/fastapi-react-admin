@@ -54,4 +54,6 @@ VALUES
 (2224875016875409431, N'记录保留（天）', 'OPEN_WEBHOOK', 'OPEN_WEBHOOK_RETENTION_DAYS', '30', 0, N'事件、投递、每次尝试的记录，每天凌晨的日志清理一起删', GETDATE(), NULL),
 (2224875016875409432, N'每个应用最多端点数', 'OPEN_WEBHOOK', 'OPEN_WEBHOOK_MAX_PER_APP', '10', 0, NULL, GETDATE(), NULL),
 (2224875016875409433, N'二次验证强制', 'LOGIN', 'LOGIN_MFA_ENFORCE', 'off', 0, N'off：自愿开启；superuser：超级管理员必须开；all：所有人必须开。被强制、还没绑定的人下次登录会先走绑定', GETDATE(), NULL),
-(2224875016875409434, N'数据变更记录保留（天）', 'LOG', 'DATA_CHANGE_RETENTION_DAYS', '180', 0, N'谁把哪个字段从什么改成了什么，每天凌晨的日志清理删掉超过这么多天的。网络安全法要求网络日志留存不少于六个月', GETDATE(), NULL);
+(2224875016875409434, N'数据变更记录保留（天）', 'LOG', 'DATA_CHANGE_RETENTION_DAYS', '180', 0, N'谁把哪个字段从什么改成了什么，每天凌晨的日志清理删掉超过这么多天的。网络安全法要求网络日志留存不少于六个月', GETDATE(), NULL),
+(2224875016875409435, N'材料加价率', N'PM', N'PM_MARKUP_MATERIAL', '', 0, N'JSON，类别 → 百分比，如 {"BMS控制柜": "15"}；留空 = 未配置（报出价 = 报入价并在单据上标注）', GETDATE(), NULL),
+(2224875016875409436, N'工作量加价率', N'PM', N'PM_MARKUP_WORK', '', 0, N'JSON，专业 → 百分比，如 {"弱电": "30"}；留空 = 未配置（报出价 = 报入价并在单据上标注）', GETDATE(), NULL);

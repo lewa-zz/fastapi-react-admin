@@ -173,6 +173,19 @@ class QuoteOutService:
         if not source_items:
             raise errors.RequestError(msg=t('error.pm.quote_no_items', quote_no=source.quote_no))
 
+        # 「1:1」的反向守卫：一张报入单只能生成一张报出单。先在 service 层挡住并给出**已有的那张单号**
+        # （唯一约束是最后一道，它只会说 duplicate key，看不出跟哪张单撞了）。
+        existing_out = await db.scalar(
+            select(PmQuote).where(
+                PmQuote.source_quote_id == source.id,
+                PmQuote.deleted == 0,
+            )
+        )
+        if existing_out is not None:
+            raise errors.RequestError(
+                msg=t('error.pm.quote_out_already_generated', quote_no=source.quote_no, out_no=existing_out.quote_no)
+            )
+
         materials, work_items = await _load_markup_sources(db, source_items)
         material_markup = await _load_markup_map(db, MARKUP_MATERIAL_KEY)
         work_markup = await _load_markup_map(db, MARKUP_WORK_KEY)
@@ -187,6 +200,7 @@ class QuoteOutService:
             quote_no=quote_no,
             in_no=None,
             si_id=source.si_id,
+            source_quote_id=source.id,
             party_id=None,
             currency=source.currency or 'RMB',
             remark=None,
@@ -261,11 +275,13 @@ class QuoteOutService:
 
             if upd.unit_price is not None and upd.unit_price != item.unit_price:
                 old_price = item.unit_price
-                # 改价：写价格历史（MATERIAL 行才有材料主数据），行标 price_changed
-                if item.material_id is not None:
+                # 改价：写价格历史。MATERIAL 行记 material_id，WORK 行记 work_item_id
+                # （两列都可空，「二者必居其一」由这里保证 —— 不建 DB CHECK）
+                if item.material_id is not None or item.work_item_id is not None:
                     db.add(
                         PmPriceHistory(
                             material_id=item.material_id,
+                            work_item_id=item.work_item_id,
                             field='out_price',
                             source_type='QUOTE',
                             material_code=item.code_snapshot,

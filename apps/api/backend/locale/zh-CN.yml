@@ -181,6 +181,7 @@ error:
     quote_generate_out_requires_in: 报价单 {quote_no} 不是报入单，不能生成报出单
     quote_in_not_confirmed: 报入单 {quote_no} 尚未确认，没有可复制的报价行
     quote_no_items: 报价单 {quote_no} 没有报价行
+    quote_out_already_generated: 该报入单已生成过报出单 {out_no}
     quote_items_out_only: 报价单 {quote_no} 不是报出单，不能逐项改价
     quote_items_locked: 报价单 {quote_no} 已确认，行已锁定不可改
     quote_item_not_found: 报价行 ID={pk} 不存在

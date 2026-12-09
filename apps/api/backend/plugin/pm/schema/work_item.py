@@ -16,10 +16,10 @@ from backend.plugin.pm.model.quote import PmWorkItem
 class CreatePmWorkItemParam(ColumnLengthChecked, SchemaBase):
     __sa_model__ = PmWorkItem
 
-    dc: str = Field(description='数据中心代号（DC1–DC5）')
-    discipline: str = Field(description='专业（电气 / 给排水 / 弱电…）')
+    code: str = Field(description='工作量项编号（WK-001，唯一，创建后不可改）')
     name_cn: str = Field(description='中文名')
-    code: str | None = Field(None, description='工作量项编号（WK-001，唯一，创建后不可改）')
+    dc: str | None = Field(None, description='数据中心代号（DC1–DC5）')
+    discipline: str | None = Field(None, description='专业（电气 / 给排水 / 弱电…）')
     name_en: str | None = Field(None, description='英文名')
     unit: str | None = Field(None, description='单位')
     qty: Decimal | None = Field(None, description='数量')
@@ -53,10 +53,10 @@ class GetPmWorkItemDetail(SchemaBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int = Field(description='工作量项 ID')
-    dc: str = Field(description='数据中心代号')
-    discipline: str = Field(description='专业')
+    code: str = Field(description='工作量项编号（WK-001）')
     name_cn: str = Field(description='中文名')
-    code: str | None = Field(None, description='工作量项编号（WK-001）')
+    dc: str | None = Field(None, description='数据中心代号')
+    discipline: str | None = Field(None, description='专业')
     name_en: str | None = Field(None, description='英文名')
     unit: str | None = Field(None, description='单位')
     qty: Decimal | None = Field(None, description='数量')

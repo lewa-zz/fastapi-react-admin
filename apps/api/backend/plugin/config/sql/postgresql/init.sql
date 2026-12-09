@@ -60,6 +60,8 @@ values
 (42, '自动停用阈值', 'OPEN_WEBHOOK', 'OPEN_WEBHOOK_DISABLE_AFTER', '20', false, '连续失败这么多次、且第一次失败已过去 24 小时，自动停用端点并通知应用创建人', now(), null),
 (43, '记录保留（天）', 'OPEN_WEBHOOK', 'OPEN_WEBHOOK_RETENTION_DAYS', '30', false, '事件、投递、每次尝试的记录，每天凌晨的日志清理一起删', now(), null),
 (44, '每个应用最多端点数', 'OPEN_WEBHOOK', 'OPEN_WEBHOOK_MAX_PER_APP', '10', false, null, now(), null),
-(45, '二次验证强制', 'LOGIN', 'LOGIN_MFA_ENFORCE', 'off', false, 'off：自愿开启；superuser：超级管理员必须开；all：所有人必须开。被强制、还没绑定的人下次登录会先走绑定', now(), null);
+(45, '二次验证强制', 'LOGIN', 'LOGIN_MFA_ENFORCE', 'off', false, 'off：自愿开启；superuser：超级管理员必须开；all：所有人必须开。被强制、还没绑定的人下次登录会先走绑定', now(), null),
+(46, '材料加价率', 'PM', 'PM_MARKUP_MATERIAL', '', false, 'JSON，类别 → 百分比，如 {"BMS控制柜": "15"}；留空 = 未配置（报出价 = 报入价并在单据上标注）', now(), NULL),
+(47, '工作量加价率', 'PM', 'PM_MARKUP_WORK', '', false, 'JSON，专业 → 百分比，如 {"弱电": "30"}；留空 = 未配置（报出价 = 报入价并在单据上标注）', now(), NULL);
 
 select setval(pg_get_serial_sequence('sys_config', 'id'),coalesce(max(id), 0) + 1, true) from sys_config;

@@ -56,6 +56,19 @@ class PmQuote(Base):
     __tablename__ = 'pm_quote'
     __table_args__ = (
         sa.UniqueConstraint('quote_no', 'deleted', name='uk_pm_quote_no_deleted'),
+        # 「一张报入单只能生成一张报出单」（一期 1:1）。`source_quote_id` 仅 OUT 有值、其余为 NULL，
+        # 而 SQL Server 认为多个 NULL 彼此相等 —— 同 `_QUOTE_ITEM_UNIQUE` 的写法，mssql 用筛选唯一索引。
+        (
+            sa.Index(
+                'uk_pm_quote_source_quote_id_deleted',
+                'source_quote_id',
+                'deleted',
+                unique=True,
+                mssql_where=sa.text('source_quote_id IS NOT NULL'),
+            )
+            if DataBaseType.sqlserver == settings.DATABASE_TYPE
+            else sa.UniqueConstraint('source_quote_id', 'deleted', name='uk_pm_quote_source_quote_id_deleted')
+        ),
         # 列表常态「按方向 + DC + 标段 + 状态筛」
         sa.Index('ix_pm_quote_direction_dc_pack_status', 'direction', 'dc', 'pack', 'status'),
         {'comment': 'BKK03 报价单（报入 / 报出）'},
@@ -70,6 +83,8 @@ class PmQuote(Base):
     quote_no: Mapped[str] = mapped_column(UniversalStr(64), comment='报价单编号')
     in_no: Mapped[str | None] = mapped_column(UniversalStr(64), default=None, comment='对方编号（仅报入，可空）')
     si_id: Mapped[int | None] = mapped_column(sa.BigInteger, default=None, comment='关联 SI 指令单 ID')
+    #: 报出单对应的报入单 ID（仅 OUT 有值，唯一 —— 一张报入单只能生成一张报出单）
+    source_quote_id: Mapped[int | None] = mapped_column(sa.BigInteger, default=None, comment='来源报入单 ID')
     party_id: Mapped[int | None] = mapped_column(sa.BigInteger, default=None, comment='往来单位 ID')
     status: Mapped[str] = mapped_column(
         UniversalStr(16), default='DRAFT', comment='状态（DRAFT 草稿 / CONFIRMED 已确认 / SENT 已发送 / CLOSED 已归档）'
@@ -135,10 +150,14 @@ class PmWorkItem(Base):
     )
 
     id: Mapped[id_key] = mapped_column(init=False)
-    dc: Mapped[str] = mapped_column(UniversalStr(8), comment='数据中心代号（DC1–DC5）')
-    discipline: Mapped[str] = mapped_column(UniversalStr(64), comment='专业（电气 / 给排水 / 弱电…）')
+    #: `code` 非空且不可改（M5.1 收口：M4 建表时误做成可空，可空唯一键会允许多个 NULL）
+    code: Mapped[str] = mapped_column(UniversalStr(16), comment='工作量项编号（WK-001）')
     name_cn: Mapped[str] = mapped_column(UniversalStr(128), comment='中文名')
-    code: Mapped[str | None] = mapped_column(UniversalStr(16), default=None, comment='工作量项编号（WK-001）')
+    #: `dc` / `discipline` 允许为空：还没归到具体楼 / 专业的工作量也要能先录进来
+    dc: Mapped[str | None] = mapped_column(UniversalStr(8), default=None, comment='数据中心代号（DC1–DC5）')
+    discipline: Mapped[str | None] = mapped_column(
+        UniversalStr(64), default=None, comment='专业（电气 / 给排水 / 弱电…）'
+    )
     name_en: Mapped[str | None] = mapped_column(UniversalStr(256), default=None, comment='英文名')
     unit: Mapped[str | None] = mapped_column(UniversalStr(32), default=None, comment='单位')
     qty: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='数量')

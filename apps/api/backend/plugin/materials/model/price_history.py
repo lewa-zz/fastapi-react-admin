@@ -30,17 +30,20 @@ class PmPriceHistory(Base):
     __table_args__ = (
         # 按材料查历史 + 按材料的时间序翻页，走这条组合索引
         sa.Index('ix_pm_price_history_material_id_id', 'material_id', 'id'),
+        sa.Index('ix_pm_price_history_work_item_id_id', 'work_item_id', 'id'),
         {'comment': 'BKK03 材料价格变动历史'},
     )
 
     # ⚠️ 列的声明顺序受 `MappedAsDataclass` 约束：带默认值的列不能排在不带默认值的列前面。
     # `id` 靠 `sort_order=-999` 排最前，其余按「必填 → 可空」排。
     id: Mapped[id_key] = mapped_column(init=False)
-    material_id: Mapped[int] = mapped_column(sa.BigInteger, index=True, comment='材料 ID')
     field: Mapped[str] = mapped_column(UniversalStr(16), comment='价格字段（market_price|in_price|out_price|price）')
     source_type: Mapped[str] = mapped_column(
         UniversalStr(16), comment='来源类型（QUOTE|SUBCON|MARKET|CONTRACT|MANUAL）'
     )
+    material_id: Mapped[int | None] = mapped_column(sa.BigInteger, index=True, default=None, comment='材料 ID')
+    #: 工作量行改价时记这里；与 `material_id` **必居其一**（service 层校验，不建 DB CHECK）
+    work_item_id: Mapped[int | None] = mapped_column(sa.BigInteger, default=None, comment='工作量项 ID')
     material_code: Mapped[str | None] = mapped_column(UniversalStr(16), default=None, comment='材料编号（快照）')
     old_value: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='改前价格')
     new_value: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='改后价格')
