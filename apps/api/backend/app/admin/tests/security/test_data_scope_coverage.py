@@ -75,6 +75,10 @@ EXEMPT: dict[str, str] = {
     'CRUDWorkOrder': '示例工单是项目级共享记录（同 CRUDWirRecord），表里没有可过滤维度，过滤只有 fail-closed 一种效果',
     'CRUDPmMaterial': '材料是项目级共享主数据，表里没有部门/归属人维度；过滤只有 fail-closed（受限用户看到 0 条）',
     'CRUDPmPriceHistory': '价格历史挂在材料（项目级共享主数据）下，没有部门/归属人维度；过滤只有 fail-closed 一种效果',
+    'CRUDPmSi': 'SI 指令单是项目级共享记录，表里没有部门/归属人维度；过滤只有 fail-closed 一种效果',
+    'CRUDPmSiFile': 'SI 附件挂在 SI（项目级共享）下，没有部门/归属人维度；过滤只有 fail-closed 一种效果',
+    'CRUDPmParty': '往来单位是项目级共享主数据（下拉选项），没有部门/归属人维度；过滤只有 fail-closed 一种效果',
+    'CRUDPmMailLog': '邮件日志是审计记录，没有部门/归属人维度；过滤只有 fail-closed 一种效果',
 }
 
 
