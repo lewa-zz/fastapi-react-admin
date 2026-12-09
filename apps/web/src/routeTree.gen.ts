@@ -59,6 +59,7 @@ import { Route as AuthSystemUserRouteImport } from './routes/_auth/system/user'
 import { Route as AuthWorkflowDefinitionRouteImport } from './routes/_auth/workflow/definition'
 import { Route as AuthWorkflowInboxRouteImport } from './routes/_auth/workflow/inbox'
 import { Route as AuthWorkflowMonitorRouteImport } from './routes/_auth/workflow/monitor'
+import { Route as AuthProjectPmDocSeqRouteImport } from './routes/_auth/project/pm/doc-seq'
 import { Route as AuthProjectPmMaterialsRouteImport } from './routes/_auth/project/pm/materials'
 
 const IndexRoute = IndexRouteImport.update({
@@ -310,6 +311,11 @@ const AuthWorkflowMonitorRoute = AuthWorkflowMonitorRouteImport.update({
   path: '/workflow/monitor',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthProjectPmDocSeqRoute = AuthProjectPmDocSeqRouteImport.update({
+  id: '/project/pm/doc-seq',
+  path: '/project/pm/doc-seq',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthProjectPmMaterialsRoute = AuthProjectPmMaterialsRouteImport.update({
   id: '/project/pm/materials',
   path: '/project/pm/materials',
@@ -365,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/workflow/definition': typeof AuthWorkflowDefinitionRoute
   '/workflow/inbox': typeof AuthWorkflowInboxRoute
   '/workflow/monitor': typeof AuthWorkflowMonitorRoute
+  '/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
 }
 export interface FileRoutesByTo {
@@ -416,6 +423,7 @@ export interface FileRoutesByTo {
   '/workflow/definition': typeof AuthWorkflowDefinitionRoute
   '/workflow/inbox': typeof AuthWorkflowInboxRoute
   '/workflow/monitor': typeof AuthWorkflowMonitorRoute
+  '/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
 }
 export interface FileRoutesById {
@@ -470,6 +478,7 @@ export interface FileRoutesById {
   '/_auth/workflow/definition': typeof AuthWorkflowDefinitionRoute
   '/_auth/workflow/inbox': typeof AuthWorkflowInboxRoute
   '/_auth/workflow/monitor': typeof AuthWorkflowMonitorRoute
+  '/_auth/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/_auth/project/pm/materials': typeof AuthProjectPmMaterialsRoute
 }
 export interface FileRouteTypes {
@@ -523,6 +532,7 @@ export interface FileRouteTypes {
     | '/workflow/definition'
     | '/workflow/inbox'
     | '/workflow/monitor'
+    | '/project/pm/doc-seq'
     | '/project/pm/materials'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -574,6 +584,7 @@ export interface FileRouteTypes {
     | '/workflow/definition'
     | '/workflow/inbox'
     | '/workflow/monitor'
+    | '/project/pm/doc-seq'
     | '/project/pm/materials'
   id:
     | '__root__'
@@ -627,6 +638,7 @@ export interface FileRouteTypes {
     | '/_auth/workflow/definition'
     | '/_auth/workflow/inbox'
     | '/_auth/workflow/monitor'
+    | '/_auth/project/pm/doc-seq'
     | '/_auth/project/pm/materials'
   fileRoutesById: FileRoutesById
 }
@@ -989,6 +1001,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthWorkflowMonitorRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/project/pm/doc-seq': {
+      id: '/_auth/project/pm/doc-seq'
+      path: '/project/pm/doc-seq'
+      fullPath: '/project/pm/doc-seq'
+      preLoaderRoute: typeof AuthProjectPmDocSeqRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/project/pm/materials': {
       id: '/_auth/project/pm/materials'
       path: '/project/pm/materials'
@@ -1045,6 +1064,7 @@ interface AuthRouteChildren {
   AuthWorkflowDefinitionRoute: typeof AuthWorkflowDefinitionRoute
   AuthWorkflowInboxRoute: typeof AuthWorkflowInboxRoute
   AuthWorkflowMonitorRoute: typeof AuthWorkflowMonitorRoute
+  AuthProjectPmDocSeqRoute: typeof AuthProjectPmDocSeqRoute
   AuthProjectPmMaterialsRoute: typeof AuthProjectPmMaterialsRoute
 }
 
@@ -1094,6 +1114,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthWorkflowDefinitionRoute: AuthWorkflowDefinitionRoute,
   AuthWorkflowInboxRoute: AuthWorkflowInboxRoute,
   AuthWorkflowMonitorRoute: AuthWorkflowMonitorRoute,
+  AuthProjectPmDocSeqRoute: AuthProjectPmDocSeqRoute,
   AuthProjectPmMaterialsRoute: AuthProjectPmMaterialsRoute,
 }
 

@@ -57,6 +57,10 @@ EXEMPT: dict[str, str] = {
     'CRUDOpenWebhook': 'Webhook 端点挂在应用下，是系统级配置（同应用本身）；靠 open:webhook:* 权限码',
     'CRUDOpenEvent': 'Webhook 事件是对外的审计记录，产生于任何人的写操作；靠 open:webhook:list 权限码',
     'CRUDOpenWebhookDelivery': 'Webhook 投递记录是审计记录（同调用日志）；靠 open:webhook:list 权限码',
+    'CRUDDocSeq': (
+        '单据编号序列是系统级基础数据（同 sys_config），表里没有部门 / 归属人维度；'
+        '抢号发生在 M3 单据创建的事务里，过滤只有 fail-closed 一种效果（建单据 500）'
+    ),
     'CRUDDataChangeDao': (
         '数据变更记录是审计记录（同操作日志），按操作人或对象过滤都会让记录凭空消失；靠 log:change:list 权限码（#260）'
     ),
@@ -105,6 +109,11 @@ def test_exempt_list_matches_reality() -> None:
     import backend.main  # ruff: ignore[unused-import] - 把全部 DAO 模块拉进来
 
     from backend.app.admin.crud.crud_data_rule import data_rule_dao  # ruff: ignore[unused-import] - 触发导入
+
+    # `plugin/pm` 的 DAO 理论上会走 api → service → crud 那条链被 `backend.main` 带进来，
+    # 但再显式 import 一次防「路由没挂上」时下面「清单写了但代码在过滤」误报。
+    # 同上面 `data_rule_dao` 那一行的理由。
+    from backend.plugin.pm.crud.crud_doc_seq import doc_seq_dao  # ruff: ignore[unused-import] - 触发导入
 
     actual_exempt = set()
     actual_scoped = set()

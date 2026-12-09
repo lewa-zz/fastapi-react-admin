@@ -1,0 +1,14 @@
+[plugin]
+summary = "单据编号"
+version = "0.1.0"
+description = "BKK03 单据编号序列（pm_doc_seq）：按 项目 × DC × 标段 × 单据类型 各一套计数器，主楼 / FITOUT 编号格式不同"
+author = "rico"
+tags = ["other"]
+database = ["mysql", "postgresql", "sqlserver"]
+
+[app]
+extend = "admin"
+
+[api.pm]
+prefix = "/pm"
+tags = "单据编号"
