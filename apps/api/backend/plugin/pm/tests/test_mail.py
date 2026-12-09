@@ -133,3 +133,13 @@ def test_send_without_recipients_is_a_400(client: TestClient, token_headers: dic
 
     rows = fetch_rows('SELECT count(*) AS n FROM pm_mail_log WHERE biz_id = :pk', pk=int(si['id']))
     assert rows[0]['n'] == 0
+
+
+def test_test_mail_without_password_is_a_clear_400(client: TestClient, token_headers: dict[str, str]) -> None:
+    """密码未配置（EMAIL_PASSWORD 空）→ /mails/test 明确 400「未配置密码」，不 500、不静默成功、不写 log"""
+    res = client.post('/sys/pm/mails/test?to_addrs=a@example.com', headers=token_headers)
+    assert res.status_code == 400, res.text
+    assert ('EMAIL_PASSWORD' in res.text) or ('未配置' in res.text), res.text
+
+    rows = fetch_rows('SELECT count(*) AS n FROM pm_mail_log')
+    assert rows[0]['n'] == 0

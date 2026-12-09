@@ -15,7 +15,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.admin.service.file_service import file_service
 from backend.app.admin.service.storage_service import storage_service
+from backend.common.exception import errors
 from backend.common.log import log
+from backend.core.conf import settings
+from backend.plugin.email.utils.dynamic_config import load_email_config
 from backend.plugin.email.utils.send import Attachment, send_email
 from backend.plugin.pm.enums import PmMailBizType, PmMailResult
 from backend.plugin.pm.model import PmMailLog, PmSi
@@ -129,7 +132,13 @@ class PmMailService:
         content: str,
         operator_id: int | None = None,
     ) -> PmMailLog:
-        """测试邮件：直接发一封纯文本，成功 / 失败都写 `pm_mail_log`（biz 留空）。"""
+        """测试邮件：直接发一封纯文本，成功 / 失败都写 `pm_mail_log`（biz 留空）。
+
+        密码未配置（`EMAIL_PASSWORD` 空）→ 明确报 400「未配置密码」，不静默成功、不 500。
+        """
+        await load_email_config(db)
+        if not settings.EMAIL_PASSWORD:
+            raise errors.RequestError(msg='未配置发件密码（EMAIL_PASSWORD），请先在参数配置中填写')
         result = PmMailResult.ok.value
         error: str | None = None
         try:
