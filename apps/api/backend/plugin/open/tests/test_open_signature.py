@@ -19,6 +19,28 @@ from backend.plugin.open.tests.conftest import SDK_DIR, sdk, vectors
 README = Path(__file__).resolve().parents[1] / 'README.md'
 
 
+def _has_jdk() -> bool:
+    """本机有没有**真能跑**的 JDK
+
+    ⚠️ 不能只判 `shutil.which('javac')`：macOS 上的 `/usr/bin/javac` 是个**桩**（装了 Xcode
+    Command Line Tools 就有），`which` 命中，一执行却报
+    `Unable to locate a Java Runtime`。于是「缺 JDK」的 mac 上这两条本该 skip 的用例变成了
+    fail —— CI 是 Linux 镜像、没有这个桩，所以问题只在开发机上现形。
+    多跑一次 `javac -version`、按**返回码**判，才是「能不能编译」的真问题。
+    """
+    if shutil.which('javac') is None or shutil.which('java') is None:
+        return False
+    try:
+        probe = subprocess.run(['javac', '-version'], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return probe.returncode == 0
+
+
+#: 两条 Java 用例的 skip 条件（**在收集时求值**一次，不要写进每个函数体里）
+NO_JDK = pytest.mark.skipif(not _has_jdk(), reason='没有 JDK（或只有 macOS 的 javac 桩）')
+
+
 @pytest.mark.parametrize('case', vectors()['cases'], ids=operator.itemgetter('name'))
 def test_server_matches_vectors(case: dict) -> None:
     v = vectors()
@@ -71,7 +93,7 @@ def test_node_sdk_matches_vectors() -> None:
     assert result.stdout.strip() == f'ok {len(vectors()["cases"])}'
 
 
-@pytest.mark.skipif(shutil.which('javac') is None or shutil.which('java') is None, reason='没有 JDK')
+@NO_JDK
 def test_java_sdk_matches_vectors(tmp_path: Path) -> None:
     """#231：Java 的请求签名原来只测了 webhook 验签，`signHeaders` 自己拼的规范化 query
     （`URLEncoder` + 三次 replace）和服务端 `quote(safe='-_.~')` 是否逐字节一致，CI 里没人验证过"""
@@ -175,7 +197,7 @@ def test_node_sdk_verifies_webhooks() -> None:
     assert result.stdout.strip() == 'true,true,false,false'
 
 
-@pytest.mark.skipif(shutil.which('javac') is None or shutil.which('java') is None, reason='没有 JDK')
+@NO_JDK
 def test_java_sdk_verifies_webhooks(tmp_path: Path) -> None:
     import json as _json
 
