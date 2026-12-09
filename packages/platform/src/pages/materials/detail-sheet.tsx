@@ -1,5 +1,4 @@
 /*材料详情抽屉：基本信息 + 价格变动 Tab（M2）*/
-import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { IconRefresh } from "@tabler/icons-react"
