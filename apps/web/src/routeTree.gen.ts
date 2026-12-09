@@ -61,6 +61,7 @@ import { Route as AuthWorkflowInboxRouteImport } from './routes/_auth/workflow/i
 import { Route as AuthWorkflowMonitorRouteImport } from './routes/_auth/workflow/monitor'
 import { Route as AuthProjectPmDocSeqRouteImport } from './routes/_auth/project/pm/doc-seq'
 import { Route as AuthProjectPmMaterialsRouteImport } from './routes/_auth/project/pm/materials'
+import { Route as AuthProjectPmQuoteInRouteImport } from './routes/_auth/project/pm/quote-in'
 import { Route as AuthProjectPmSiRouteImport } from './routes/_auth/project/pm/si'
 
 const IndexRoute = IndexRouteImport.update({
@@ -322,6 +323,11 @@ const AuthProjectPmMaterialsRoute = AuthProjectPmMaterialsRouteImport.update({
   path: '/project/pm/materials',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthProjectPmQuoteInRoute = AuthProjectPmQuoteInRouteImport.update({
+  id: '/project/pm/quote-in',
+  path: '/project/pm/quote-in',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthProjectPmSiRoute = AuthProjectPmSiRouteImport.update({
   id: '/project/pm/si',
   path: '/project/pm/si',
@@ -379,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
+  '/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
   '/project/pm/si': typeof AuthProjectPmSiRoute
 }
 export interface FileRoutesByTo {
@@ -432,6 +439,7 @@ export interface FileRoutesByTo {
   '/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
+  '/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
   '/project/pm/si': typeof AuthProjectPmSiRoute
 }
 export interface FileRoutesById {
@@ -488,6 +496,7 @@ export interface FileRoutesById {
   '/_auth/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/_auth/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/_auth/project/pm/materials': typeof AuthProjectPmMaterialsRoute
+  '/_auth/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
   '/_auth/project/pm/si': typeof AuthProjectPmSiRoute
 }
 export interface FileRouteTypes {
@@ -543,6 +552,7 @@ export interface FileRouteTypes {
     | '/workflow/monitor'
     | '/project/pm/doc-seq'
     | '/project/pm/materials'
+    | '/project/pm/quote-in'
     | '/project/pm/si'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -596,6 +606,7 @@ export interface FileRouteTypes {
     | '/workflow/monitor'
     | '/project/pm/doc-seq'
     | '/project/pm/materials'
+    | '/project/pm/quote-in'
     | '/project/pm/si'
   id:
     | '__root__'
@@ -651,6 +662,7 @@ export interface FileRouteTypes {
     | '/_auth/workflow/monitor'
     | '/_auth/project/pm/doc-seq'
     | '/_auth/project/pm/materials'
+    | '/_auth/project/pm/quote-in'
     | '/_auth/project/pm/si'
   fileRoutesById: FileRoutesById
 }
@@ -1027,6 +1039,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthProjectPmMaterialsRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/project/pm/quote-in': {
+      id: '/_auth/project/pm/quote-in'
+      path: '/project/pm/quote-in'
+      fullPath: '/project/pm/quote-in'
+      preLoaderRoute: typeof AuthProjectPmQuoteInRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/project/pm/si': {
       id: '/_auth/project/pm/si'
       path: '/project/pm/si'
@@ -1085,6 +1104,7 @@ interface AuthRouteChildren {
   AuthWorkflowMonitorRoute: typeof AuthWorkflowMonitorRoute
   AuthProjectPmDocSeqRoute: typeof AuthProjectPmDocSeqRoute
   AuthProjectPmMaterialsRoute: typeof AuthProjectPmMaterialsRoute
+  AuthProjectPmQuoteInRoute: typeof AuthProjectPmQuoteInRoute
   AuthProjectPmSiRoute: typeof AuthProjectPmSiRoute
 }
 
@@ -1136,6 +1156,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthWorkflowMonitorRoute: AuthWorkflowMonitorRoute,
   AuthProjectPmDocSeqRoute: AuthProjectPmDocSeqRoute,
   AuthProjectPmMaterialsRoute: AuthProjectPmMaterialsRoute,
+  AuthProjectPmQuoteInRoute: AuthProjectPmQuoteInRoute,
   AuthProjectPmSiRoute: AuthProjectPmSiRoute,
 }
 

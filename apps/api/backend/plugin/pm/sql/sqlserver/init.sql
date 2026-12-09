@@ -81,3 +81,21 @@ FROM sys_menu WHERE name = 'PluginPmMail' AND deleted = 0;
 INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
 SELECT N'测试', 'TestPmMail', NULL, 0, NULL, 2, 'pm:mail:test', 1, 0, '', NULL, id, GETDATE(), NULL
 FROM sys_menu WHERE name = 'PluginPmMail' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'报价单', 'PluginPmQuote', '/project/pm/quote-in', 3, 'fe:clipboard', 1, NULL, 1, 1, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'Project' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'查询', 'QueryPmQuote', NULL, 0, NULL, 2, 'pm:quote:list', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmQuote' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'发起/上传', 'AddPmQuote', NULL, 1, NULL, 2, 'pm:quote:add', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmQuote' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'编辑/确认', 'EditPmQuote', NULL, 2, NULL, 2, 'pm:quote:edit', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmQuote' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'删除', 'DeletePmQuote', NULL, 3, NULL, 2, 'pm:quote:del', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmQuote' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'导出', 'ExportPmQuote', NULL, 4, NULL, 2, 'pm:quote:export', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmQuote' AND deleted = 0;

@@ -74,3 +74,18 @@ insert into sys_menu (title, name, path, sort, icon, type, perms, status, displa
 values ('查询', 'QueryPmMail', null, 0, null, 2, 'pm:mail:list', 1, 0, '', null, @mail_menu_id, now(), null);
 insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
 values ('测试', 'TestPmMail', null, 0, null, 2, 'pm:mail:test', 1, 0, '', null, @mail_menu_id, now(), null);
+set @project_menu_id = (select id from sys_menu where name = 'Project' and deleted = 0 limit 1);
+
+insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values ('报价单', 'PluginPmQuote', '/project/pm/quote-in', 3, 'fe:clipboard', 1, null, 1, 1, '', null, @project_menu_id, now(), null);
+set @quote_menu_id = LAST_INSERT_ID();
+insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values ('查询', 'QueryPmQuote', null, 0, null, 2, 'pm:quote:list', 1, 0, '', null, @quote_menu_id, now(), null);
+insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values ('发起/上传', 'AddPmQuote', null, 1, null, 2, 'pm:quote:add', 1, 0, '', null, @quote_menu_id, now(), null);
+insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values ('编辑/确认', 'EditPmQuote', null, 2, null, 2, 'pm:quote:edit', 1, 0, '', null, @quote_menu_id, now(), null);
+insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values ('删除', 'DeletePmQuote', null, 3, null, 2, 'pm:quote:del', 1, 0, '', null, @quote_menu_id, now(), null);
+insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values ('导出', 'ExportPmQuote', null, 4, null, 2, 'pm:quote:export', 1, 0, '', null, @quote_menu_id, now(), null);

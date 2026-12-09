@@ -62,6 +62,38 @@ class PmMailResult(StrEnum):
     fail = 'FAIL'
 
 
+class PmQuoteDirection(StrEnum):
+    """报价单方向"""
+
+    in_ = 'IN'
+    out = 'OUT'
+
+
+class PmQuoteStatus(StrEnum):
+    """报价单状态（存英文码，中文标签走 i18n）"""
+
+    draft = 'DRAFT'
+    confirmed = 'CONFIRMED'
+    sent = 'SENT'
+    closed = 'CLOSED'
+
+
+class PmQuoteItemType(StrEnum):
+    """报价行类型 —— 「材料部分 / 工作量部分」两段靠它区分，不另加 section 列"""
+
+    material = 'MATERIAL'
+    work = 'WORK'
+
+
+class PmMatchState(StrEnum):
+    """报价行匹配状态（标红状态进库，方案 §2.5）"""
+
+    matched = 'MATCHED'
+    no_material = 'NO_MATERIAL'
+    price_update = 'PRICE_UPDATE'
+    price_conflict = 'PRICE_CONFLICT'
+
+
 #: 校验用：`'MAIN' in PmPack` 在 Python 3.12+ 才按值判，跨版本行为不一致，
 #: 所以统一拿这两份 value 集合比（`service/doc_seq_service.py: build_prefix`）。
 PM_PACK_VALUES = frozenset(item.value for item in PmPack)
@@ -71,3 +103,7 @@ PM_SI_FILE_KIND_VALUES = frozenset(item.value for item in PmSiFileKind)
 PM_PARTY_ROLE_VALUES = frozenset(item.value for item in PmPartyRole)
 PM_MAIL_BIZ_TYPE_VALUES = frozenset(item.value for item in PmMailBizType)
 PM_MAIL_RESULT_VALUES = frozenset(item.value for item in PmMailResult)
+PM_QUOTE_DIRECTION_VALUES = frozenset(item.value for item in PmQuoteDirection)
+PM_QUOTE_STATUS_VALUES = frozenset(item.value for item in PmQuoteStatus)
+PM_QUOTE_ITEM_TYPE_VALUES = frozenset(item.value for item in PmQuoteItemType)
+PM_MATCH_STATE_VALUES = frozenset(item.value for item in PmMatchState)

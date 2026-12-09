@@ -176,6 +176,8 @@ error:
     si_no_recipients: 指令单 {si_no} 没有可用的收件邮箱（请在请求里传 to_addrs 或先配置往来单位）
     party_not_found: 往来单位 ID={pk} 不存在
     party_name_exists: 往来单位「{name}」已存在
+    quote_not_found: 报价单 ID={pk} 不存在
+    quote_already_confirmed: 报价单 {quote_no} 已确认，不能重复确认
   notification:
     not_found: 通知不存在
     delivery_not_found: 投递记录不存在

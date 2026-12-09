@@ -21,6 +21,10 @@ tags = "往来单位"
 prefix = "/pm"
 tags = "单据编号"
 
+[api.quote]
+prefix = "/pm"
+tags = "报价单"
+
 [api.si]
 prefix = "/pm"
 tags = "SI 指令单"

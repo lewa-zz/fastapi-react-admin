@@ -78,3 +78,20 @@ values (2049629108299000709, N'查询', 'QueryPmMail', null, 0, null, 2, 'pm:mai
 
 insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
 values (2049629108299000710, N'测试', 'TestPmMail', null, 1, null, 2, 'pm:mail:test', 1, 0, '', null, 2049629108299000708, GETDATE(), null);
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000502, N'报价单', 'PluginPmQuote', '/project/pm/quote-in', 3, 'fe:clipboard', 1, null, 1, 1, '', null, 2049629108299000110, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000503, N'查询', 'QueryPmQuote', null, 0, null, 2, 'pm:quote:list', 1, 0, '', null, 2049629108299000502, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000504, N'发起/上传', 'AddPmQuote', null, 1, null, 2, 'pm:quote:add', 1, 0, '', null, 2049629108299000502, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000505, N'编辑/确认', 'EditPmQuote', null, 2, null, 2, 'pm:quote:edit', 1, 0, '', null, 2049629108299000502, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000506, N'删除', 'DeletePmQuote', null, 3, null, 2, 'pm:quote:del', 1, 0, '', null, 2049629108299000502, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000507, N'导出', 'ExportPmQuote', null, 4, null, 2, 'pm:quote:export', 1, 0, '', null, 2049629108299000502, GETDATE(), null);

@@ -326,6 +326,68 @@ def parse_table(
         wb.close()
 
 
+def read_sheet_rows(
+    raw: bytes,
+    *,
+    sheet_name: str | None = None,
+    sheet_names: tuple[str, ...] | None = None,
+    max_rows: int | None = None,
+) -> list[list[str | None]]:
+    """读整张工作表，逐格归一成 `str | None`（自由格式，**不假设表头在第一行**）。
+
+    和 `parse_table` 的区别只有一处：后者认「第一行是表头」并做表头映射，这里
+    原样返回每一格。给**表头位置不固定、列集合不固定**的表格用 —— 报价单这类
+    「第一行是标题、第二行才是表头、中间还夹分节行」的文件，`parse_table` 的表头
+    假设不成立。
+
+    复用的仍是本模块那几道防御，不另起炉灶：`_verify_archive` 解压炸弹检查、
+    `read_only` 省内存、`data_only=False` 认公式、`_pick_sheet` 按名选表、
+    `_normalize` 的格子归一（公式格 / 超范围数字会被转成显式问题而不是静默空值）。
+
+    🔴 **不要在 `parse_table` 里加「跳行」参数来复用这段。** 表头位置不固定意味着
+    表头映射和「跳过前 N 行」是同一件事的两个面，把它们塞进一个函数会把
+    「按表头文本认列」这条已经验证过的防线重新打开一个口子。
+
+    :param raw: 文件原始字节（走 `read_table_upload` 拿到）
+    :param sheet_name: 指定按名字取工作表；不传取第一个（`_pick_sheet` 的口径）
+    :param sheet_names: 按顺序找这几个名字里的第一张；一个都不在时回落第一张
+    :param max_rows: 数据行数上限，不传用 `TABLE_IMPORT_MAX_ROWS`
+    :return: 每行是一个 `list[str | None]`，格子要么是归一过的字符串、要么是 `None`
+    """
+    limit = settings.TABLE_IMPORT_MAX_ROWS if max_rows is None else max_rows
+    _verify_archive(raw)
+    try:
+        wb = load_workbook(io.BytesIO(raw), read_only=True, data_only=False)
+    except Exception:
+        raise errors.RequestError(msg=t('error.table.corrupt')) from None
+
+    try:
+        ws = _pick_sheet(wb, sheet_name, sheet_names)
+        out: list[list[str | None]] = []
+        for row in ws.iter_rows():
+            # 同 `parse_table` 的边迭代边数，不拿 `ws.max_row` 判上限（见那里的 🔴）
+            if len(out) >= limit:
+                raise errors.RequestError(msg=t('error.table.too_many_rows', max_rows=limit))
+            values: list[str | None] = []
+            for cell in row:
+                try:
+                    values.append(_normalize(cell))
+                except _CellError:
+                    # 公式格：保留公式原文（以 '=' 开头）作为「这是公式」的信号 —— 调用方
+                    # （报价解析）据此记 warning，而不是当成一个静默空值。其余读不懂的类型
+                    # （超范围数字等）才回落成 None。
+                    if getattr(cell, 'data_type', None) == 'f' and cell.value is not None:
+                        values.append(str(cell.value))
+                    else:
+                        values.append(None)
+            out.append(values)
+        if not out:
+            raise errors.RequestError(msg=t('error.table.empty'))
+        return out
+    finally:
+        wb.close()
+
+
 def _pick_sheet(wb: Workbook, sheet_name: str | None, sheet_names: tuple[str, ...] | None = None) -> Any:
     """
     选工作表。

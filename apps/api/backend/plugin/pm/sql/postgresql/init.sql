@@ -91,3 +91,25 @@ begin
 end $$;
 
 select setval(pg_get_serial_sequence('sys_menu', 'id'), coalesce(max(id), 0) + 1, true) from sys_menu;
+do $$
+declare
+    project_menu_id bigint;
+    quote_menu_id bigint;
+begin
+    select id into project_menu_id from sys_menu where name = 'Project' and deleted = 0 limit 1;
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('报价单', 'PluginPmQuote', '/project/pm/quote-in', 3, 'fe:clipboard', 1, null, 1, 1, '', null, project_menu_id, now(), null)
+    returning id into quote_menu_id;
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('查询', 'QueryPmQuote', null, 0, null, 2, 'pm:quote:list', 1, 0, '', null, quote_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('发起/上传', 'AddPmQuote', null, 1, null, 2, 'pm:quote:add', 1, 0, '', null, quote_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('编辑/确认', 'EditPmQuote', null, 2, null, 2, 'pm:quote:edit', 1, 0, '', null, quote_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('删除', 'DeletePmQuote', null, 3, null, 2, 'pm:quote:del', 1, 0, '', null, quote_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('导出', 'ExportPmQuote', null, 4, null, 2, 'pm:quote:export', 1, 0, '', null, quote_menu_id, now(), null);
+end $$;
+
+select setval(pg_get_serial_sequence('sys_menu', 'id'), coalesce(max(id), 0) + 1, true) from sys_menu;

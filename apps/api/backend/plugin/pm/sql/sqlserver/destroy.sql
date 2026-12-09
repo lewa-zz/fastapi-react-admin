@@ -12,3 +12,8 @@ drop table if exists pm_mail_log;
 drop table if exists pm_party;
 drop table if exists pm_si_file;
 drop table if exists pm_si;
+delete from sys_menu where name in ('QueryPmQuote', 'AddPmQuote', 'EditPmQuote', 'DeletePmQuote', 'ExportPmQuote');
+delete from sys_menu where name = 'PluginPmQuote';
+drop table if exists pm_quote_item;
+drop table if exists pm_work_item;
+drop table if exists pm_quote;

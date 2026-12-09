@@ -175,6 +175,8 @@ error:
     si_no_recipients: 'SI {si_no} has no recipient email (pass to_addrs or configure parties first)'
     party_not_found: 'Party ID={pk} does not exist'
     party_name_exists: 'Party "{name}" already exists'
+    quote_not_found: 'Quote ID={pk} does not exist'
+    quote_already_confirmed: 'Quote {quote_no} is already confirmed and cannot be confirmed again'
   notification:
     not_found: Notification does not exist
     delivery_not_found: Delivery record does not exist
