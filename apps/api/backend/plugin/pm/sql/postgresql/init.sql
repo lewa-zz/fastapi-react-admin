@@ -47,3 +47,47 @@ values
 ('BKK03', 'DC5', 'FITOUT', 'AUT', 'BKK03-DC5-FITOUT-DRT-AUT', 1, 0, now(), null),
 ('BKK03', 'DC5', 'FITOUT', 'QIN', 'BKK03-DC5-FITOUT-DRT-QIN', 1, 0, now(), null),
 ('BKK03', 'DC5', 'FITOUT', 'QTN', 'BKK03-DC5-FITOUT-DRT-QTN', 1, 0, now(), null);
+
+do $$
+declare
+    project_menu_id bigint;
+    si_menu_id bigint;
+    party_menu_id bigint;
+    mail_menu_id bigint;
+begin
+    select id into project_menu_id from sys_menu where name = 'Project' and deleted = 0 limit 1;
+
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('指令单', 'PluginPmSi', '/project/pm/si', 2, 'fe:file-text', 1, null, 1, 1, '', null, project_menu_id, now(), null)
+    returning id into si_menu_id;
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('查询', 'QueryPmSi', null, 0, null, 2, 'pm:si:list', 1, 0, '', null, si_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('发起', 'AddPmSi', null, 0, null, 2, 'pm:si:add', 1, 0, '', null, si_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('编辑', 'EditPmSi', null, 0, null, 2, 'pm:si:edit', 1, 0, '', null, si_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('删除', 'DeletePmSi', null, 0, null, 2, 'pm:si:del', 1, 0, '', null, si_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('确认/发送', 'SendPmSi', null, 0, null, 2, 'pm:si:send', 1, 0, '', null, si_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('往来单位', 'PluginPmParty', '/project/pm/parties', 5, 'fe:users', 1, null, 1, 1, '', null, project_menu_id, now(), null)
+    returning id into party_menu_id;
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('查询', 'QueryPmParty', null, 0, null, 2, 'pm:party:list', 1, 0, '', null, party_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('新增', 'AddPmParty', null, 0, null, 2, 'pm:party:add', 1, 0, '', null, party_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('编辑', 'EditPmParty', null, 0, null, 2, 'pm:party:edit', 1, 0, '', null, party_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('删除', 'DeletePmParty', null, 0, null, 2, 'pm:party:del', 1, 0, '', null, party_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('邮件日志', 'PluginPmMail', '/project/pm/mails', 6, 'fe:mail', 1, null, 1, 1, '', null, project_menu_id, now(), null)
+    returning id into mail_menu_id;
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('查询', 'QueryPmMail', null, 0, null, 2, 'pm:mail:list', 1, 0, '', null, mail_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('测试', 'TestPmMail', null, 0, null, 2, 'pm:mail:test', 1, 0, '', null, mail_menu_id, now(), null);
+end $$;
+
+select setval(pg_get_serial_sequence('sys_menu', 'id'), coalesce(max(id), 0) + 1, true) from sys_menu;

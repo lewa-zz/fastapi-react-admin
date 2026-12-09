@@ -36,3 +36,45 @@ values
 (2049629108299000928, 'BKK03', 'DC5', 'FITOUT', 'AUT', 'BKK03-DC5-FITOUT-DRT-AUT', 1, 0, GETDATE(), null),
 (2049629108299000929, 'BKK03', 'DC5', 'FITOUT', 'QIN', 'BKK03-DC5-FITOUT-DRT-QIN', 1, 0, GETDATE(), null),
 (2049629108299000930, 'BKK03', 'DC5', 'FITOUT', 'QTN', 'BKK03-DC5-FITOUT-DRT-QTN', 1, 0, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000401, N'指令单', 'PluginPmSi', '/project/pm/si', 2, 'fe:file-text', 1, null, 1, 1, '', null, 2049629108299000110, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000402, N'查询', 'QueryPmSi', null, 0, null, 2, 'pm:si:list', 1, 0, '', null, 2049629108299000401, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000403, N'发起', 'AddPmSi', null, 1, null, 2, 'pm:si:add', 1, 0, '', null, 2049629108299000401, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000404, N'编辑', 'EditPmSi', null, 2, null, 2, 'pm:si:edit', 1, 0, '', null, 2049629108299000401, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000405, N'删除', 'DeletePmSi', null, 3, null, 2, 'pm:si:del', 1, 0, '', null, 2049629108299000401, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000406, N'确认/发送', 'SendPmSi', null, 4, null, 2, 'pm:si:send', 1, 0, '', null, 2049629108299000401, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000703, N'往来单位', 'PluginPmParty', '/project/pm/parties', 5, 'fe:users', 1, null, 1, 1, '', null, 2049629108299000110, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000704, N'查询', 'QueryPmParty', null, 0, null, 2, 'pm:party:list', 1, 0, '', null, 2049629108299000703, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000705, N'新增', 'AddPmParty', null, 1, null, 2, 'pm:party:add', 1, 0, '', null, 2049629108299000703, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000706, N'编辑', 'EditPmParty', null, 2, null, 2, 'pm:party:edit', 1, 0, '', null, 2049629108299000703, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000707, N'删除', 'DeletePmParty', null, 3, null, 2, 'pm:party:del', 1, 0, '', null, 2049629108299000703, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000708, N'邮件日志', 'PluginPmMail', '/project/pm/mails', 6, 'fe:mail', 1, null, 1, 1, '', null, 2049629108299000110, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000709, N'查询', 'QueryPmMail', null, 0, null, 2, 'pm:mail:list', 1, 0, '', null, 2049629108299000708, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000710, N'测试', 'TestPmMail', null, 1, null, 2, 'pm:mail:test', 1, 0, '', null, 2049629108299000708, GETDATE(), null);

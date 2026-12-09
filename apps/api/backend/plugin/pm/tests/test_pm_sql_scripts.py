@@ -146,7 +146,11 @@ def test_snowflake_init_uses_fixed_ids_in_the_pm_range(dialect: str) -> None:
     assert seq_ids == {SEQ_ID_FLOOR + offset for offset in range(ROW_COUNT)}, (
         f'{dialect} 的序列固定 ID 集合不对：{sorted(seq_ids)}'
     )
-    assert menu_ids == {MENU_ID_FLOOR, MENU_ID_FLOOR + 1}, f'{dialect} 的菜单固定 ID 集合不对：{sorted(menu_ids)}'
+    # M1 只有 701/702（单据编号页）；M3 在 7xx 段又加了往来单位（703–707）
+    # 与邮件日志（708–710）
+    assert menu_ids == {MENU_ID_FLOOR + offset for offset in range(10)}, (
+        f'{dialect} 的菜单固定 ID 集合不对：{sorted(menu_ids)}'
+    )
 
 
 @pytest.mark.parametrize('dialect', DIALECTS)

@@ -38,3 +38,46 @@ values
 ('BKK03', 'DC5', 'FITOUT', 'AUT', 'BKK03-DC5-FITOUT-DRT-AUT', 1, 0, GETDATE(), null),
 ('BKK03', 'DC5', 'FITOUT', 'QIN', 'BKK03-DC5-FITOUT-DRT-QIN', 1, 0, GETDATE(), null),
 ('BKK03', 'DC5', 'FITOUT', 'QTN', 'BKK03-DC5-FITOUT-DRT-QTN', 1, 0, GETDATE(), null);
+
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'指令单', 'PluginPmSi', '/project/pm/si', 2, 'fe:file-text', 1, NULL, 1, 1, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'Project' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'查询', 'QueryPmSi', NULL, 0, NULL, 2, 'pm:si:list', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmSi' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'发起', 'AddPmSi', NULL, 0, NULL, 2, 'pm:si:add', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmSi' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'编辑', 'EditPmSi', NULL, 0, NULL, 2, 'pm:si:edit', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmSi' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'删除', 'DeletePmSi', NULL, 0, NULL, 2, 'pm:si:del', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmSi' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'确认/发送', 'SendPmSi', NULL, 0, NULL, 2, 'pm:si:send', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmSi' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'往来单位', 'PluginPmParty', '/project/pm/parties', 5, 'fe:users', 1, NULL, 1, 1, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'Project' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'查询', 'QueryPmParty', NULL, 0, NULL, 2, 'pm:party:list', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmParty' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'新增', 'AddPmParty', NULL, 0, NULL, 2, 'pm:party:add', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmParty' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'编辑', 'EditPmParty', NULL, 0, NULL, 2, 'pm:party:edit', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmParty' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'删除', 'DeletePmParty', NULL, 0, NULL, 2, 'pm:party:del', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmParty' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'邮件日志', 'PluginPmMail', '/project/pm/mails', 6, 'fe:mail', 1, NULL, 1, 1, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'Project' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'查询', 'QueryPmMail', NULL, 0, NULL, 2, 'pm:mail:list', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmMail' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'测试', 'TestPmMail', NULL, 0, NULL, 2, 'pm:mail:test', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmMail' AND deleted = 0;

@@ -45,6 +45,7 @@ import { CustomerPage } from "@admin/platform/pages/customer"
 import { WirPage } from "@admin/platform/pages/wir"
 import { MaterialPage } from "@admin/platform/pages/materials"
 import { PmDocSeqPage } from "@admin/platform/pages/pm-doc-seq"
+import { SiPage } from "@admin/platform/pages/pm-si"
 import { WorkOrderPage } from "@admin/platform/pages/work-order"
 
 /**
@@ -102,5 +103,6 @@ export const pageRegistry: PageRegistry = {
   "/_auth/project/wir": WirPage,
   "/_auth/project/pm/materials": MaterialPage,
   "/_auth/project/pm/doc-seq": PmDocSeqPage,
+  "/_auth/project/pm/si": SiPage,
   "/_auth/project/work-order": WorkOrderPage,
 }

@@ -1,3 +1,6 @@
+import dataclasses
+
+from email.mime.application import MIMEApplication
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
@@ -15,7 +18,39 @@ from backend.plugin.email.utils.dynamic_config import load_email_config
 from backend.utils.timezone import timezone
 
 
-async def render_message(subject: str, from_header: str, content: str | dict, template: str | None) -> bytes:
+@dataclasses.dataclass(frozen=True)
+class Attachment:
+    """邮件附件（纯扩展：SI 指令单发信时把 rustfs 里的文件作为 MIMEApplication 附上）。
+
+    - `filename`：收件人看到的附件名（原始文件名，非 ASCII 走 RFC 2231 编码）
+    - `content`：附件字节
+    - `content_type`：MIME 类型；缺省 `application/octet-stream`
+    """
+
+    filename: str
+    content: bytes
+    content_type: str = 'application/octet-stream'
+
+
+def _attach_attachments(message: MIMEMultipart, attachments: list[Attachment] | None) -> None:
+    """把附件逐个作为 `MIMEApplication` 挂到 multipart 上（`attachments=None` 时什么都不做）。"""
+    for att in attachments or []:
+        part = MIMEApplication(att.content, _subtype='octet-stream')
+        # 非 ASCII 文件名（如中文附件名）走 RFC 2231 的三元组编码，否则裸名直接写
+        filename = att.filename if att.filename.isascii() else ('utf-8', '', att.filename)
+        part.add_header('Content-Disposition', 'attachment', filename=filename)
+        if att.content_type:
+            part.replace_header('Content-Type', att.content_type)
+        message.attach(part)
+
+
+async def render_message(
+    subject: str,
+    from_header: str,
+    content: str | dict,
+    template: str | None,
+    attachments: list[Attachment] | None = None,
+) -> bytes:
     """
     渲染邮件内容
 
@@ -23,6 +58,7 @@ async def render_message(subject: str, from_header: str, content: str | dict, te
     :param from_header: 邮件来源
     :param content: 邮件内容
     :param template: 邮件内容模板
+    :param attachments: 附件（MIMEApplication），缺省 None = 无附件，既有调用路径行为不变
     :return:
     """
     message = MIMEMultipart()
@@ -38,6 +74,7 @@ async def render_message(subject: str, from_header: str, content: str | dict, te
         mail_body = MIMEText(content, 'plain', 'utf-8')
 
     message.attach(mail_body)
+    _attach_attachments(message, attachments)
 
     return message.as_bytes()
 
@@ -48,6 +85,7 @@ async def send_email(
     subject: str,
     content: str | dict,
     template: str | None = None,
+    attachments: list[Attachment] | None = None,
 ) -> None:
     """
     发送电子邮件
@@ -57,12 +95,13 @@ async def send_email(
     :param subject: 邮件内容主题
     :param content: 邮件内容
     :param template: 邮件内容模板
+    :param attachments: 附件（MIMEApplication），缺省 None = 无附件，既有调用路径行为不变
     :return:
     """
     await load_email_config(db)
 
     try:
-        message = await render_message(subject, settings.EMAIL_USERNAME, content, template)
+        message = await render_message(subject, settings.EMAIL_USERNAME, content, template, attachments)
         smtp_client = SMTP(
             hostname=settings.EMAIL_HOST,
             port=settings.EMAIL_PORT,

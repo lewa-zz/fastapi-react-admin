@@ -81,8 +81,14 @@ async def _install_seed() -> None:
         async with maker.begin() as db:
             await db.execute(delete(PmDocSeq).where(PmDocSeq.dc.in_(SEEDED_DCS)))
             conn = await db.connection()
-            # 菜单同样写死了 ID（7xx 段）；先删自己的两条，不碰 WIR 的「项目管理」
-            await conn.exec_driver_sql("delete from sys_menu where name in ('QueryPmDocSeq', 'PluginPmDocSeq')")
+            # 菜单同样写死了 ID（7xx 段 + M3 的 004xx）；先删本插件的全部菜单，不碰 WIR 的「项目管理」
+            pm_menu_names = (
+                "'PluginPmDocSeq', 'QueryPmDocSeq', "
+                "'PluginPmSi', 'QueryPmSi', 'AddPmSi', 'EditPmSi', 'DeletePmSi', 'SendPmSi', "
+                "'PluginPmParty', 'QueryPmParty', 'AddPmParty', 'EditPmParty', 'DeletePmParty', "
+                "'PluginPmMail', 'QueryPmMail', 'TestPmMail'"
+            )
+            await conn.exec_driver_sql(f'delete from sys_menu where name in ({pm_menu_names})')
         statements = await parse_sql_script(str(_seed_sql_path()))
         async with maker.begin() as db:
             conn = await db.connection()

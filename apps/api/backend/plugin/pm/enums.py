@@ -1,4 +1,4 @@
-"""单据编号（M1）的枚举。
+"""项目管理插件的枚举（M1 编号 + M3 SI / 往来单位 / 邮件日志）。
 
 ⚠️ 本仓的 `StrEnum` 是 `(str, Enum)` 老写法（`common/enums.py:31`）——
 `str(PmPack.fitout)` / f-string 拿到的是 `PmPack.fitout` 而不是 `FITOUT`
@@ -23,7 +23,51 @@ class PmDocType(StrEnum):
     qtn = 'QTN'
 
 
+class PmSiStatus(StrEnum):
+    """SI 指令单状态（存英文码，中文标签走 i18n）"""
+
+    draft = 'DRAFT'
+    issued = 'ISSUED'
+    closed = 'CLOSED'
+
+
+class PmSiFileKind(StrEnum):
+    """SI 附件的类型"""
+
+    order = 'ORDER'
+    attach = 'ATTACH'
+    reply = 'REPLY'
+
+
+class PmPartyRole(StrEnum):
+    """往来单位角色"""
+
+    subcon = 'SUBCON'
+    consultant = 'CONSULTANT'
+    owner = 'OWNER'
+    other = 'OTHER'
+
+
+class PmMailBizType(StrEnum):
+    """邮件日志关联的业务类型"""
+
+    si = 'SI'
+    quote = 'QUOTE'
+
+
+class PmMailResult(StrEnum):
+    """邮件发送结果"""
+
+    ok = 'OK'
+    fail = 'FAIL'
+
+
 #: 校验用：`'MAIN' in PmPack` 在 Python 3.12+ 才按值判，跨版本行为不一致，
 #: 所以统一拿这两份 value 集合比（`service/doc_seq_service.py: build_prefix`）。
 PM_PACK_VALUES = frozenset(item.value for item in PmPack)
 PM_DOC_TYPE_VALUES = frozenset(item.value for item in PmDocType)
+PM_SI_STATUS_VALUES = frozenset(item.value for item in PmSiStatus)
+PM_SI_FILE_KIND_VALUES = frozenset(item.value for item in PmSiFileKind)
+PM_PARTY_ROLE_VALUES = frozenset(item.value for item in PmPartyRole)
+PM_MAIL_BIZ_TYPE_VALUES = frozenset(item.value for item in PmMailBizType)
+PM_MAIL_RESULT_VALUES = frozenset(item.value for item in PmMailResult)

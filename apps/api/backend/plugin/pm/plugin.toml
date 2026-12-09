@@ -1,7 +1,7 @@
 [plugin]
-summary = "单据编号"
+summary = "项目管理（编号 / SI 指令单）"
 version = "0.1.0"
-description = "BKK03 单据编号序列（pm_doc_seq）：按 项目 × DC × 标段 × 单据类型 各一套计数器，主楼 / FITOUT 编号格式不同"
+description = "BKK03 项目管理：单据编号序列（pm_doc_seq）、SI 指令单（pm_si / pm_si_file）、往来单位（pm_party）、邮件日志（pm_mail_log）"
 author = "rico"
 tags = ["other"]
 database = ["mysql", "postgresql", "sqlserver"]
@@ -9,6 +9,18 @@ database = ["mysql", "postgresql", "sqlserver"]
 [app]
 extend = "admin"
 
+[api.mail]
+prefix = "/pm"
+tags = "邮件日志"
+
+[api.party]
+prefix = "/pm"
+tags = "往来单位"
+
 [api.pm]
 prefix = "/pm"
 tags = "单据编号"
+
+[api.si]
+prefix = "/pm"
+tags = "SI 指令单"

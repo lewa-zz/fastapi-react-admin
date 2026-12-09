@@ -171,6 +171,10 @@ error:
     import_source_id_required: This row has no source ID (id column), so there is no material to update
     material_not_found: 'Material ID={pk} does not exist'
     source_id_exists: 'Source ID={source_id} already exists'
+    si_not_found: 'SI ID={pk} does not exist'
+    si_no_recipients: 'SI {si_no} has no recipient email (pass to_addrs or configure parties first)'
+    party_not_found: 'Party ID={pk} does not exist'
+    party_name_exists: 'Party "{name}" already exists'
   notification:
     not_found: Notification does not exist
     delivery_not_found: Delivery record does not exist

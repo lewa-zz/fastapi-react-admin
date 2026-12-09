@@ -172,6 +172,10 @@ error:
     import_source_id_required: 这一行没有来源 ID（id 列），无法判断要更新哪一条材料
     material_not_found: 材料 ID={pk} 不存在
     source_id_exists: 来源 ID={source_id} 已存在
+    si_not_found: SI 指令单 ID={pk} 不存在
+    si_no_recipients: 指令单 {si_no} 没有可用的收件邮箱（请在请求里传 to_addrs 或先配置往来单位）
+    party_not_found: 往来单位 ID={pk} 不存在
+    party_name_exists: 往来单位「{name}」已存在
   notification:
     not_found: 通知不存在
     delivery_not_found: 投递记录不存在

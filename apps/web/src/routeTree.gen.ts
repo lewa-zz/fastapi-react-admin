@@ -61,6 +61,7 @@ import { Route as AuthWorkflowInboxRouteImport } from './routes/_auth/workflow/i
 import { Route as AuthWorkflowMonitorRouteImport } from './routes/_auth/workflow/monitor'
 import { Route as AuthProjectPmDocSeqRouteImport } from './routes/_auth/project/pm/doc-seq'
 import { Route as AuthProjectPmMaterialsRouteImport } from './routes/_auth/project/pm/materials'
+import { Route as AuthProjectPmSiRouteImport } from './routes/_auth/project/pm/si'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -321,6 +322,11 @@ const AuthProjectPmMaterialsRoute = AuthProjectPmMaterialsRouteImport.update({
   path: '/project/pm/materials',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthProjectPmSiRoute = AuthProjectPmSiRouteImport.update({
+  id: '/project/pm/si',
+  path: '/project/pm/si',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -373,6 +379,7 @@ export interface FileRoutesByFullPath {
   '/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
+  '/project/pm/si': typeof AuthProjectPmSiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -425,6 +432,7 @@ export interface FileRoutesByTo {
   '/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
+  '/project/pm/si': typeof AuthProjectPmSiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -480,6 +488,7 @@ export interface FileRoutesById {
   '/_auth/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/_auth/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
   '/_auth/project/pm/materials': typeof AuthProjectPmMaterialsRoute
+  '/_auth/project/pm/si': typeof AuthProjectPmSiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -534,6 +543,7 @@ export interface FileRouteTypes {
     | '/workflow/monitor'
     | '/project/pm/doc-seq'
     | '/project/pm/materials'
+    | '/project/pm/si'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -586,6 +596,7 @@ export interface FileRouteTypes {
     | '/workflow/monitor'
     | '/project/pm/doc-seq'
     | '/project/pm/materials'
+    | '/project/pm/si'
   id:
     | '__root__'
     | '/'
@@ -640,6 +651,7 @@ export interface FileRouteTypes {
     | '/_auth/workflow/monitor'
     | '/_auth/project/pm/doc-seq'
     | '/_auth/project/pm/materials'
+    | '/_auth/project/pm/si'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1015,6 +1027,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthProjectPmMaterialsRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/project/pm/si': {
+      id: '/_auth/project/pm/si'
+      path: '/project/pm/si'
+      fullPath: '/project/pm/si'
+      preLoaderRoute: typeof AuthProjectPmSiRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
@@ -1066,6 +1085,7 @@ interface AuthRouteChildren {
   AuthWorkflowMonitorRoute: typeof AuthWorkflowMonitorRoute
   AuthProjectPmDocSeqRoute: typeof AuthProjectPmDocSeqRoute
   AuthProjectPmMaterialsRoute: typeof AuthProjectPmMaterialsRoute
+  AuthProjectPmSiRoute: typeof AuthProjectPmSiRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -1116,6 +1136,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthWorkflowMonitorRoute: AuthWorkflowMonitorRoute,
   AuthProjectPmDocSeqRoute: AuthProjectPmDocSeqRoute,
   AuthProjectPmMaterialsRoute: AuthProjectPmMaterialsRoute,
+  AuthProjectPmSiRoute: AuthProjectPmSiRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
