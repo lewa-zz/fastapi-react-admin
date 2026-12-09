@@ -1,4 +1,4 @@
-"""SI 指令单服务：CRUD + 确认 + 归档 + 附件（rustfs）+ 下发邮件。
+"""SI 指令单服务：CRUD + 确认 + 归档 + 附件（本地存储）+ 下发邮件。
 
 关键口径：
 
@@ -6,7 +6,7 @@
   号随单据一起提交 —— 单据写失败号跟着回滚，不空号。`si_no` 生成后不可改（Update DTO 没有该字段）。
 - **确认**：`confirmed_by` / `confirmed_at` 落库，`DRAFT → ISSUED`，然后发信（确认后发出）。
 - **归档**：`archived=True` + `status=CLOSED`。
-- **附件**：走 `file_service.upload`（rustfs / 对象存储），`pm_si_file` 记 `file_id` + 快照名。
+- **附件**：走 `file_service.upload`（存储：本地 / 对象），`pm_si_file` 记 `file_id` + 快照名。
 - **邮件**：走 `pm_mail_service.send_si`，失败写 `pm_mail_log` FAIL 但不阻断（T11）。
 """
 

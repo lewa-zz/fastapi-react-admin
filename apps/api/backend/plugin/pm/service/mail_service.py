@@ -1,4 +1,4 @@
-"""SI / 报价发信服务：读 rustfs 里的附件 → 调 email 插件的 `send_email` → 写 `pm_mail_log`。
+"""SI / 报价发信服务：读存储里的附件 → 调 email 插件的 `send_email` → 写 `pm_mail_log`。
 
 设计要点（对应 T11）：
 
@@ -7,7 +7,7 @@
 - **邮件失败不能让接口 500**：`send_email` 抛 `GatewayError`（或任何异常）时，这里捕获、写一条
   `result=FAIL` + `error` 的 `pm_mail_log`，然后正常返回 —— 调用方（SI 的 confirm / send）照常 200。
   成功则写 `result=OK`。失败必须是**可见状态**（日志里有 FAIL 行），但**不阻断**业务动作本身。
-- 附件逐个从 `sys_file` 所在存储（rustfs / 本地）读字节，包装成 email 插件的 `Attachment`。
+- 附件逐个从 `sys_file` 所在存储（本地 / 对象）读字节，包装成 email 插件的 `Attachment`。
   单个附件读失败（对象丢了）只跳过该附件，不把整封信打挂。
 """
 
@@ -79,7 +79,7 @@ class PmMailService:
         cc_addrs: list[str] | None = None,
         operator_id: int | None = None,
     ) -> PmMailLog:
-        """给一张 SI 发信：附件走 rustfs，成功 / 失败都写 `pm_mail_log`，**不抛**（T11）。
+        """给一张 SI 发信：附件走存储（本地 / 对象），成功 / 失败都写 `pm_mail_log`，**不抛**（T11）。
 
         :param db: 会话（不提交 —— 事务归调用方；但日志行要在调用方事务里落库）
         :param si: 已加载的 SI

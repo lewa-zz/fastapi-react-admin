@@ -3,7 +3,7 @@
 - **路径是 `/api/v1/sys/pm/si*`**（扩展级插件，prefix="/pm" 挂在 /sys 下，同 doc-seq）
 - **T4 号不可改**：创建后 `PUT` 传 `si_no` 无效 —— 编号由后端在创建事务里生成，
   Update DTO 里根本没有 `si_no` 字段，pydantic 直接忽略
-- 附件上传走 `file_service.upload`（rustfs / 内置本地存储），`pm_si_file` 记 `file_id` + 快照名
+- 附件上传走 `file_service.upload`（存储：本地 / 对象），`pm_si_file` 记 `file_id` + 快照名
 
 ⚠️ 确认 / 下发会触发发信，发信的 mock 放在 `test_mail.py`（T11）。这里只测不碰邮件路径的
 归档 + 附件 + 纯 CRUD，避免真连 SMTP。
@@ -155,7 +155,7 @@ def test_detail_of_unknown_si_is_404(client: TestClient, token_headers: dict[str
 
 
 def test_upload_and_list_files(client: TestClient, token_headers: dict[str, str]) -> None:
-    """附件上传走 rustfs（默认内置本地存储），`pm_si_file` 记 file_id + 原始名快照"""
+    """附件上传走存储（默认内置本地存储），`pm_si_file` 记 file_id + 原始名快照"""
     created = create_si(client, token_headers)
 
     res = client.post(

@@ -9,7 +9,7 @@
   `confirmed_by` / `confirmed_at`，归档是 `status=CLOSED` + `archived=True`。
 - 金额 / 时间口径：本表没有金额列；时间列一律 `TimeZone`。
 
-表 `pm_si_file` 记 SI 挂的附件：`file_id` 指向 `sys_file`（文件本体走 rustfs / 对象存储），
+表 `pm_si_file` 记 SI 挂的附件：`file_id` 指向 `sys_file`（文件本体走存储：本地 / 对象），
 `kind` 区分 `ORDER`（指令正文）/ `ATTACH`（普通附件）/ `REPLY`（回函），`name` 是原始文件名快照。
 
 🔴 **不要给这两个模型加 relationship。** `paging_data()` 序列化会碰未加载的关系属性 →
@@ -71,7 +71,7 @@ class PmSiFile(Base):
 
     id: Mapped[id_key] = mapped_column(init=False)
     si_id: Mapped[int] = mapped_column(sa.BigInteger, comment='SI 指令单 ID')
-    #: 指向 `sys_file.id`（文件本体走 rustfs / 对象存储）
+    #: 指向 `sys_file.id`（文件本体走存储：本地 / 对象）
     file_id: Mapped[int] = mapped_column(sa.BigInteger, comment='文件 ID（sys_file）')
     kind: Mapped[str] = mapped_column(UniversalStr(16), comment='附件类型（ORDER 指令正文 / ATTACH 附件 / REPLY 回函）')
     #: 原始文件名快照：主文件改名不影响这条附件的展示名
