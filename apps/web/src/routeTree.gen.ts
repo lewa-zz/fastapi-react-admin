@@ -60,6 +60,7 @@ import { Route as AuthWorkflowDefinitionRouteImport } from './routes/_auth/workf
 import { Route as AuthWorkflowInboxRouteImport } from './routes/_auth/workflow/inbox'
 import { Route as AuthWorkflowMonitorRouteImport } from './routes/_auth/workflow/monitor'
 import { Route as AuthProjectPmDocSeqRouteImport } from './routes/_auth/project/pm/doc-seq'
+import { Route as AuthProjectPmMailsRouteImport } from './routes/_auth/project/pm/mails'
 import { Route as AuthProjectPmMaterialsRouteImport } from './routes/_auth/project/pm/materials'
 import { Route as AuthProjectPmQuoteInRouteImport } from './routes/_auth/project/pm/quote-in'
 import { Route as AuthProjectPmSiRouteImport } from './routes/_auth/project/pm/si'
@@ -318,6 +319,11 @@ const AuthProjectPmDocSeqRoute = AuthProjectPmDocSeqRouteImport.update({
   path: '/project/pm/doc-seq',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthProjectPmMailsRoute = AuthProjectPmMailsRouteImport.update({
+  id: '/project/pm/mails',
+  path: '/project/pm/mails',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthProjectPmMaterialsRoute = AuthProjectPmMaterialsRouteImport.update({
   id: '/project/pm/materials',
   path: '/project/pm/materials',
@@ -384,6 +390,7 @@ export interface FileRoutesByFullPath {
   '/workflow/inbox': typeof AuthWorkflowInboxRoute
   '/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
+  '/project/pm/mails': typeof AuthProjectPmMailsRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
   '/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
   '/project/pm/si': typeof AuthProjectPmSiRoute
@@ -438,6 +445,7 @@ export interface FileRoutesByTo {
   '/workflow/inbox': typeof AuthWorkflowInboxRoute
   '/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
+  '/project/pm/mails': typeof AuthProjectPmMailsRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
   '/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
   '/project/pm/si': typeof AuthProjectPmSiRoute
@@ -495,6 +503,7 @@ export interface FileRoutesById {
   '/_auth/workflow/inbox': typeof AuthWorkflowInboxRoute
   '/_auth/workflow/monitor': typeof AuthWorkflowMonitorRoute
   '/_auth/project/pm/doc-seq': typeof AuthProjectPmDocSeqRoute
+  '/_auth/project/pm/mails': typeof AuthProjectPmMailsRoute
   '/_auth/project/pm/materials': typeof AuthProjectPmMaterialsRoute
   '/_auth/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
   '/_auth/project/pm/si': typeof AuthProjectPmSiRoute
@@ -551,6 +560,7 @@ export interface FileRouteTypes {
     | '/workflow/inbox'
     | '/workflow/monitor'
     | '/project/pm/doc-seq'
+    | '/project/pm/mails'
     | '/project/pm/materials'
     | '/project/pm/quote-in'
     | '/project/pm/si'
@@ -605,6 +615,7 @@ export interface FileRouteTypes {
     | '/workflow/inbox'
     | '/workflow/monitor'
     | '/project/pm/doc-seq'
+    | '/project/pm/mails'
     | '/project/pm/materials'
     | '/project/pm/quote-in'
     | '/project/pm/si'
@@ -661,6 +672,7 @@ export interface FileRouteTypes {
     | '/_auth/workflow/inbox'
     | '/_auth/workflow/monitor'
     | '/_auth/project/pm/doc-seq'
+    | '/_auth/project/pm/mails'
     | '/_auth/project/pm/materials'
     | '/_auth/project/pm/quote-in'
     | '/_auth/project/pm/si'
@@ -1032,6 +1044,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthProjectPmDocSeqRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/project/pm/mails': {
+      id: '/_auth/project/pm/mails'
+      path: '/project/pm/mails'
+      fullPath: '/project/pm/mails'
+      preLoaderRoute: typeof AuthProjectPmMailsRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/project/pm/materials': {
       id: '/_auth/project/pm/materials'
       path: '/project/pm/materials'
@@ -1103,6 +1122,7 @@ interface AuthRouteChildren {
   AuthWorkflowInboxRoute: typeof AuthWorkflowInboxRoute
   AuthWorkflowMonitorRoute: typeof AuthWorkflowMonitorRoute
   AuthProjectPmDocSeqRoute: typeof AuthProjectPmDocSeqRoute
+  AuthProjectPmMailsRoute: typeof AuthProjectPmMailsRoute
   AuthProjectPmMaterialsRoute: typeof AuthProjectPmMaterialsRoute
   AuthProjectPmQuoteInRoute: typeof AuthProjectPmQuoteInRoute
   AuthProjectPmSiRoute: typeof AuthProjectPmSiRoute
@@ -1155,6 +1175,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthWorkflowInboxRoute: AuthWorkflowInboxRoute,
   AuthWorkflowMonitorRoute: AuthWorkflowMonitorRoute,
   AuthProjectPmDocSeqRoute: AuthProjectPmDocSeqRoute,
+  AuthProjectPmMailsRoute: AuthProjectPmMailsRoute,
   AuthProjectPmMaterialsRoute: AuthProjectPmMaterialsRoute,
   AuthProjectPmQuoteInRoute: AuthProjectPmQuoteInRoute,
   AuthProjectPmSiRoute: AuthProjectPmSiRoute,
