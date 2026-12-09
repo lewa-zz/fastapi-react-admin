@@ -22,7 +22,7 @@ from backend.common.security.permission import RequestPermission
 from backend.common.security.rbac import DependsRBAC
 from backend.core.conf import settings
 from backend.database.db import CurrentSession, CurrentSessionTransaction
-from backend.plugin.pm.enums import PM_PACK_VALUES, PM_QUOTE_STATUS_VALUES
+from backend.plugin.pm.enums import PM_PACK_VALUES, PM_QUOTE_STATUS_VALUES, PmQuoteDirection
 from backend.plugin.pm.schema.quote import (
     ConfirmPmQuoteParam,
     CreatePmQuoteParam,
@@ -31,9 +31,12 @@ from backend.plugin.pm.schema.quote import (
     GetPmQuoteItemDetail,
     ParsePmQuoteResponse,
     QuoteLineSchema,
+    SendPmQuoteParam,
+    UpdatePmQuoteItemsParam,
     UpdatePmQuoteParam,
 )
 from backend.plugin.pm.service.quote_export import build_quote_xlsx
+from backend.plugin.pm.service.quote_out_service import quote_out_service
 from backend.plugin.pm.service.quote_parser import parse_quote_bytes
 from backend.plugin.pm.service.quote_service import QuoteLine, from_parsed, merge_lines, quote_service
 from backend.utils.excel_ops import read_table_upload, xlsx_attachment
@@ -233,23 +236,83 @@ async def parse_quote(
 
 @router.post(
     '/quote/{pk}/confirm',
-    summary='确认报价单（落库：写行 + 改材料价 + 写价格历史）',
+    summary='确认报价单（报入：写行 + 改材料价；报出：锁定行）',
     dependencies=[Depends(RequestPermission('pm:quote:edit')), DependsRBAC],
 )
 async def confirm_quote(
     request: Request,
     db: CurrentSessionTransaction,
     pk: Annotated[int, Path(description='报价单 ID')],
-    obj: ConfirmPmQuoteParam,
+    obj: ConfirmPmQuoteParam | None = None,
 ) -> ResponseSchemaModel[GetPmQuoteDetail]:
-    quote = await quote_service.confirm_quote(
+    quote = await quote_service.get_quote(db=db, pk=pk)
+    if quote.direction == PmQuoteDirection.out.value:
+        result = await quote_out_service.confirm_out(db=db, pk=pk, confirmed_by=request.user.nickname)
+    else:
+        if obj is None or not obj.lines:
+            raise errors.RequestError(msg=t('error.pm.quote_no_items', quote_no=quote.quote_no))
+        result = await quote_service.confirm_quote(
+            db=db,
+            pk=pk,
+            lines=_to_quote_lines(obj.lines),
+            currency=obj.currency,
+            confirmed_by=request.user.nickname,
+            operator_id=request.user.id,
+            operator_name=request.user.nickname,
+        )
+    return response_base.success(data=GetPmQuoteDetail.model_validate(result))
+
+
+@router.post(
+    '/quote/{pk}/generate-out',
+    summary='由报入单生成报出单（1:1，加价率按类别可配置）',
+    dependencies=[Depends(RequestPermission('pm:quote:add')), DependsRBAC],
+)
+async def generate_out(
+    db: CurrentSessionTransaction, pk: Annotated[int, Path(description='报入单 ID')]
+) -> ResponseSchemaModel[GetPmQuoteDetail]:
+    quote = await quote_out_service.generate_out(db=db, pk=pk)
+    return response_base.success(data=GetPmQuoteDetail.model_validate(quote))
+
+
+@router.put(
+    '/quote/{pk}/items',
+    summary='报出单逐项改价（DRAFT 阶段，改价写价格历史）',
+    dependencies=[Depends(RequestPermission('pm:quote:edit')), DependsRBAC],
+)
+async def update_quote_items(
+    request: Request,
+    db: CurrentSessionTransaction,
+    pk: Annotated[int, Path(description='报价单 ID')],
+    obj: UpdatePmQuoteItemsParam,
+) -> ResponseSchemaModel[GetPmQuoteDetail]:
+    quote = await quote_out_service.update_items(
         db=db,
         pk=pk,
-        lines=_to_quote_lines(obj.lines),
-        currency=obj.currency,
-        confirmed_by=request.user.nickname,
+        items=obj.items,
         operator_id=request.user.id,
         operator_name=request.user.nickname,
+    )
+    return response_base.success(data=GetPmQuoteDetail.model_validate(quote))
+
+
+@router.post(
+    '/quote/{pk}/send',
+    summary='发送报出单（邮件带 xlsx 附件）',
+    dependencies=[Depends(RequestPermission('pm:quote:edit')), DependsRBAC],
+)
+async def send_quote(
+    request: Request,
+    db: CurrentSessionTransaction,
+    pk: Annotated[int, Path(description='报价单 ID')],
+    obj: SendPmQuoteParam | None = None,
+) -> ResponseSchemaModel[GetPmQuoteDetail]:
+    quote = await quote_out_service.send_out(
+        db=db,
+        pk=pk,
+        to_addrs=obj.to_addrs if obj else None,
+        cc_addrs=obj.cc_addrs if obj else None,
+        operator_id=request.user.id,
     )
     return response_base.success(data=GetPmQuoteDetail.model_validate(quote))
 

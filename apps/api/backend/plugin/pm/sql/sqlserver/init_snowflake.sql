@@ -95,3 +95,21 @@ values (2049629108299000506, N'删除', 'DeletePmQuote', null, 3, null, 2, 'pm:q
 
 insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
 values (2049629108299000507, N'导出', 'ExportPmQuote', null, 4, null, 2, 'pm:quote:export', 1, 0, '', null, 2049629108299000502, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000508, N'报出报价', 'PluginPmQuoteOut', '/project/pm/quote-out', 4, 'fe:send', 1, null, 1, 1, '', null, 2049629108299000110, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000601, N'工作量表', 'PluginPmWork', '/project/pm/work-items', 7, 'fe:list', 1, null, 1, 1, '', null, 2049629108299000110, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000602, N'查询', 'QueryPmWork', null, 0, null, 2, 'pm:work:list', 1, 0, '', null, 2049629108299000601, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000603, N'新增', 'AddPmWork', null, 1, null, 2, 'pm:work:add', 1, 0, '', null, 2049629108299000601, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000604, N'编辑', 'EditPmWork', null, 2, null, 2, 'pm:work:edit', 1, 0, '', null, 2049629108299000601, GETDATE(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000605, N'删除', 'DeletePmWork', null, 3, null, 2, 'pm:work:del', 1, 0, '', null, 2049629108299000601, GETDATE(), null);

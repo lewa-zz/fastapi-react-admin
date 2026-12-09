@@ -177,6 +177,18 @@ error:
     party_name_exists: 'Party "{name}" already exists'
     quote_not_found: 'Quote ID={pk} does not exist'
     quote_already_confirmed: 'Quote {quote_no} is already confirmed and cannot be confirmed again'
+    quote_generate_out_requires_in: 'Quote {quote_no} is not an inbound quote and cannot generate an outbound quote'
+    quote_in_not_confirmed: 'Inbound quote {quote_no} is not confirmed yet and has no lines to copy'
+    quote_no_items: 'Quote {quote_no} has no lines'
+    quote_items_out_only: 'Quote {quote_no} is not an outbound quote; line editing is outbound-only'
+    quote_items_locked: 'Quote {quote_no} is confirmed; its lines are locked and cannot be edited'
+    quote_item_not_found: 'Quote line ID={pk} does not exist'
+    quote_confirm_out_only: 'Quote {quote_no} is not an outbound quote; cannot use outbound confirm'
+    quote_send_out_only: 'Quote {quote_no} is not an outbound quote and cannot be sent'
+    quote_send_requires_confirmed: 'Quote {quote_no} is not confirmed; confirm before sending'
+    quote_no_recipients: 'Quote {quote_no} has no recipient email (pass to_addrs or configure parties first)'
+    work_item_not_found: 'Work item ID={pk} does not exist'
+    work_item_code_exists: 'Work item code "{code}" already exists'
   notification:
     not_found: Notification does not exist
     delivery_not_found: Delivery record does not exist

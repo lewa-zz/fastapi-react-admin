@@ -95,3 +95,21 @@ values (2049629108299000506, '删除', 'DeletePmQuote', null, 3, null, 2, 'pm:qu
 
 insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
 values (2049629108299000507, '导出', 'ExportPmQuote', null, 4, null, 2, 'pm:quote:export', 1, 0, '', null, 2049629108299000502, now(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000508, '报出报价', 'PluginPmQuoteOut', '/project/pm/quote-out', 4, 'fe:send', 1, null, 1, 1, '', null, 2049629108299000110, now(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000601, '工作量表', 'PluginPmWork', '/project/pm/work-items', 7, 'fe:list', 1, null, 1, 1, '', null, 2049629108299000110, now(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000602, '查询', 'QueryPmWork', null, 0, null, 2, 'pm:work:list', 1, 0, '', null, 2049629108299000601, now(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000603, '新增', 'AddPmWork', null, 1, null, 2, 'pm:work:add', 1, 0, '', null, 2049629108299000601, now(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000604, '编辑', 'EditPmWork', null, 2, null, 2, 'pm:work:edit', 1, 0, '', null, 2049629108299000601, now(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000605, '删除', 'DeletePmWork', null, 3, null, 2, 'pm:work:del', 1, 0, '', null, 2049629108299000601, now(), null);

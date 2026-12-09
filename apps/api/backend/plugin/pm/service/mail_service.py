@@ -21,7 +21,7 @@ from backend.core.conf import settings
 from backend.plugin.email.utils.dynamic_config import load_email_config
 from backend.plugin.email.utils.send import Attachment, send_email
 from backend.plugin.pm.enums import PmMailBizType, PmMailResult
-from backend.plugin.pm.model import PmMailLog, PmSi
+from backend.plugin.pm.model import PmMailLog, PmQuote, PmSi
 from backend.plugin.pm.model.si import PmSiFile
 from backend.utils.storage_ops import content_type_from_key, iter_read
 
@@ -115,6 +115,65 @@ class PmMailService:
             cc_addrs=','.join(cc_addrs) if cc_addrs else None,
             subject=subject,
             file_id=files[0].file_id if files else None,
+            result=result,
+            error=error,
+            operator_id=operator_id,
+        )
+        db.add(mail_log)
+        await db.flush()
+        return mail_log
+
+    async def send_quote(
+        self,
+        db: AsyncSession,
+        *,
+        quote: PmQuote,
+        to_addrs: list[str],
+        cc_addrs: list[str] | None = None,
+        operator_id: int | None = None,
+        xlsx: bytes,
+        filename: str,
+    ) -> PmMailLog:
+        """给一张报出报价单发信：附件是内存里导出的 xlsx（两 sheet、报出价），**不落库、不发 PDF**。
+
+        成功 / 失败都写 `pm_mail_log`（biz_type=QUOTE），**不抛**（同 `send_si`）。
+        """
+        subject = f'[BKK03] 报出报价单 {quote.quote_no}'
+        lines = [
+            f'报价单编号：{quote.quote_no}',
+            f'楼栋 / 标段：{quote.dc} / {quote.pack}',
+        ]
+        if quote.currency:
+            lines.append(f'币种：{quote.currency}')
+        if quote.remark:
+            lines.extend(('', '备注：', quote.remark))
+        content = '\n'.join(lines)
+
+        attachments = [
+            Attachment(
+                filename=filename,
+                content=xlsx,
+                content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            )
+        ]
+
+        result = PmMailResult.ok.value
+        error: str | None = None
+        try:
+            await send_email(db, list(to_addrs), subject, content, attachments=attachments)
+        except Exception as e:
+            log.error(f'报出报价单 {quote.quote_no} 发信失败：{e!s}')
+            result = PmMailResult.fail.value
+            error = str(e)
+
+        mail_log = PmMailLog(
+            biz_type=PmMailBizType.quote.value,
+            biz_id=quote.id,
+            biz_no=quote.quote_no,
+            to_addrs=','.join(to_addrs),
+            cc_addrs=','.join(cc_addrs) if cc_addrs else None,
+            subject=subject,
+            file_id=None,
             result=result,
             error=error,
             operator_id=operator_id,

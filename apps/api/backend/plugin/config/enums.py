@@ -14,3 +14,4 @@ class ConfigType(StrEnum):
     notification = 'NOTIFICATION'
     open_webhook = 'OPEN_WEBHOOK'
     log = 'LOG'
+    pm = 'PM'

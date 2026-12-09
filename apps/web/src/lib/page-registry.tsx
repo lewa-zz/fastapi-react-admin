@@ -48,6 +48,8 @@ import { PmDocSeqPage } from "@admin/platform/pages/pm-doc-seq"
 import { SiPage } from "@admin/platform/pages/pm-si"
 import { PmMailLogPage } from "@admin/platform/pages/pm-mail-log"
 import { QuotePage } from "@admin/platform/pages/pm-quote-in"
+import { QuoteOutPage } from "@admin/platform/pages/pm-quote-out"
+import { WorkItemPage } from "@admin/platform/pages/pm-work"
 import { WorkOrderPage } from "@admin/platform/pages/work-order"
 
 /**
@@ -108,5 +110,7 @@ export const pageRegistry: PageRegistry = {
   "/_auth/project/pm/si": SiPage,
   "/_auth/project/pm/mails": PmMailLogPage,
   "/_auth/project/pm/quote-in": QuotePage,
+  "/_auth/project/pm/quote-out": QuoteOutPage,
+  "/_auth/project/pm/work-items": WorkItemPage,
   "/_auth/project/work-order": WorkOrderPage,
 }

@@ -87,7 +87,8 @@ async def _install_seed() -> None:
                 "'PluginPmSi', 'QueryPmSi', 'AddPmSi', 'EditPmSi', 'DeletePmSi', 'SendPmSi', "
                 "'PluginPmParty', 'QueryPmParty', 'AddPmParty', 'EditPmParty', 'DeletePmParty', "
                 "'PluginPmMail', 'QueryPmMail', 'TestPmMail', "
-                "'PluginPmQuote', 'QueryPmQuote', 'AddPmQuote', 'EditPmQuote', 'DeletePmQuote', 'ExportPmQuote'"
+                "'PluginPmQuote', 'QueryPmQuote', 'AddPmQuote', 'EditPmQuote', 'DeletePmQuote', 'ExportPmQuote', "
+                "'PluginPmQuoteOut', 'PluginPmWork', 'QueryPmWork', 'AddPmWork', 'EditPmWork', 'DeletePmWork'"
             )
             await conn.exec_driver_sql(f'delete from sys_menu where name in ({pm_menu_names})')
         statements = await parse_sql_script(str(_seed_sql_path()))

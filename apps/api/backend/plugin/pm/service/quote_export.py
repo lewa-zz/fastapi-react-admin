@@ -63,7 +63,7 @@ def _write_header(ws: Any, currency: str) -> None:
 
 
 def _write_rows(ws: Any, items: list[PmQuoteItem]) -> int:
-    """写数据行，返回已写的行数。"""
+    """写数据行，返回下一行的行号（表头占第 1 行，数据从第 2 行起）。"""
     for row_idx, item in enumerate(items, start=2):
         for col_idx, (_, getter) in enumerate(_COLUMNS, start=1):
             value = getter(item)
@@ -73,7 +73,8 @@ def _write_rows(ws: Any, items: list[PmQuoteItem]) -> int:
                 cell.alignment = Alignment(horizontal='right')
             else:
                 cell.alignment = Alignment(horizontal='left', vertical='center', wrap_text=True)
-    return 1 + len(items)
+    # 数据占第 2..N+1 行，下一行是 N+2（小计 / 总计不能压住最后一行数据）
+    return 2 + len(items)
 
 
 def _write_subtotal(ws: Any, row: int, label: str, amount: Decimal, currency: str, n_cols: int) -> None:

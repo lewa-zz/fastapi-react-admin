@@ -81,6 +81,7 @@ EXEMPT: dict[str, str] = {
     'CRUDPmMailLog': '邮件日志是审计记录，没有部门/归属人维度；过滤只有 fail-closed 一种效果',
     'CRUDPmQuote': '报价单是项目级共享记录，表里没有部门/归属人维度；过滤只有 fail-closed 一种效果',
     'CRUDPmQuoteItem': '报价行挂在报价单（项目级共享）下，没有部门/归属人维度；过滤只有 fail-closed 一种效果',
+    'CRUDPmWorkItem': '工作量项是项目级共享主数据，表里没有部门/归属人维度；过滤只有 fail-closed 一种效果',
 }
 
 

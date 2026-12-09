@@ -178,6 +178,18 @@ error:
     party_name_exists: 往来单位「{name}」已存在
     quote_not_found: 报价单 ID={pk} 不存在
     quote_already_confirmed: 报价单 {quote_no} 已确认，不能重复确认
+    quote_generate_out_requires_in: 报价单 {quote_no} 不是报入单，不能生成报出单
+    quote_in_not_confirmed: 报入单 {quote_no} 尚未确认，没有可复制的报价行
+    quote_no_items: 报价单 {quote_no} 没有报价行
+    quote_items_out_only: 报价单 {quote_no} 不是报出单，不能逐项改价
+    quote_items_locked: 报价单 {quote_no} 已确认，行已锁定不可改
+    quote_item_not_found: 报价行 ID={pk} 不存在
+    quote_confirm_out_only: 报价单 {quote_no} 不是报出单，不能用报出确认
+    quote_send_out_only: 报价单 {quote_no} 不是报出单，不能发送
+    quote_send_requires_confirmed: 报价单 {quote_no} 尚未确认，确认后才能发送
+    quote_no_recipients: 报价单 {quote_no} 没有可用的收件邮箱（请在请求里传 to_addrs 或先配置往来单位）
+    work_item_not_found: 工作量项 ID={pk} 不存在
+    work_item_code_exists: 工作量项编号「{code}」已存在
   notification:
     not_found: 通知不存在
     delivery_not_found: 投递记录不存在

@@ -63,7 +63,9 @@ import { Route as AuthProjectPmDocSeqRouteImport } from './routes/_auth/project/
 import { Route as AuthProjectPmMailsRouteImport } from './routes/_auth/project/pm/mails'
 import { Route as AuthProjectPmMaterialsRouteImport } from './routes/_auth/project/pm/materials'
 import { Route as AuthProjectPmQuoteInRouteImport } from './routes/_auth/project/pm/quote-in'
+import { Route as AuthProjectPmQuoteOutRouteImport } from './routes/_auth/project/pm/quote-out'
 import { Route as AuthProjectPmSiRouteImport } from './routes/_auth/project/pm/si'
+import { Route as AuthProjectPmWorkItemsRouteImport } from './routes/_auth/project/pm/work-items'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -334,9 +336,19 @@ const AuthProjectPmQuoteInRoute = AuthProjectPmQuoteInRouteImport.update({
   path: '/project/pm/quote-in',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthProjectPmQuoteOutRoute = AuthProjectPmQuoteOutRouteImport.update({
+  id: '/project/pm/quote-out',
+  path: '/project/pm/quote-out',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthProjectPmSiRoute = AuthProjectPmSiRouteImport.update({
   id: '/project/pm/si',
   path: '/project/pm/si',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthProjectPmWorkItemsRoute = AuthProjectPmWorkItemsRouteImport.update({
+  id: '/project/pm/work-items',
+  path: '/project/pm/work-items',
   getParentRoute: () => AuthRoute,
 } as any)
 
@@ -393,7 +405,9 @@ export interface FileRoutesByFullPath {
   '/project/pm/mails': typeof AuthProjectPmMailsRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
   '/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
+  '/project/pm/quote-out': typeof AuthProjectPmQuoteOutRoute
   '/project/pm/si': typeof AuthProjectPmSiRoute
+  '/project/pm/work-items': typeof AuthProjectPmWorkItemsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -448,7 +462,9 @@ export interface FileRoutesByTo {
   '/project/pm/mails': typeof AuthProjectPmMailsRoute
   '/project/pm/materials': typeof AuthProjectPmMaterialsRoute
   '/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
+  '/project/pm/quote-out': typeof AuthProjectPmQuoteOutRoute
   '/project/pm/si': typeof AuthProjectPmSiRoute
+  '/project/pm/work-items': typeof AuthProjectPmWorkItemsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -506,7 +522,9 @@ export interface FileRoutesById {
   '/_auth/project/pm/mails': typeof AuthProjectPmMailsRoute
   '/_auth/project/pm/materials': typeof AuthProjectPmMaterialsRoute
   '/_auth/project/pm/quote-in': typeof AuthProjectPmQuoteInRoute
+  '/_auth/project/pm/quote-out': typeof AuthProjectPmQuoteOutRoute
   '/_auth/project/pm/si': typeof AuthProjectPmSiRoute
+  '/_auth/project/pm/work-items': typeof AuthProjectPmWorkItemsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -563,7 +581,9 @@ export interface FileRouteTypes {
     | '/project/pm/mails'
     | '/project/pm/materials'
     | '/project/pm/quote-in'
+    | '/project/pm/quote-out'
     | '/project/pm/si'
+    | '/project/pm/work-items'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -618,7 +638,9 @@ export interface FileRouteTypes {
     | '/project/pm/mails'
     | '/project/pm/materials'
     | '/project/pm/quote-in'
+    | '/project/pm/quote-out'
     | '/project/pm/si'
+    | '/project/pm/work-items'
   id:
     | '__root__'
     | '/'
@@ -675,7 +697,9 @@ export interface FileRouteTypes {
     | '/_auth/project/pm/mails'
     | '/_auth/project/pm/materials'
     | '/_auth/project/pm/quote-in'
+    | '/_auth/project/pm/quote-out'
     | '/_auth/project/pm/si'
+    | '/_auth/project/pm/work-items'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1065,11 +1089,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthProjectPmQuoteInRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/project/pm/quote-out': {
+      id: '/_auth/project/pm/quote-out'
+      path: '/project/pm/quote-out'
+      fullPath: '/project/pm/quote-out'
+      preLoaderRoute: typeof AuthProjectPmQuoteOutRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/project/pm/si': {
       id: '/_auth/project/pm/si'
       path: '/project/pm/si'
       fullPath: '/project/pm/si'
       preLoaderRoute: typeof AuthProjectPmSiRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/project/pm/work-items': {
+      id: '/_auth/project/pm/work-items'
+      path: '/project/pm/work-items'
+      fullPath: '/project/pm/work-items'
+      preLoaderRoute: typeof AuthProjectPmWorkItemsRouteImport
       parentRoute: typeof AuthRoute
     }
   }
@@ -1125,7 +1163,9 @@ interface AuthRouteChildren {
   AuthProjectPmMailsRoute: typeof AuthProjectPmMailsRoute
   AuthProjectPmMaterialsRoute: typeof AuthProjectPmMaterialsRoute
   AuthProjectPmQuoteInRoute: typeof AuthProjectPmQuoteInRoute
+  AuthProjectPmQuoteOutRoute: typeof AuthProjectPmQuoteOutRoute
   AuthProjectPmSiRoute: typeof AuthProjectPmSiRoute
+  AuthProjectPmWorkItemsRoute: typeof AuthProjectPmWorkItemsRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -1178,7 +1218,9 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthProjectPmMailsRoute: AuthProjectPmMailsRoute,
   AuthProjectPmMaterialsRoute: AuthProjectPmMaterialsRoute,
   AuthProjectPmQuoteInRoute: AuthProjectPmQuoteInRoute,
+  AuthProjectPmQuoteOutRoute: AuthProjectPmQuoteOutRoute,
   AuthProjectPmSiRoute: AuthProjectPmSiRoute,
+  AuthProjectPmWorkItemsRoute: AuthProjectPmWorkItemsRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

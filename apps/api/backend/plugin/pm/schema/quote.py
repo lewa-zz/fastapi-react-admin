@@ -78,6 +78,7 @@ class GetPmQuoteItemDetail(SchemaBase):
     amount: Decimal | None = Field(None, description='金额')
     merge_note: str | None = Field(None, description='合并说明')
     in_price_snapshot: Decimal | None = Field(None, description='报入价（快照）')
+    markup_rate: Decimal | None = Field(None, description='加价率（%，空=未配置）')
     price_changed: bool = Field(description='是否手工调价')
     match_state: str | None = Field(None, description='匹配状态')
 
@@ -116,7 +117,31 @@ class ParsePmQuoteResponse(SchemaBase):
 
 
 class ConfirmPmQuoteParam(SchemaBase):
-    """确认落库请求：前端传回最终行（已经逐行确认 / 改价 / 指定段）。"""
+    """确认落库请求：前端传回最终行（已经逐行确认 / 改价 / 指定段）。
+
+    报出（OUT）确认时不需要行 —— 行在 generate-out + 逐项改里已经落库，确认只是锁定。
+    """
 
     currency: str = Field('RMB', description='币种')
-    lines: list[QuoteLineSchema] = Field(description='最终行列表')
+    lines: list[QuoteLineSchema] = Field(default_factory=list, description='最终行列表（报出确认时为空）')
+
+
+class UpdatePmQuoteItemsParam(SchemaBase):
+    """报出单逐项改价（DRAFT 阶段）。改过的行 price_changed=True 并写价格历史。"""
+
+    items: list['UpdatePmQuoteItemParam'] = Field(description='要改的行列表')
+
+
+class UpdatePmQuoteItemParam(SchemaBase):
+    """单行改价：id 定位行，unit_price / qty 是要改到的值。"""
+
+    id: int = Field(description='报价行 ID')
+    unit_price: Decimal | None = Field(None, description='报出单价（要改到的值）')
+    qty: Decimal | None = Field(None, description='数量（要改到的值，可空=不改）')
+
+
+class SendPmQuoteParam(SchemaBase):
+    """报出单发送（邮件带 xlsx 附件）。收件人可空（不传则取往来单位默认收件人）。"""
+
+    to_addrs: list[str] | None = Field(None, description='收件人（可空）')
+    cc_addrs: list[str] | None = Field(None, description='抄送（可空）')

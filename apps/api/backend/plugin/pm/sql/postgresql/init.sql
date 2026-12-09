@@ -113,3 +113,29 @@ begin
 end $$;
 
 select setval(pg_get_serial_sequence('sys_menu', 'id'), coalesce(max(id), 0) + 1, true) from sys_menu;
+
+do $$
+declare
+    project_menu_id bigint;
+    work_menu_id bigint;
+begin
+    select id into project_menu_id from sys_menu where name = 'Project' and deleted = 0 limit 1;
+
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('报出报价', 'PluginPmQuoteOut', '/project/pm/quote-out', 4, 'fe:send', 1, null, 1, 1, '', null, project_menu_id, now(), null);
+
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('工作量表', 'PluginPmWork', '/project/pm/work-items', 7, 'fe:list', 1, null, 1, 1, '', null, project_menu_id, now(), null)
+    returning id into work_menu_id;
+
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('查询', 'QueryPmWork', null, 0, null, 2, 'pm:work:list', 1, 0, '', null, work_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('新增', 'AddPmWork', null, 1, null, 2, 'pm:work:add', 1, 0, '', null, work_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('编辑', 'EditPmWork', null, 2, null, 2, 'pm:work:edit', 1, 0, '', null, work_menu_id, now(), null);
+    insert into sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+    values ('删除', 'DeletePmWork', null, 3, null, 2, 'pm:work:del', 1, 0, '', null, work_menu_id, now(), null);
+end $$;
+
+select setval(pg_get_serial_sequence('sys_menu', 'id'), coalesce(max(id), 0) + 1, true) from sys_menu;

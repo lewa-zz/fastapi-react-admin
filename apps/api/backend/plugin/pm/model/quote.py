@@ -113,6 +113,10 @@ class PmQuoteItem(Base):
     source_item_id: Mapped[int | None] = mapped_column(
         sa.BigInteger, default=None, comment='来源行 ID（报出引用报入行）'
     )
+    #: 报出加价率（百分比，如 15.0000 = 加价 15%）。NULL = 加价率未配置（按 0% 生成）
+    markup_rate: Mapped[Decimal | None] = mapped_column(
+        sa.Numeric(14, 4), default=None, comment='加价率（%，空=未配置）'
+    )
     price_changed: Mapped[bool] = mapped_column(default=False, comment='是否手工调价')
     match_state: Mapped[str | None] = mapped_column(
         UniversalStr(16),

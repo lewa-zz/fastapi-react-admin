@@ -28,3 +28,7 @@ tags = "报价单"
 [api.si]
 prefix = "/pm"
 tags = "SI 指令单"
+
+[api.work_item]
+prefix = "/pm"
+tags = "工作量项"

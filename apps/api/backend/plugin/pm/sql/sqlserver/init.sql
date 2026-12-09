@@ -99,3 +99,22 @@ FROM sys_menu WHERE name = 'PluginPmQuote' AND deleted = 0;
 INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
 SELECT N'导出', 'ExportPmQuote', NULL, 4, NULL, 2, 'pm:quote:export', 1, 0, '', NULL, id, GETDATE(), NULL
 FROM sys_menu WHERE name = 'PluginPmQuote' AND deleted = 0;
+
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'报出报价', 'PluginPmQuoteOut', '/project/pm/quote-out', 4, 'fe:send', 1, NULL, 1, 1, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'Project' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'工作量表', 'PluginPmWork', '/project/pm/work-items', 7, 'fe:list', 1, NULL, 1, 1, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'Project' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'查询', 'QueryPmWork', NULL, 0, NULL, 2, 'pm:work:list', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmWork' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'新增', 'AddPmWork', NULL, 1, NULL, 2, 'pm:work:add', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmWork' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'编辑', 'EditPmWork', NULL, 2, NULL, 2, 'pm:work:edit', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmWork' AND deleted = 0;
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'删除', 'DeletePmWork', NULL, 3, NULL, 2, 'pm:work:del', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmWork' AND deleted = 0;
