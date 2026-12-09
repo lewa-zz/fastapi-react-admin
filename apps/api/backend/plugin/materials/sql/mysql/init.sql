@@ -12,4 +12,5 @@ values
 ('修改', 'EditPmMaterial', null, 2, null, 2, 'pm:material:edit', 1, 0, '', null, @pm_material_menu_id, now(), null),
 ('删除', 'DeletePmMaterial', null, 3, null, 2, 'pm:material:del', 1, 0, '', null, @pm_material_menu_id, now(), null),
 ('导入', 'ImportPmMaterial', null, 4, null, 2, 'pm:material:import', 1, 0, '', null, @pm_material_menu_id, now(), null),
-('导出', 'ExportPmMaterial', null, 5, null, 2, 'pm:material:export', 1, 0, '', null, @pm_material_menu_id, now(), null);
+('导出', 'ExportPmMaterial', null, 5, null, 2, 'pm:material:export', 1, 0, '', null, @pm_material_menu_id, now(), null),
+('查看价格', 'ViewPmMaterialPrice', null, 6, null, 2, 'pm:price:view', 1, 0, '', null, @pm_material_menu_id, now(), null);

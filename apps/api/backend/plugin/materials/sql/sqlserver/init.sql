@@ -25,3 +25,7 @@ FROM sys_menu WHERE name = 'PluginPmMaterial' AND deleted = 0;
 INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
 SELECT N'导出', 'ExportPmMaterial', NULL, 5, NULL, 2, 'pm:material:export', 1, 0, '', NULL, id, GETDATE(), NULL
 FROM sys_menu WHERE name = 'PluginPmMaterial' AND deleted = 0;
+
+INSERT INTO sys_menu (title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+SELECT N'查看价格', 'ViewPmMaterialPrice', NULL, 6, NULL, 2, 'pm:price:view', 1, 0, '', NULL, id, GETDATE(), NULL
+FROM sys_menu WHERE name = 'PluginPmMaterial' AND deleted = 0;

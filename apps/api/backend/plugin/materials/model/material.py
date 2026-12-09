@@ -40,6 +40,21 @@ _SOURCE_ID_UNIQUE = (
     else sa.UniqueConstraint('source_id', 'deleted', name='uk_pm_material_source_id_deleted')
 )
 
+# `code` 可空（手工新增的材料没有编号，`MAT-xxx` 由回填 / 后续生成器落上），
+# SQL Server 的 UNIQUE 约束认为多个 NULL 彼此相等 —— 普通唯一约束下第二条没有
+# code 的材料插不进去。写法同 `_SOURCE_ID_UNIQUE`。
+_CODE_UNIQUE = (
+    sa.Index(
+        'uk_pm_material_code_deleted',
+        'code',
+        'deleted',
+        unique=True,
+        mssql_where=sa.text('code IS NOT NULL'),
+    )
+    if DataBaseType.sqlserver == settings.DATABASE_TYPE
+    else sa.UniqueConstraint('code', 'deleted', name='uk_pm_material_code_deleted')
+)
+
 
 class PmMaterial(Base):
     """BKK03 材料主数据"""
@@ -47,6 +62,7 @@ class PmMaterial(Base):
     __tablename__ = 'pm_material'
     __table_args__ = (
         _SOURCE_ID_UNIQUE,
+        _CODE_UNIQUE,
         # 列表页常态是「按类别筛 + 只看启用」，单列索引加这条组合索引一起服务
         sa.Index('ix_pm_material_category_active', 'category', 'active'),
         {'comment': 'BKK03 材料主数据'},
@@ -69,6 +85,11 @@ class PmMaterial(Base):
     #: 源 Excel 的 `id` 列（1..100）。导入幂等键：同一份材料表导入两次不重复。
     #: 现在 CRUD 可空 —— 手工新增的材料没有源行 ID
     source_id: Mapped[int | None] = mapped_column(sa.BigInteger, default=None, comment='来源 Excel 行 ID（导入幂等键）')
+    #: 材料编号（MAT-001…MAT-100 回填，新建接 101 起）。可空：手工新增的材料没有编号。
+    #: 唯一 `(code, deleted)`，mssql 走 `code IS NOT NULL` 的筛选唯一索引
+    code: Mapped[str | None] = mapped_column(UniversalStr(16), default=None, comment='材料编号（MAT-001）')
+    #: 当前报入价的来源类型（MANUAL / QUOTE / SUBCON / MARKET / CONTRACT），改价时由价格服务同步
+    price_source: Mapped[str | None] = mapped_column(UniversalStr(16), default=None, comment='当前价格来源')
     model: Mapped[str | None] = mapped_column(UniversalStr(64), default=None, comment='型号')
     spec: Mapped[str | None] = mapped_column(UniversalText, default=None, comment='规格描述（含换行）')
     brand: Mapped[str | None] = mapped_column(UniversalStr(64), default=None, index=True, comment='品牌')

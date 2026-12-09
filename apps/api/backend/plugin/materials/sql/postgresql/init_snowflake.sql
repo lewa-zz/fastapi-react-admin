@@ -9,3 +9,6 @@ values
 (2049629108299000205, '删除', 'DeletePmMaterial', null, 3, null, 2, 'pm:material:del', 1, 0, '', null, 2049629108299000201, now(), null),
 (2049629108299000206, '导入', 'ImportPmMaterial', null, 4, null, 2, 'pm:material:import', 1, 0, '', null, 2049629108299000201, now(), null),
 (2049629108299000207, '导出', 'ExportPmMaterial', null, 5, null, 2, 'pm:material:export', 1, 0, '', null, 2049629108299000201, now(), null);
+
+insert into sys_menu (id, title, name, path, sort, icon, type, perms, status, display, link, remark, parent_id, created_time, updated_time)
+values (2049629108299000501, '查看价格', 'ViewPmMaterialPrice', null, 6, null, 2, 'pm:price:view', 1, 0, '', null, 2049629108299000201, now(), null);

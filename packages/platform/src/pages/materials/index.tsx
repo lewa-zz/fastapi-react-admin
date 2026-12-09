@@ -40,6 +40,7 @@ import {
 } from "./api"
 import { COLUMN_LABELS, buildColumns } from "./columns"
 import { KIND_OPTIONS, MaterialFormSheet } from "./form"
+import { MaterialDetailSheet } from "./detail-sheet"
 import { DEFAULT_HIDDEN_COLUMNS, features } from "./table-features"
 
 /**
@@ -178,6 +179,8 @@ export function MaterialPage({
 
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<Material | null>(null)
+  const [viewing, setViewing] = React.useState<Material | null>(null)
+  const [detailOpen, setDetailOpen] = React.useState(false)
   const [pendingDelete, setPendingDelete] = React.useState<Material | null>(
     null
   )
@@ -188,6 +191,10 @@ export function MaterialPage({
   const columns = React.useMemo(
     () =>
       buildColumns(
+        (r) => {
+          setViewing(r)
+          setDetailOpen(true)
+        },
         (r) => {
           setEditing(r)
           setSheetOpen(true)
@@ -334,6 +341,12 @@ export function MaterialPage({
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         editing={editing}
+      />
+
+      <MaterialDetailSheet
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        material={viewing}
       />
 
       <ConfirmDialog

@@ -1,7 +1,7 @@
 /* 列定义 + 行操作（按钮用 <Can> 包住）*/
 import type { ReactNode } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
-import { IconDotsVertical, IconPencil, IconTrash } from "@tabler/icons-react"
+import { IconDotsVertical, IconEye, IconPencil, IconTrash } from "@tabler/icons-react"
 
 import { formatDateTime } from "@admin/i18n"
 import { Button } from "@admin/ui/components/button"
@@ -63,6 +63,7 @@ const KIND_TONE: Record<string, Tone> = {
 }
 
 export function buildColumns(
+  onView: (r: Material) => void,
   onEdit: (r: Material) => void,
   onDelete: (r: Material) => void,
   t: T
@@ -229,6 +230,10 @@ export function buildColumns(
             <IconDotsVertical className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-32">
+            <DropdownMenuItem onClick={() => onView(row.original)}>
+              <IconEye className="size-4" />
+              {t("查看")}
+            </DropdownMenuItem>
             <Can perm="pm:material:edit" fallback={null}>
               <DropdownMenuItem onClick={() => onEdit(row.original)}>
                 <IconPencil className="size-4" />

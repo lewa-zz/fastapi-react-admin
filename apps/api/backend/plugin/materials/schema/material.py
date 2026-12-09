@@ -68,6 +68,8 @@ class GetPmMaterialDetail(SchemaBase):
 
     id: int = Field(description='材料 ID')
     source_id: int | None = Field(None, description='来源 Excel 行 ID')
+    code: str | None = Field(None, description='材料编号（MAT-001）')
+    price_source: str | None = Field(None, description='当前价格来源')
     kind: str = Field(description='类型')
     category: str = Field(description='类别')
     name_cn: str = Field(description='材料中文名')

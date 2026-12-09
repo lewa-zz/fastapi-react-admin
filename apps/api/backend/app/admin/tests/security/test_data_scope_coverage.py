@@ -74,6 +74,7 @@ EXEMPT: dict[str, str] = {
     # （注释「示例工单没有部门 / 归属人维度」），但当时没同步进这份清单，守卫从那一刻起就是红的。
     'CRUDWorkOrder': '示例工单是项目级共享记录（同 CRUDWirRecord），表里没有可过滤维度，过滤只有 fail-closed 一种效果',
     'CRUDPmMaterial': '材料是项目级共享主数据，表里没有部门/归属人维度；过滤只有 fail-closed（受限用户看到 0 条）',
+    'CRUDPmPriceHistory': '价格历史挂在材料（项目级共享主数据）下，没有部门/归属人维度；过滤只有 fail-closed 一种效果',
 }
 
 

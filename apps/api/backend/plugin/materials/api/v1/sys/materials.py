@@ -15,7 +15,7 @@ from backend.app.admin.service.import_service import import_service
 from backend.common.pagination import DependsPagination, PageData, SortingParams, sorting_dep
 from backend.common.response.response_schema import ResponseModel, ResponseSchemaModel, response_base
 from backend.common.security.permission import RequestPermission
-from backend.common.security.rbac import DependsRBAC
+from backend.common.security.rbac import DependsRBAC, user_has_perm
 from backend.database.db import CurrentSession, CurrentSessionTransaction
 from backend.plugin.materials.dataio import MATERIAL_EXPORT, MATERIAL_IMPORT
 from backend.plugin.materials.schema.material import (
@@ -24,11 +24,33 @@ from backend.plugin.materials.schema.material import (
     GetPmMaterialDetail,
     UpdatePmMaterialParam,
 )
+from backend.plugin.materials.schema.price_history import GetPmPriceHistoryDetail
 from backend.plugin.materials.service.material_service import pm_service
 from backend.utils.excel_ops import read_table_upload, xlsx_attachment
 
 # 最终路径是 `/api/v1/sys/materials`（扩展级插件，prefix="/materials" 挂在 admin 的 /sys 下）
 router = APIRouter()
+
+#: 金额可见性：无 `pm:price:view` 时这些价格字段返回 null（后端返 null，不是前端遮）。
+#: `price` / `contract_price` 是合同口径，不在掩码范围（方案 §6）。
+PRICE_VISIBILITY_FIELDS = ('in_price', 'out_price', 'market_price')
+
+
+def _mask_prices_on_detail(user: object, detail: GetPmMaterialDetail) -> GetPmMaterialDetail:
+    """详情：无 `pm:price:view` → 价格字段置 null（返回新对象，不动原对象）"""
+    if user_has_perm(user, 'pm:price:view'):
+        return detail
+    return detail.model_copy(update=dict.fromkeys(PRICE_VISIBILITY_FIELDS))
+
+
+def _mask_prices_on_items(user: object, items: list[dict]) -> None:
+    """列表：无 `pm:price:view` → 就地置 null（`paging_data` 的 items 是 dict）"""
+    if user_has_perm(user, 'pm:price:view'):
+        return
+    for item in items:
+        for field in PRICE_VISIBILITY_FIELDS:
+            item[field] = None
+
 
 # ── 导入 / 导出 ──────────────────────────────────────────────────────────────────────
 # ⚠️ 路由声明顺序：`/import/*` 和 `/export` 都在 `GET /{pk}` **之前**。
@@ -119,6 +141,7 @@ MATERIAL_SORTABLE_FIELDS = frozenset({
     dependencies=[Depends(RequestPermission('pm:material:list')), DependsRBAC, DependsPagination],
 )
 async def get_materials(
+    request: Request,
     db: CurrentSession,
     sorting: Annotated[SortingParams, sorting_dep(MATERIAL_SORTABLE_FIELDS)],
     kind: Annotated[str | None, Query(description='类型')] = None,
@@ -137,6 +160,7 @@ async def get_materials(
         order_by=sorting.order_by,
         order=sorting.order,
     )
+    _mask_prices_on_items(request.user, page_data['items'])
     return response_base.success(data=page_data)
 
 
@@ -146,10 +170,23 @@ async def get_materials(
     dependencies=[Depends(RequestPermission('pm:material:list')), DependsRBAC],
 )
 async def get_material(
-    db: CurrentSession, pk: Annotated[int, Path(description='材料 ID')]
+    request: Request, db: CurrentSession, pk: Annotated[int, Path(description='材料 ID')]
 ) -> ResponseSchemaModel[GetPmMaterialDetail]:
     data = await pm_service.get_material(db=db, pk=pk)
-    return response_base.success(data=data)
+    return response_base.success(data=_mask_prices_on_detail(request.user, data))
+
+
+@router.get(
+    '/{pk}/prices',
+    summary='获取材料价格变动历史',
+    dependencies=[Depends(RequestPermission('pm:price:view')), DependsRBAC],
+)
+async def get_material_prices(
+    db: CurrentSession, pk: Annotated[int, Path(description='材料 ID')]
+) -> ResponseSchemaModel[list[GetPmPriceHistoryDetail]]:
+    """该材料的 `pm_price_history` 列表（时间序，append-only，只读）。"""
+    rows = await pm_service.get_price_history(db=db, pk=pk)
+    return response_base.success(data=rows)
 
 
 @router.post(
@@ -170,11 +207,14 @@ async def create_material(
     dependencies=[Depends(RequestPermission('pm:material:edit')), DependsRBAC],
 )
 async def update_material(
+    request: Request,
     db: CurrentSessionTransaction,
     pk: Annotated[int, Path(description='材料 ID')],
     obj: UpdatePmMaterialParam,
 ) -> ResponseModel:
-    count = await pm_service.update_material(db=db, pk=pk, obj=obj)
+    count = await pm_service.update_material(
+        db=db, pk=pk, obj=obj, operator_id=request.user.id, operator_name=request.user.nickname
+    )
     if count > 0:
         return response_base.success()
     return response_base.fail()

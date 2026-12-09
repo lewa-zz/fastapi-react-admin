@@ -41,6 +41,7 @@ MENU_NAMES = (
     'DeletePmMaterial',
     'ImportPmMaterial',
     'ExportPmMaterial',
+    'ViewPmMaterialPrice',
 )
 PERMS = (
     'pm:material:list',
@@ -49,10 +50,13 @@ PERMS = (
     'pm:material:del',
     'pm:material:import',
     'pm:material:export',
+    'pm:price:view',
 )
 
 #: 材料的菜单 ID 区间（WIR 用到 `…000110`，PM 从 `…000201` 起，别撞）
 PM_MENU_ID_FLOOR = 2049629108299000201
+#: 金额可见性按钮「查看价格」的 ID（5xx 段，挂在材料页下）
+PRICE_VIEW_MENU_ID = 2049629108299000501
 #: 顶层「项目管理」目录 —— WIR 建的，PM 只引用、不创建、不删除
 PROJECT_MENU_ID = '2049629108299000110'
 
@@ -105,6 +109,9 @@ def test_destroy_drops_the_material_table(dialect: str, kind: str) -> None:
     assert re.search(r'drop\s+table\s+if\s+exists\s+pm_material', body, re.IGNORECASE), (
         f'{dialect}/{kind} 没有 `DROP TABLE IF EXISTS pm_material`'
     )
+    assert re.search(r'drop\s+table\s+if\s+exists\s+pm_price_history', body, re.IGNORECASE), (
+        f'{dialect}/{kind} 没有 `DROP TABLE IF EXISTS pm_price_history`'
+    )
 
 
 @pytest.mark.parametrize('kind', ('init.sql', 'init_snowflake.sql'))
@@ -148,12 +155,14 @@ def test_snowflake_init_uses_fixed_ids_in_the_pm_range(dialect: str) -> None:
     """雪花模式的三份用同一套固定 ID（跨环境可复现），且挂对父子
 
     - ID 必须 ≥ `…000201`：WIR 已经用掉了 `…000101`–`…000110`
-    - 材料页挂 `Project`（`…000110`），六个按钮挂材料页（`…000201`）
+    - 材料页挂 `Project`（`…000110`），六个按钮 + 查看价格按钮挂材料页（`…000201`）
+    - 金额可见性按钮「查看价格」在 5xx 段（`…000501`）
     """
     body = _read(dialect, 'init_snowflake.sql')
     ids = {int(value) for value in re.findall(r'\b(204962910829900020\d)\b', body)}
 
     assert ids == {PM_MENU_ID_FLOOR + offset for offset in range(7)}, f'{dialect} 的固定 ID 集合不对：{sorted(ids)}'
+    assert str(PRICE_VIEW_MENU_ID) in body, f'{dialect} 的 init_snowflake.sql 没有价格查看按钮 ID {PRICE_VIEW_MENU_ID}'
 
     page_line = next(line for line in body.splitlines() if "'PluginPmMaterial'" in line)
     assert PROJECT_MENU_ID in page_line, f'{dialect} 的材料页没挂在顶层目录 …000110 下：{page_line.strip()}'

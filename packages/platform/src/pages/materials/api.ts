@@ -26,6 +26,10 @@ export type Material = {
   id: string
   /** 来源 Excel 行 ID（导入幂等键），手工新增的是 null */
   source_id: number | null
+  /** 材料编号（MAT-001），手工新增的是 null */
+  code: string | null
+  /** 当前报入价的来源类型（MANUAL / QUOTE / …） */
+  price_source: string | null
   /** PLC / Program（编程/软件） / Sensor（现场安装）—— 后端原样存这一串 */
   kind: string
   category: string
@@ -48,6 +52,24 @@ export type Material = {
   active: boolean
   created_time: string
   updated_time: string | null
+}
+
+/** 价格变动历史行（append-only，材料详情的「价格变动」Tab） */
+export type MaterialPriceHistory = {
+  id: string
+  material_id: string
+  material_code: string | null
+  field: string
+  old_value: Decimalish
+  new_value: Decimalish
+  source_type: string
+  source_no: string | null
+  source_id: number | null
+  dc: string | null
+  operator_id: string | null
+  operator_name: string | null
+  remark: string | null
+  created_time: string
 }
 
 /** 创建 / 更新的请求体。`kind` / `category` / `name_*` / `unit` 后端是必填 */
@@ -96,6 +118,7 @@ export const materialsKeys = {
   all: ["materials"] as const,
   list: (p: MaterialListParams) => [...materialsKeys.all, p] as const,
   detail: (id: string) => [...materialsKeys.all, "detail", id] as const,
+  prices: (id: string) => [...materialsKeys.all, "prices", id] as const,
 }
 
 /** `12.5000` / `12.5` / `null` → `12.5` / `12.5` / `null`；不是数字就当没有 */
@@ -132,6 +155,14 @@ export const materialQuery = (id: string) =>
   queryOptions({
     queryKey: materialsKeys.detail(id),
     queryFn: () => api.GET<Material>(`${BASE}/${id}`),
+    enabled: Boolean(id),
+  })
+
+/** 该材料的价格变动历史（append-only，时间序）。无 `pm:price:view` 时后端 403 */
+export const materialPricesQuery = (id: string) =>
+  queryOptions({
+    queryKey: materialsKeys.prices(id),
+    queryFn: () => api.GET<MaterialPriceHistory[]>(`${BASE}/${id}/prices`),
     enabled: Boolean(id),
   })
 
