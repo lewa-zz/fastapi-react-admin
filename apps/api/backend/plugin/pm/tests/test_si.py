@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import re
 
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
@@ -21,6 +22,8 @@ import pytest
 from sqlalchemy import text
 
 from backend.database.db import create_database_async_engine, create_database_async_session, get_database_url
+from backend.plugin.pm.model import PmQuote, PmSi
+from backend.plugin.pm.service.si_service import pm_si_service
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -45,6 +48,8 @@ def purge() -> None:
                 await db.execute(text('DELETE FROM pm_si_file'))
                 await db.execute(text('DELETE FROM pm_si'))
                 await db.execute(text('DELETE FROM pm_party'))
+                await db.execute(text('DELETE FROM pm_quote_item'))
+                await db.execute(text('DELETE FROM pm_quote'))
                 await db.execute(text(f"DELETE FROM pm_doc_seq WHERE dc = '{TEST_DC}'"))
         finally:
             await engine.dispose()
@@ -127,6 +132,68 @@ def test_update_is_partial(client: TestClient, token_headers: dict[str, str]) ->
     detail = client.get(f'{PM_SI}/{created["id"]}', headers=token_headers).json()['data']
     assert detail['remark'] == '补充说明'
     assert detail['title'] == '测试指令单'  # 没传的字段保持原值
+
+
+def test_issued_no_create_update_read(client: TestClient, token_headers: dict[str, str]) -> None:
+    """`issued_no`（发出方编号）创建 / 更新 / 读取回显。"""
+    created = create_si(client, token_headers, issued_no='SI-OUT-001')
+    assert created['issued_no'] == 'SI-OUT-001'
+
+    res = client.put(f'{PM_SI}/{created["id"]}', headers=token_headers, json={'issued_no': 'SI-OUT-002'})
+    assert res.status_code == 200, res.text
+
+    detail = client.get(f'{PM_SI}/{created["id"]}', headers=token_headers).json()['data']
+    assert detail['issued_no'] == 'SI-OUT-002'
+
+
+def test_issued_no_defaults_to_none(client: TestClient, token_headers: dict[str, str]) -> None:
+    data = create_si(client, token_headers)
+    assert data['issued_no'] is None
+
+
+def test_detail_aggregates_in_and_out_quotes() -> None:
+    """详情聚合：有 IN / OUT 报价单时返回对应单号 + 合计。"""
+
+    async def _run() -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                si = PmSi(dc=TEST_DC, pack='MAIN', si_no='BKK03-DCS-DRT-AUT-999', title='聚合测试')
+                db.add(si)
+                await db.flush()
+
+                db.add(
+                    PmQuote(
+                        direction='IN',
+                        dc=TEST_DC,
+                        pack='MAIN',
+                        quote_no='BKK03-DCS-DRT-QIN-001',
+                        si_id=si.id,
+                        total_amount=Decimal('100.0000'),
+                    )
+                )
+                db.add(
+                    PmQuote(
+                        direction='OUT',
+                        dc=TEST_DC,
+                        pack='MAIN',
+                        quote_no='BKK03-DCS-DRT-QTN-001',
+                        si_id=si.id,
+                        total_amount=Decimal('150.0000'),
+                    )
+                )
+                await db.flush()
+
+                detail = await pm_si_service.get_si(db, si.id)
+                assert detail.in_quote_no == 'BKK03-DCS-DRT-QIN-001'
+                assert detail.out_quote_no == 'BKK03-DCS-DRT-QTN-001'
+                assert detail.in_total_amount == Decimal('100.0000')
+                assert detail.out_total_amount == Decimal('150.0000')
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_run())
 
 
 def test_archive_sets_closed(client: TestClient, token_headers: dict[str, str]) -> None:

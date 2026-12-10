@@ -16,6 +16,7 @@ delete from sys_menu where name in ('QueryPmQuote', 'AddPmQuote', 'EditPmQuote',
 delete from sys_menu where name = 'PluginPmQuote';
 drop table if exists pm_quote_item;
 drop table if exists pm_work_item;
+drop table if exists pm_quote_file;
 drop table if exists pm_quote;
 
 delete from sys_menu where name in ('QueryPmWork', 'AddPmWork', 'EditPmWork', 'DeletePmWork');

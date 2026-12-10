@@ -28,6 +28,7 @@ from backend.plugin.pm.schema.quote import (
     CreatePmQuoteParam,
     DeletePmQuoteParam,
     GetPmQuoteDetail,
+    GetPmQuoteFileDetail,
     GetPmQuoteItemDetail,
     ParsePmQuoteResponse,
     QuoteLineSchema,
@@ -149,6 +150,34 @@ async def get_quote_items(
     return response_base.success(data=[GetPmQuoteItemDetail.model_validate(r) for r in rows])
 
 
+@router.post(
+    '/quote/{pk}/files',
+    summary='上传报价单附件',
+    dependencies=[Depends(RequestPermission('pm:quote:edit')), DependsRBAC],
+)
+async def upload_quote_file(
+    request: Request,
+    db: CurrentSessionTransaction,
+    pk: Annotated[int, Path(description='报价单 ID')],
+    file: Annotated[UploadFile, File(description='附件文件')],
+    kind: Annotated[str, Query(description='附件类型')] = 'ATTACH',
+) -> ResponseSchemaModel[GetPmQuoteFileDetail]:
+    quote_file = await quote_service.add_file(db=db, pk=pk, file=file, kind=kind, user_id=request.user.id)
+    return response_base.success(data=GetPmQuoteFileDetail.model_validate(quote_file))
+
+
+@router.get(
+    '/quote/{pk}/files',
+    summary='报价单附件列表',
+    dependencies=[Depends(RequestPermission('pm:quote:list')), DependsRBAC],
+)
+async def list_quote_files(
+    db: CurrentSession, pk: Annotated[int, Path(description='报价单 ID')]
+) -> ResponseSchemaModel[list[GetPmQuoteFileDetail]]:
+    rows = await quote_service.list_files(db=db, pk=pk)
+    return response_base.success(data=rows)
+
+
 @router.get(
     '/quote/{pk}',
     summary='获取报价单详情',
@@ -157,8 +186,8 @@ async def get_quote_items(
 async def get_quote(
     db: CurrentSession, pk: Annotated[int, Path(description='报价单 ID')]
 ) -> ResponseSchemaModel[GetPmQuoteDetail]:
-    quote = await quote_service.get_quote(db=db, pk=pk)
-    return response_base.success(data=GetPmQuoteDetail.model_validate(quote))
+    data = await quote_service.get_quote_detail(db=db, pk=pk)
+    return response_base.success(data=data)
 
 
 @router.post(

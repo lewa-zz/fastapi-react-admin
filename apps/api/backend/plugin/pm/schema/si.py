@@ -6,6 +6,7 @@
 """
 
 from datetime import datetime
+from decimal import Decimal
 
 from pydantic import ConfigDict, Field
 
@@ -21,6 +22,7 @@ class CreatePmSiParam(ColumnLengthChecked, SchemaBase):
     title: str = Field(description='指令标题')
     content: str | None = Field(None, description='指令内容')
     issued_by: str | None = Field(None, description='发出方')
+    issued_no: str | None = Field(None, description='发出方编号')
     issued_date: datetime | None = Field(None, description='收到日期')
     reply_due: datetime | None = Field(None, description='要求完成时间')
     remark: str | None = Field(None, description='备注')
@@ -35,6 +37,7 @@ class UpdatePmSiParam(ColumnLengthChecked, SchemaBase):
     content: str | None = Field(None, description='指令内容')
     status: str | None = Field(None, description='状态（DRAFT / ISSUED / CLOSED）')
     issued_by: str | None = Field(None, description='发出方')
+    issued_no: str | None = Field(None, description='发出方编号')
     issued_date: datetime | None = Field(None, description='收到日期')
     reply_due: datetime | None = Field(None, description='要求完成时间')
     archived: bool | None = Field(None, description='是否归档')
@@ -63,6 +66,7 @@ class GetPmSiDetail(SchemaBase):
     content: str | None = Field(None, description='指令内容')
     status: str = Field(description='状态')
     issued_by: str | None = Field(None, description='发出方')
+    issued_no: str | None = Field(None, description='发出方编号')
     issued_date: datetime | None = Field(None, description='收到日期')
     reply_due: datetime | None = Field(None, description='要求完成时间')
     confirmed_by: str | None = Field(None, description='确认人')
@@ -72,6 +76,10 @@ class GetPmSiDetail(SchemaBase):
     remark: str | None = Field(None, description='备注')
     created_time: datetime = Field(description='创建时间')
     updated_time: datetime | None = Field(None, description='更新时间')
+    in_quote_no: str | None = Field(None, description='报入单号')
+    out_quote_no: str | None = Field(None, description='报出单号')
+    in_total_amount: Decimal | None = Field(None, description='报入价合计')
+    out_total_amount: Decimal | None = Field(None, description='报出价合计')
 
 
 class GetPmSiFileDetail(SchemaBase):

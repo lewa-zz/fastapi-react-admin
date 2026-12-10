@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import select
 
+from backend.app.admin.service.file_service import file_service
 from backend.common.exception import errors
 from backend.common.i18n import t
 from backend.common.pagination import paging_data
@@ -31,13 +32,15 @@ from backend.plugin.materials.model.material import PmMaterial
 from backend.plugin.materials.service.price_service import IN_PRICE, price_service
 from backend.plugin.pm.crud.crud_quote import pm_quote_dao, pm_quote_item_dao
 from backend.plugin.pm.enums import PmMatchState, PmQuoteStatus
-from backend.plugin.pm.model import PmQuote, PmQuoteItem
+from backend.plugin.pm.model import PmParty, PmQuote, PmQuoteFile, PmQuoteItem, PmSi
+from backend.plugin.pm.schema.quote import GetPmQuoteDetail, GetPmQuoteFileDetail
 from backend.plugin.pm.service.quote_parser import ParsedLine, _compute_amount, _norm
 from backend.utils.timezone import timezone
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from fastapi import UploadFile
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from backend.plugin.pm.schema.quote import UpdatePmQuoteParam
@@ -241,6 +244,18 @@ class QuoteService:
     async def get_quote(self, db: AsyncSession, pk: int) -> PmQuote:
         return await self._get(db, pk)
 
+    async def get_quote_detail(self, db: AsyncSession, pk: int) -> GetPmQuoteDetail:
+        """详情冗余返回：`si_id` → `pm_si.si_no`、`party_id` → `pm_party.name`（显式 select，不建 relationship）。"""
+        quote = await self._get(db, pk)
+        detail = GetPmQuoteDetail.model_validate(quote)
+        if quote.si_id is not None:
+            detail.si_no = await db.scalar(select(PmSi.si_no).where(PmSi.id == quote.si_id, PmSi.deleted == 0))
+        if quote.party_id is not None:
+            detail.party_name = await db.scalar(
+                select(PmParty.name).where(PmParty.id == quote.party_id, PmParty.deleted == 0)
+            )
+        return detail
+
     async def list_items(self, db: AsyncSession, pk: int) -> list[PmQuoteItem]:
         await self._get(db, pk)
         return await pm_quote_item_dao.list_by_quote(db, pk)
@@ -415,6 +430,39 @@ class QuoteService:
     async def match_lines(self, db: AsyncSession, lines: list[QuoteLine]) -> list[QuoteLine]:
         """逐行算 `match_state`（只读材料表，不写库 —— T7 覆盖「不确认不写库」）。"""
         return await match_lines(db, lines)
+
+    # ── 附件 ──────────────────────────────────────────────────────────────────────
+
+    async def add_file(
+        self,
+        db: AsyncSession,
+        pk: int,
+        *,
+        file: UploadFile,
+        kind: str,
+        user_id: int,
+    ) -> PmQuoteFile:
+        quote = await self._get(db, pk)
+        if not kind:
+            kind = 'ATTACH'
+        saved = await file_service.upload(db=db, file=file, user_id=user_id)
+        quote_file = PmQuoteFile(quote_id=quote.id, file_id=saved.id, kind=kind, name=saved.original_name)
+        db.add(quote_file)
+        await db.flush()
+        return quote_file
+
+    async def list_files(self, db: AsyncSession, pk: int) -> list[GetPmQuoteFileDetail]:
+        await self._get(db, pk)
+        rows = list(
+            (
+                await db.scalars(
+                    select(PmQuoteFile)
+                    .where(PmQuoteFile.quote_id == pk, PmQuoteFile.deleted == 0)
+                    .order_by(PmQuoteFile.id.asc())
+                )
+            ).all()
+        )
+        return [GetPmQuoteFileDetail.model_validate(row) for row in rows]
 
 
 quote_service: QuoteService = QuoteService()

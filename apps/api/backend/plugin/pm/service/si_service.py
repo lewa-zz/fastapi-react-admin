@@ -11,6 +11,7 @@
 """
 
 from fastapi import UploadFile
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.admin.service.file_service import file_service
@@ -19,8 +20,8 @@ from backend.common.i18n import t
 from backend.common.pagination import paging_data
 from backend.plugin.pm.crud.crud_party import pm_party_dao
 from backend.plugin.pm.crud.crud_si import pm_si_dao, pm_si_file_dao
-from backend.plugin.pm.enums import PM_SI_FILE_KIND_VALUES, PmSiFileKind, PmSiStatus
-from backend.plugin.pm.model import PmSi, PmSiFile
+from backend.plugin.pm.enums import PM_SI_FILE_KIND_VALUES, PmQuoteDirection, PmSiFileKind, PmSiStatus
+from backend.plugin.pm.model import PmQuote, PmSi, PmSiFile
 from backend.plugin.pm.schema.si import (
     CreatePmSiParam,
     GetPmSiDetail,
@@ -47,7 +48,24 @@ class PmSiService:
         return si
 
     async def get_si(self, db: AsyncSession, pk: int) -> GetPmSiDetail:
-        return GetPmSiDetail.model_validate(await self._get(db, pk))
+        si = await self._get(db, pk)
+        detail = GetPmSiDetail.model_validate(si)
+        # 聚合：查关联的报入 / 报出单，按 direction 填单号 + 合计（显式 select，不建 relationship）
+        rows = (
+            await db.execute(
+                select(PmQuote.direction, PmQuote.quote_no, PmQuote.total_amount).where(
+                    PmQuote.si_id == si.id, PmQuote.deleted == 0
+                )
+            )
+        ).all()
+        for direction, quote_no, total_amount in rows:
+            if direction == PmQuoteDirection.in_.value:
+                detail.in_quote_no = quote_no
+                detail.in_total_amount = total_amount
+            elif direction == PmQuoteDirection.out.value:
+                detail.out_quote_no = quote_no
+                detail.out_total_amount = total_amount
+        return detail
 
     async def get_si_list(
         self,
@@ -76,6 +94,7 @@ class PmSiService:
             title=obj.title,
             content=obj.content,
             issued_by=obj.issued_by,
+            issued_no=obj.issued_no,
             issued_date=obj.issued_date,
             reply_due=obj.reply_due,
             remark=obj.remark,

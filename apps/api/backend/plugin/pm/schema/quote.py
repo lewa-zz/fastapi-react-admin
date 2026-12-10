@@ -48,6 +48,8 @@ class GetPmQuoteDetail(SchemaBase):
     in_no: str | None = Field(None, description='对方编号')
     si_id: int | None = Field(None, description='关联 SI 指令单 ID')
     party_id: int | None = Field(None, description='往来单位 ID')
+    si_no: str | None = Field(None, description='指令单编号')
+    party_name: str | None = Field(None, description='往来单位名称')
     status: str = Field(description='状态')
     currency: str = Field(description='币种')
     total_amount: Decimal | None = Field(None, description='汇总金额')
@@ -57,6 +59,17 @@ class GetPmQuoteDetail(SchemaBase):
     remark: str | None = Field(None, description='备注')
     created_time: datetime = Field(description='创建时间')
     updated_time: datetime | None = Field(None, description='更新时间')
+
+
+class GetPmQuoteFileDetail(SchemaBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int = Field(description='附件记录 ID')
+    quote_id: int = Field(description='报价单 ID')
+    file_id: int = Field(description='文件 ID（sys_file）')
+    kind: str = Field(description='附件类型')
+    name: str = Field(description='原始文件名')
+    created_time: datetime = Field(description='创建时间')
 
 
 class GetPmQuoteItemDetail(SchemaBase):

@@ -51,6 +51,7 @@ class PmSi(Base):
         UniversalStr(16), default='DRAFT', comment='状态（DRAFT 草稿 / ISSUED 已发出 / CLOSED 已归档）'
     )
     issued_by: Mapped[str | None] = mapped_column(UniversalStr(128), default=None, comment='发出方')
+    issued_no: Mapped[str | None] = mapped_column(UniversalStr(64), default=None, comment='发出方编号')
     issued_date: Mapped[datetime | None] = mapped_column(TimeZone, default=None, comment='收到日期')
     reply_due: Mapped[datetime | None] = mapped_column(TimeZone, default=None, comment='要求完成时间')
     confirmed_by: Mapped[str | None] = mapped_column(UniversalStr(64), default=None, comment='确认人')
