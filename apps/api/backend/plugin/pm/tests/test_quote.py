@@ -91,7 +91,18 @@ def test_quote_detail_returns_si_no_and_party_name(client: TestClient, token_hea
     assert res.status_code == 200, res.text
     data = res.json()['data']
     assert data['si_no'] == si['si_no']
+    assert data['si_title'] == si['title']
     assert data['party_name'] == party['name']
+
+
+def test_quote_detail_si_title_none_without_si(client: TestClient, token_headers: dict[str, str]) -> None:
+    """未关联 SI 时，详情返回的 `si_title` 为 None。"""
+    quote = create_quote(client, token_headers)
+
+    res = client.get(f'{PM_QUOTE}/{quote["id"]}', headers=token_headers)
+    assert res.status_code == 200, res.text
+    data = res.json()['data']
+    assert data['si_title'] is None
 
 
 def test_upload_list_and_download_quote_file(client: TestClient, token_headers: dict[str, str]) -> None:

@@ -49,6 +49,7 @@ class GetPmQuoteDetail(SchemaBase):
     si_id: int | None = Field(None, description='关联 SI 指令单 ID')
     party_id: int | None = Field(None, description='往来单位 ID')
     si_no: str | None = Field(None, description='指令单编号')
+    si_title: str | None = Field(None, description='指令单标题')
     party_name: str | None = Field(None, description='往来单位名称')
     status: str = Field(description='状态')
     currency: str = Field(description='币种')

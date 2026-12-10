@@ -249,7 +249,12 @@ class QuoteService:
         quote = await self._get(db, pk)
         detail = GetPmQuoteDetail.model_validate(quote)
         if quote.si_id is not None:
-            detail.si_no = await db.scalar(select(PmSi.si_no).where(PmSi.id == quote.si_id, PmSi.deleted == 0))
+            si_row = (
+                await db.execute(select(PmSi.si_no, PmSi.title).where(PmSi.id == quote.si_id, PmSi.deleted == 0))
+            ).first()
+            if si_row is not None:
+                detail.si_no = si_row.si_no
+                detail.si_title = si_row.title
         if quote.party_id is not None:
             detail.party_name = await db.scalar(
                 select(PmParty.name).where(PmParty.id == quote.party_id, PmParty.deleted == 0)
