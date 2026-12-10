@@ -1,8 +1,10 @@
-"""报价单详情冗余字段（si_no / party_name）+ 报价单附件（上传 / 列表 / 下载）。
+"""报价单详情 / 列表的冗余字段（si_no / si_title / party_name）+ 报价单附件（上传 / 列表 / 下载）。
 
 - **路径是 `/api/v1/sys/pm/quote*`**（扩展级插件，prefix="/pm" 挂在 /sys 下）。
-- 详情冗余：`GetPmQuoteDetail` 带 `si_no`（`si_id → pm_si.si_no`）与 `party_name`
-  （`party_id → pm_party.name`），走 `get_quote_detail` 的显式 select。
+- 详情冗余：`GetPmQuoteDetail` 带 `si_no` / `si_title`（`si_id → pm_si.si_no / title`）与
+  `party_name`（`party_id → pm_party.name`），走 `get_quote_detail` 的显式 select。
+- 列表冗余：同一份 DTO 走分页，`get_quote_list` 按**当前页**的 `si_id` 集合整页补一次
+  `pm_si`（不 N+1、不动 select / 排序白名单）；软删的 SI（`deleted != 0`）不聚合。
 - 附件走 `file_service.upload`（存储：本地 / 对象），`pm_quote_file` 记 `file_id` + 快照名；
   下载走 `GET /sys/files/{pk}/download`（带 JWT）。
 """
@@ -81,6 +83,18 @@ def create_quote(client: TestClient, headers: dict[str, str], **overrides: objec
     return res.json()['data']
 
 
+def list_quotes(client: TestClient, headers: dict[str, str], **params: str | int) -> dict:
+    """调列表接口（限定本用例的假 DC），返回分页 data。"""
+    res = client.get(PM_QUOTE, headers=headers, params={'dc': TEST_DC, 'size': 100, **params})
+    assert res.status_code == 200, res.text
+    return res.json()['data']
+
+
+def row_of(data: dict, quote_id: int) -> dict:
+    """在分页 items 里按 id 取本用例那一行。"""
+    return next(item for item in data['items'] if item['id'] == quote_id)
+
+
 def test_quote_detail_returns_si_no_and_party_name(client: TestClient, token_headers: dict[str, str]) -> None:
     """详情冗余：`si_id` → `si_no`、`party_id` → `party_name`。"""
     si = create_si(client, token_headers)
@@ -103,6 +117,51 @@ def test_quote_detail_si_title_none_without_si(client: TestClient, token_headers
     assert res.status_code == 200, res.text
     data = res.json()['data']
     assert data['si_title'] is None
+
+
+def test_quote_list_returns_si_no_and_title(client: TestClient, token_headers: dict[str, str]) -> None:
+    """列表整页聚合：关联了 SI 的行 `si_no` / `si_title` 都非空，未关联的行仍为 None。"""
+    si = create_si(client, token_headers)
+    linked = create_quote(client, token_headers, si_id=si['id'])
+    unlinked = create_quote(client, token_headers)
+
+    data = list_quotes(client, token_headers, direction='IN')
+    # 分页计数不受影响（补聚合不 join，`total` 仍是行数）
+    assert data['total'] == 2
+
+    linked_row = row_of(data, linked['id'])
+    assert linked_row['si_no'] == si['si_no']
+    assert linked_row['si_title'] == si['title']
+
+    unlinked_row = row_of(data, unlinked['id'])
+    assert unlinked_row['si_no'] is None
+    assert unlinked_row['si_title'] is None
+
+
+def test_quote_list_out_direction_returns_si_no_and_title(client: TestClient, token_headers: dict[str, str]) -> None:
+    """报出单（direction=OUT）的列表也要聚合 `si_no` / `si_title`。"""
+    si = create_si(client, token_headers)
+    quote = create_quote(client, token_headers, direction='OUT', si_id=si['id'])
+
+    data = list_quotes(client, token_headers, direction='OUT')
+    row = row_of(data, quote['id'])
+    assert row['si_no'] == si['si_no']
+    assert row['si_title'] == si['title']
+
+
+def test_quote_list_skips_deleted_si(client: TestClient, token_headers: dict[str, str]) -> None:
+    """软删的 SI（`deleted != 0`）不聚合：口径同详情，视同没关联。"""
+    si = create_si(client, token_headers)
+    quote = create_quote(client, token_headers, si_id=si['id'])
+
+    res = client.request('DELETE', PM_SI, headers=token_headers, json={'pks': [si['id']]})
+    assert res.status_code == 200, res.text
+
+    row = row_of(list_quotes(client, token_headers, direction='IN'), quote['id'])
+    # 外键值还在（报价单没动），但聚不出编号 / 标题
+    assert row['si_id'] == si['id']
+    assert row['si_no'] is None
+    assert row['si_title'] is None
 
 
 def test_upload_list_and_download_quote_file(client: TestClient, token_headers: dict[str, str]) -> None:

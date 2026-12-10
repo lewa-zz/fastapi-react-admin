@@ -38,7 +38,7 @@ from backend.plugin.pm.service.quote_parser import ParsedLine, _compute_amount, 
 from backend.utils.timezone import timezone
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from fastapi import UploadFile
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -280,7 +280,31 @@ class QuoteService:
         stmt = await pm_quote_dao.get_select(
             direction=direction, dc=dc, pack=pack, status=status, search=search, order_by=order_by, order=order
         )
-        return await paging_data(db, stmt)
+        page_data = await paging_data(db, stmt)
+        page_data['items'] = await self._fill_si_titles(db, page_data.get('items') or [])
+        return page_data
+
+    @staticmethod
+    async def _fill_si_titles(db: AsyncSession, rows: Sequence[object]) -> list[GetPmQuoteDetail]:
+        """整页一次补 `si_no` / `si_title`（`si_id → pm_si.si_no / title`，口径同 `get_quote_detail`）。
+
+        不 join、也不建 relationship：`paging_data()` 拿到的是 `PmQuote` 单表行，这里按
+        **当前页**的 `si_id` 集合批量查一次 `pm_si`（`deleted == 0`，软删的视同没关联），
+        再逐行填进 DTO。这样 `get_select()` 的 select 结构不动 —— 排序白名单、`search`、
+        分页计数（`paging_data` 按行计数）全都不受影响，也没有 N+1。
+        """
+        details = [GetPmQuoteDetail.model_validate(row) for row in rows]
+        si_ids = {d.si_id for d in details if d.si_id is not None}
+        if si_ids:
+            si_rows = (
+                await db.execute(select(PmSi.id, PmSi.si_no, PmSi.title).where(PmSi.id.in_(si_ids), PmSi.deleted == 0))
+            ).all()
+            si_map = {row.id: (row.si_no, row.title) for row in si_rows}
+            for detail in details:
+                found = si_map.get(detail.si_id) if detail.si_id is not None else None
+                if found is not None:
+                    detail.si_no, detail.si_title = found
+        return details
 
     # ── 写 ────────────────────────────────────────────────────────────────────────
 
