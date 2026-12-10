@@ -84,6 +84,7 @@ _SYS_CONFIG = sa.table(
     sa.column('value'),
     sa.column('is_frontend'),
     sa.column('remark'),
+    sa.column('created_time'),
 )
 
 
@@ -103,6 +104,7 @@ def _ensure_markup_configs(conn: Connection) -> None:
                 value='',
                 is_frontend=False,
                 remark=remark,
+                created_time=sa.func.now(),
             )
         )
 
