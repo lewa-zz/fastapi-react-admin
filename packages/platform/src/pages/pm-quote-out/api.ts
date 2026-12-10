@@ -12,7 +12,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 
-import { api, fetchFile, type PageData } from "../../api-client/client"
+import { api, fetchFile, uploadFile, type PageData } from "../../api-client/client"
 
 /** 雪花 ID 一律字符串，不要 `Number()`（硬纪律 6） */
 export type Quote = {
@@ -24,6 +24,10 @@ export type Quote = {
   in_no: string | null
   si_id: string | null
   party_id: string | null
+  /** 指令单编号（`si_id → pm_si.si_no`，后端冗余下发，可空） */
+  si_no: string | null
+  /** 往来单位名称（`party_id → pm_party.name`，可空） */
+  party_name: string | null
   status: string
   currency: string
   total_amount: Decimalish
@@ -33,6 +37,16 @@ export type Quote = {
   remark: string | null
   created_time: string
   updated_time: string | null
+}
+
+/** 报价单附件行（`sys_pm_quote_file`） */
+export type QuoteFile = {
+  id: string
+  quote_id: string
+  file_id: string
+  kind: string
+  name: string
+  created_time: string
 }
 
 /** 数量 / 金额的出网形态 */
@@ -80,6 +94,7 @@ export const quoteKeys = {
   list: (p: QuoteListParams) => [...quoteKeys.all, p] as const,
   detail: (id: string) => [...quoteKeys.all, "detail", id] as const,
   items: (id: string) => [...quoteKeys.all, "items", id] as const,
+  files: (id: string) => [...quoteKeys.all, "files", id] as const,
 }
 
 export function toNumber(value: Decimalish): number | null {
@@ -120,6 +135,14 @@ export const quoteItemsQuery = (id: string) =>
   queryOptions({
     queryKey: quoteKeys.items(id),
     queryFn: () => api.GET<QuoteItem[]>(`${BASE}/${id}/items`),
+    enabled: Boolean(id),
+  })
+
+/** 附件列表（`sys_pm_quote_file`；报入那页用的是同一组接口） */
+export const quoteFilesQuery = (id: string) =>
+  queryOptions({
+    queryKey: quoteKeys.files(id),
+    queryFn: () => api.GET<QuoteFile[]>(`${BASE}/${id}/files`),
     enabled: Boolean(id),
   })
 
@@ -172,6 +195,19 @@ export function useSendQuote() {
       api.POST<Quote>(`${BASE}/${id}/send`, { body: { to_addrs: toAddrs, cc_addrs: ccAddrs } }),
     onSuccess: invalidate,
     meta: { suppressErrorToast: true },
+  })
+}
+
+/** 上传附件（multipart，`kind` 默认 ATTACH） */
+export function useUploadQuoteFile() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: ({ id, file, kind }: { id: string; file: File; kind?: string }) =>
+      uploadFile<QuoteFile>(
+        `${BASE}/${id}/files?kind=${encodeURIComponent(kind ?? "ATTACH")}`,
+        file,
+      ),
+    onSuccess: invalidate,
   })
 }
 

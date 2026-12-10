@@ -48,6 +48,8 @@ const schema = z.object({
   title: z.string().trim().min(1, "请输入标题").max(256),
   content: z.string(),
   issued_by: z.string().max(128),
+  /** 发出方编号（对方自己的编号，可空） */
+  issued_no: z.string().max(64),
   issued_date: z.string(),
   reply_due: z.string(),
   remark: z.string().max(256),
@@ -60,6 +62,7 @@ const EMPTY: Values = {
   title: "",
   content: "",
   issued_by: "",
+  issued_no: "",
   issued_date: "",
   reply_due: "",
   remark: "",
@@ -97,6 +100,7 @@ export function SiFormSheet({
             title: editing.title ?? "",
             content: editing.content ?? "",
             issued_by: editing.issued_by ?? "",
+            issued_no: editing.issued_no ?? "",
             issued_date: asText(editing.issued_date),
             reply_due: asText(editing.reply_due),
             remark: editing.remark ?? "",
@@ -129,6 +133,7 @@ export function SiFormSheet({
               title: v.title.trim(),
               content: v.content.trim() || null,
               issued_by: v.issued_by.trim() || null,
+              issued_no: v.issued_no.trim() || null,
               issued_date: v.issued_date || null,
               reply_due: v.reply_due || null,
               remark: v.remark.trim() || null,
@@ -195,10 +200,19 @@ export function SiFormSheet({
               <FormField label={t("发出方")} error={fe(errs.issued_by?.message)}>
                 <Input {...form.register("issued_by")} autoComplete="off" />
               </FormField>
-              <FormField label={t("备注")} error={fe(errs.remark?.message)}>
-                <Input {...form.register("remark")} autoComplete="off" />
+              {/* 对方自己的编号：和系统生成的 si_no 是两件事，所以单独一栏、可留空 */}
+              <FormField
+                label={t("发出方编号")}
+                hint={t("对方单据上的编号，可留空")}
+                error={fe(errs.issued_no?.message)}
+              >
+                <Input {...form.register("issued_no")} autoComplete="off" />
               </FormField>
             </div>
+
+            <FormField label={t("备注")} error={fe(errs.remark?.message)}>
+              <Input {...form.register("remark")} autoComplete="off" />
+            </FormField>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField

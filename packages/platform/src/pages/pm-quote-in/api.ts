@@ -24,6 +24,10 @@ export type Quote = {
   in_no: string | null
   si_id: string | null
   party_id: string | null
+  /** 指令单编号（`si_id → pm_si.si_no`，后端冗余下发，可空） */
+  si_no: string | null
+  /** 往来单位名称（`party_id → pm_party.name`，可空） */
+  party_name: string | null
   status: string
   currency: string
   total_amount: Decimalish
@@ -33,6 +37,16 @@ export type Quote = {
   remark: string | null
   created_time: string
   updated_time: string | null
+}
+
+/** 报价单附件行（`sys_pm_quote_file`） */
+export type QuoteFile = {
+  id: string
+  quote_id: string
+  file_id: string
+  kind: string
+  name: string
+  created_time: string
 }
 
 /** 数量 / 金额的出网形态（同材料页的 `Decimalish` 口径） */
@@ -121,6 +135,7 @@ export const quoteKeys = {
   list: (p: QuoteListParams) => [...quoteKeys.all, p] as const,
   detail: (id: string) => [...quoteKeys.all, "detail", id] as const,
   items: (id: string) => [...quoteKeys.all, "items", id] as const,
+  files: (id: string) => [...quoteKeys.all, "files", id] as const,
 }
 
 /** `12.5000` / `12.5` / `null` → `12.5` / `12.5` / `null`；不是数字就当没有 */
@@ -165,6 +180,14 @@ export const quoteItemsQuery = (id: string) =>
     enabled: Boolean(id),
   })
 
+/** 附件列表（`sys_pm_quote_file`；指令单那套是 `/sys/pm/si/{id}/files`，结构一致） */
+export const quoteFilesQuery = (id: string) =>
+  queryOptions({
+    queryKey: quoteKeys.files(id),
+    queryFn: () => api.GET<QuoteFile[]>(`${BASE}/${id}/files`),
+    enabled: Boolean(id),
+  })
+
 function useInvalidate() {
   const qc = useQueryClient()
   return () => qc.invalidateQueries({ queryKey: quoteKeys.all })
@@ -203,6 +226,19 @@ export function useParseQuote() {
     mutationFn: ({ id, file }: { id: string; file: File }) =>
       uploadFile<ParsePreview>(`${BASE}/${id}/parse`, file),
     meta: { suppressErrorToast: true },
+  })
+}
+
+/** 上传附件（multipart，`kind` 默认 ATTACH） */
+export function useUploadQuoteFile() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: ({ id, file, kind }: { id: string; file: File; kind?: string }) =>
+      uploadFile<QuoteFile>(
+        `${BASE}/${id}/files?kind=${encodeURIComponent(kind ?? "ATTACH")}`,
+        file,
+      ),
+    onSuccess: invalidate,
   })
 }
 

@@ -1,6 +1,7 @@
 /*报出报价单详情抽屉：行列表（报入价 / 加价率 / 报出价）+ 逐项改价（DRAFT）+ 确认 + 发送 + 导出*/
 import * as React from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { IconCheck, IconDownload, IconLoader2, IconSend } from "@tabler/icons-react"
 
@@ -20,16 +21,20 @@ import {
 } from "@admin/ui/components/sheet"
 
 import { Can } from "../../auth/can"
+import { useTabPortalContainer } from "../../shell/tab-outlet"
 import { EmptyCell } from "../_shared/cells"
 import { DetailIdRow, DetailSection } from "../_shared/detail-sheet"
+import { PmAttachments } from "../pm-si/attachments"
 import {
   downloadQuote,
+  quoteFilesQuery,
   quoteItemsQuery,
   quoteQuery,
   toNumber,
   useConfirmOut,
   useSendQuote,
   useUpdateQuoteItems,
+  useUploadQuoteFile,
   type Quote,
 } from "./api"
 
@@ -63,11 +68,15 @@ export function QuoteOutDetailSheet({
   quote: Quote | null
 }) {
   const { t } = useTranslation()
+  // 抽屉里能跳到指令单：portal 挂进本 tab 的根节点，切走时跟着一起隐藏（见 shell 分册）
+  const container = useTabPortalContainer()
   const detailQuery = useQuery(quoteQuery(quote?.id ?? ""))
   const itemsQuery = useQuery(quoteItemsQuery(quote?.id ?? ""))
+  const filesQuery = useQuery(quoteFilesQuery(quote?.id ?? ""))
   const updateItems = useUpdateQuoteItems()
   const confirm = useConfirmOut()
   const send = useSendQuote()
+  const upload = useUploadQuoteFile()
 
   const [prices, setPrices] = React.useState<Record<string, string>>({})
   const [recipients, setRecipients] = React.useState("")
@@ -130,7 +139,7 @@ export function QuoteOutDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="data-[side=right]:sm:max-w-3xl">
+      <SheetContent side="right" className="data-[side=right]:sm:max-w-3xl" container={container}>
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <span>{t("报出报价")}</span>
@@ -152,6 +161,22 @@ export function QuoteOutDetailSheet({
               <DescriptionItem label={t("楼栋")} value={current.dc} />
               <DescriptionItem label={t("标段")} value={current.pack === "FITOUT" ? "FITOUT" : "主楼"} />
               <DescriptionItem label={t("币种")} value={current.currency} />
+              <DescriptionItem label={t("往来单位")} value={current.party_name ?? "—"} />
+              {/* 指令单编号可点：跳到指令单台账并按编号搜一次（页面 router-独立，用 <Link>） */}
+              <DescriptionItem label={t("指令单编号")}>
+                {current.si_no ? (
+                  <Link
+                    to="/project/pm/si"
+                    search={{ search: current.si_no }}
+                    className="min-w-0 truncate font-mono text-xs text-primary hover:underline"
+                    title={current.si_no}
+                  >
+                    {current.si_no}
+                  </Link>
+                ) : (
+                  <span className="text-sm">—</span>
+                )}
+              </DescriptionItem>
               <DescriptionItem label={t("金额")} value={toNumber(current.total_amount)?.toFixed(2) ?? "—"} mono />
               <DescriptionItem label={t("确认人")} value={current.confirmed_by ?? "—"} />
               <DescriptionItem label={t("创建时间")} value={formatDateTime(current.created_time)} />
@@ -225,6 +250,21 @@ export function QuoteOutDetailSheet({
           </DetailSection>
 
           {err && <p className="text-sm text-destructive">{err}</p>}
+
+          <DetailSection title={t("附件")}>
+            <PmAttachments
+              testId="quote-out-attachments"
+              rows={filesQuery.data ?? []}
+              isPending={filesQuery.isPending}
+              isError={filesQuery.isError}
+              error={filesQuery.error}
+              onRetry={() => void filesQuery.refetch()}
+              refreshing={filesQuery.isFetching}
+              uploadPerm="pm:quote:edit"
+              onUpload={(file) => upload.mutate({ id: current.id, file, kind: "ATTACH" })}
+              uploading={upload.isPending}
+            />
+          </DetailSection>
         </div>
 
         <SheetFooter>

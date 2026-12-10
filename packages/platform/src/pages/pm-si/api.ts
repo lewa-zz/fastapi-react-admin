@@ -13,6 +13,9 @@ import {
 
 import { api, uploadFile, type PageData } from "../../api-client/client"
 
+/** 数量 / 金额的出网形态（同报价单页的 `Decimalish` 口径） */
+export type Decimalish = number | string | null
+
 /** 雪花 ID 一律字符串，不要 `Number()`（硬纪律 6） */
 export type Si = {
   id: string
@@ -23,6 +26,8 @@ export type Si = {
   content: string | null
   status: string
   issued_by: string | null
+  /** 发出方编号（对方自己的编号，可空；与系统生成的 `si_no` 无关） */
+  issued_no: string | null
   issued_date: string | null
   reply_due: string | null
   confirmed_by: string | null
@@ -32,6 +37,14 @@ export type Si = {
   remark: string | null
   created_time: string
   updated_time: string | null
+  /**
+   * 聚合字段（后端 `get_si_detail` 现查关联的报入 / 报出单）——
+   * 列表与详情都下发，没有关联单时是 `null`
+   */
+  in_quote_no: string | null
+  out_quote_no: string | null
+  in_total_amount: Decimalish
+  out_total_amount: Decimalish
 }
 
 /** SI 附件行 */
@@ -51,6 +64,8 @@ export type SiBody = {
   title: string
   content: string | null
   issued_by: string | null
+  /** 发出方编号（可空） */
+  issued_no: string | null
   issued_date: string | null
   reply_due: string | null
   remark: string | null
