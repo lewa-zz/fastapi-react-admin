@@ -272,7 +272,19 @@ export function SiPage({
 
       <SiFormSheet open={sheetOpen} onOpenChange={setSheetOpen} editing={editing} />
 
-      <SiDetailSheet open={detailOpen} onOpenChange={setDetailOpen} si={viewing} />
+      {/* 抽屉的「挂载」和「打开」分开管：点单号跳走时两个一起清（卸载），
+          正常关闭只翻 open 留退场动画 —— 见 detail-sheet 的 onNavigate 注释 */}
+      {viewing ? (
+        <SiDetailSheet
+          open={detailOpen}
+          onOpenChange={setDetailOpen}
+          si={viewing}
+          onNavigate={() => {
+            setDetailOpen(false)
+            setViewing(null)
+          }}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={pendingDelete !== null}

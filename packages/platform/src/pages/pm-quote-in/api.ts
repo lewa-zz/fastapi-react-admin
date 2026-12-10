@@ -26,6 +26,8 @@ export type Quote = {
   party_id: string | null
   /** 指令单编号（`si_id → pm_si.si_no`，后端冗余下发，可空） */
   si_no: string | null
+  /** 指令单标题（`si_id → pm_si.title`，后端冗余下发，可空） */
+  si_title: string | null
   /** 往来单位名称（`party_id → pm_party.name`，可空） */
   party_name: string | null
   status: string

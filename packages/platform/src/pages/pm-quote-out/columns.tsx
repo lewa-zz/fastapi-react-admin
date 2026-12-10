@@ -77,6 +77,30 @@ export function buildColumns(
         return <span className="tabular-nums">{n.toFixed(2)}</span>
       },
     }),
+    col.accessor("si_no", {
+      header: t("指令单编号"),
+      cell: ({ getValue }) => {
+        const value = getValue()
+        if (!value) return <EmptyCell />
+        return (
+          <span className="whitespace-nowrap font-mono text-xs" title={value}>
+            {value}
+          </span>
+        )
+      },
+    }),
+    col.accessor("si_title", {
+      header: t("指令单标题"),
+      cell: ({ getValue }) => {
+        const value = getValue()
+        if (!value) return <EmptyCell />
+        return (
+          <span className="block max-w-56 truncate" title={value}>
+            {value}
+          </span>
+        )
+      },
+    }),
     col.accessor("confirmed_by", {
       header: t("确认人"),
       cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue() ?? "—"}</span>,
@@ -132,6 +156,8 @@ export const COLUMN_LABELS: Record<string, string> = {
   status: "状态",
   currency: "币种",
   total_amount: "金额",
+  si_no: "指令单编号",
+  si_title: "指令单标题",
   confirmed_by: "确认人",
   created_time: "创建时间",
 }

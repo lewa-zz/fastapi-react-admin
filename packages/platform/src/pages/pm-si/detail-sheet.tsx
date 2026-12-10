@@ -1,5 +1,6 @@
 /*指令单详情抽屉：基本信息 + 关联报价 + 附件（上传 / 列表 / 点击预览）+ 确认 / 下发 / 归档*/
 import { useTranslation } from "react-i18next"
+import { Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import {
   IconArchive,
@@ -22,6 +23,7 @@ import {
 } from "@admin/ui/components/sheet"
 
 import { Can } from "../../auth/can"
+import { useTabPortalContainer } from "../../shell/tab-outlet"
 import { DetailIdRow, DetailSection } from "../_shared/detail-sheet"
 import { PmAttachments } from "./attachments"
 import {
@@ -56,12 +58,18 @@ export function SiDetailSheet({
   open,
   onOpenChange,
   si,
+  onNavigate,
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   si: Si | null
+  /** 点「报入 / 报出单号」跳走时调：调用方要**卸载**本抽屉（不只是翻 open）。
+   *  Link 的导航和 onOpenChange(false) 在同一次提交里落地，这个 tab 随即进后台、
+   *  退场动画的 effect 被 `<Activity>` 销毁，只翻 open 会留下一个 data-closed 还画在屏幕上的抽屉 */
+  onNavigate?: () => void
 }) {
   const { t } = useTranslation()
+  const container = useTabPortalContainer()
   const confirm = useConfirmSi()
   const send = useSendSi()
   const archive = useArchiveSi()
@@ -84,7 +92,7 @@ export function SiDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="data-[side=right]:sm:max-w-2xl">
+      <SheetContent side="right" className="data-[side=right]:sm:max-w-2xl" container={container}>
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <span>{current.title}</span>
@@ -124,8 +132,36 @@ export function SiDetailSheet({
               <QueryError error={detailQuery.error} onRetry={() => void detailQuery.refetch()} />
             ) : (
               <Descriptions columns={2}>
-                <DescriptionItem label={t("报入单号")} value={current.in_quote_no ?? "—"} mono />
-                <DescriptionItem label={t("报出单号")} value={current.out_quote_no ?? "—"} mono />
+                <DescriptionItem label={t("报入单号")}>
+                  {current.in_quote_no ? (
+                    <Link
+                      to="/project/pm/quote-in"
+                      search={{ search: current.in_quote_no }}
+                      className="min-w-0 truncate font-mono text-xs text-primary hover:underline"
+                      title={current.in_quote_no}
+                      onClick={() => onNavigate?.()}
+                    >
+                      {current.in_quote_no}
+                    </Link>
+                  ) : (
+                    <span className="text-sm">—</span>
+                  )}
+                </DescriptionItem>
+                <DescriptionItem label={t("报出单号")}>
+                  {current.out_quote_no ? (
+                    <Link
+                      to="/project/pm/quote-out"
+                      search={{ search: current.out_quote_no }}
+                      className="min-w-0 truncate font-mono text-xs text-primary hover:underline"
+                      title={current.out_quote_no}
+                      onClick={() => onNavigate?.()}
+                    >
+                      {current.out_quote_no}
+                    </Link>
+                  ) : (
+                    <span className="text-sm">—</span>
+                  )}
+                </DescriptionItem>
                 <DescriptionItem label={t("报入合计")} value={fmtAmount(current.in_total_amount)} mono />
                 <DescriptionItem label={t("报出合计")} value={fmtAmount(current.out_total_amount)} mono />
               </Descriptions>
