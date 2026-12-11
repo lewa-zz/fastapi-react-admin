@@ -39,6 +39,13 @@ import {
 } from "@admin/ui/components/dialog"
 import { Input } from "@admin/ui/components/input"
 import { QueryError } from "@admin/ui/components/query-error"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@admin/ui/components/select"
 import { ToggleGroup, ToggleGroupItem } from "@admin/ui/components/toggle-group"
 
 import { materialsQuery, type Material } from "../materials/api"
@@ -54,6 +61,20 @@ import {
 
 /** 加行的三种来源 */
 type AddMode = "material" | "work" | "manual"
+
+/**
+ * 改行弹窗里「类型」下拉的三个选项。
+ *
+ * 🔴 第三个是 `NONE` 而不是 `""`：`Select` 的 value 为空串时和「没选」长得像
+ * （Base UI 会当成无值、显示占位符），拿它当选项容易在视觉上分不出来。
+ * 提交时才映射成后端要的空串（见 `submit` 里那段差量）。
+ */
+type EditType = "MATERIAL" | "WORK" | "NONE"
+
+/** 后端下发的 `item_type` → 下拉的取值（null / 空 / 未知一律算待确认） */
+function toEditType(value: string | null | undefined): EditType {
+  return value === "MATERIAL" || value === "WORK" ? value : "NONE"
+}
 
 /** 下单数量 / 单价的输入闸门（后端是 `Decimal`，空串会 422，所以空 = 不传） */
 const DECIMAL = /^-?\d+(\.\d+)?$/
@@ -96,6 +117,7 @@ type AddValues = z.infer<typeof addSchema>
 
 const editSchema = z
   .object({
+    item_type: z.enum(["MATERIAL", "WORK", "NONE"]),
     name: z.string(),
     spec: z.string(),
     brand: z.string(),
@@ -412,7 +434,12 @@ export function AddQuoteItemDialog({
 }
 
 /**
- * 改行弹窗。名称 / 规格 / 品牌 / 单位 / 数量 / 单价。
+ * 改行弹窗。类型 / 名称 / 规格 / 品牌 / 单位 / 数量 / 单价。
+ *
+ * 「类型」是**独立字段**：这里名称 / 规格 / 单位都是可编辑的（和加行弹窗那种
+ * 「选了主数据就只读」不是一回事），改类型只管这一行归到材料还是工作量，
+ * 不覆盖任何快照、也不换已关联的主数据 —— 选「待确认」才由后端清掉关联。
+ * 见 `quote-item-types.ts` 里 `UpdateQuoteItemBody.item_type` 的说明。
  *
  * 报出单多一句 `priceHint`（改单价会写价格历史并标「已改价」）—— 那是报出独有的，
  * 由调用方决定要不要给，这个组件不判断单据方向。
@@ -444,6 +471,7 @@ export function EditQuoteItemDialog({
     form.reset(
       item
         ? {
+            item_type: toEditType(item.item_type),
             name: item.name_snapshot,
             spec: item.spec_snapshot ?? "",
             brand: item.brand_snapshot ?? "",
@@ -457,6 +485,16 @@ export function EditQuoteItemDialog({
 
   const errs = form.formState.errors
 
+  /**
+   * 「类型」下拉的关闭态标签 —— `Select` 的 `items` 是关闭态唯一标签源，
+   * 所以要在渲染处映射，且 `useMemo` 的 deps 必须带 `t`（否则会话内切语言不重算）。
+   */
+  const typeItems = React.useMemo<Record<EditType, string>>(
+    () => ({ MATERIAL: t("材料"), WORK: t("工作量"), NONE: t("待确认") }),
+    [t],
+  )
+  const typeValue = form.watch("item_type")
+
   const submit = form.handleSubmit(async (v) => {
     if (!item) return
     setErr(null)
@@ -468,6 +506,13 @@ export function EditQuoteItemDialog({
     const qty = v.qty.trim()
     const price = v.unit_price.trim()
     // 差量：`null = 不改`，只有真的变了才发（清空可选字段发空串，那是后端能表达的「清掉」）
+    //
+    // 「待确认」发的是**空串**不是 null：后端把 `item_type is None` 当「不改」，
+    // 发 null 等于这个下拉白选。空串同时是「改成待确认 → 清掉 material_id /
+    // work_item_id」的触发条件（`quote-item-types.ts` 里有同一段说明）。
+    if (toEditType(v.item_type) !== toEditType(item.item_type)) {
+      patch.item_type = v.item_type === "NONE" ? "" : v.item_type
+    }
     if (name !== item.name_snapshot) patch.name = name
     if (spec !== (item.spec_snapshot ?? "")) patch.spec = spec
     if (brand !== (item.brand_snapshot ?? "")) patch.brand = brand
@@ -502,6 +547,30 @@ export function EditQuoteItemDialog({
         </DialogHeader>
 
         <form onSubmit={submit} className="flex flex-col gap-4">
+          <FormField
+            label={t("类型")}
+            error={fe(errs.item_type?.message)}
+            hint={t("只改归属，不换已关联的主数据；选「待确认」会清空这一行的材料 / 工作量关联。")}
+          >
+            <Select
+              value={typeValue}
+              items={typeItems}
+              onValueChange={(v) =>
+                form.setValue("item_type", (v ?? "NONE") as EditType, { shouldDirty: true })
+              }
+            >
+              <SelectTrigger className="w-full" data-testid="quote-item-edit-type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(typeItems) as EditType[]).map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {typeItems[value]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormField>
           <FormField label={t("名称")} error={fe(errs.name?.message)} required>
             <Input {...form.register("name")} autoComplete="off" />
           </FormField>
@@ -545,5 +614,5 @@ export function EditQuoteItemDialog({
 }
 
 function emptyEdit(): EditValues {
-  return { name: "", spec: "", brand: "", unit: "", qty: "", unit_price: "" }
+  return { item_type: "NONE", name: "", spec: "", brand: "", unit: "", qty: "", unit_price: "" }
 }

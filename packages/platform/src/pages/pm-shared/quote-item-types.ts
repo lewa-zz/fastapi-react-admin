@@ -59,8 +59,14 @@ export type AddQuoteItemBody = {
  * ⚠️ 后端语义是「**None = 不改**」，不是「置空」—— 所以清空一个可选字段必须发
  * **空字符串**（`""`），发 `null` 等于什么都没做。`qty` / `unit_price` 是 `Decimal`，
  * 空串会 422，所以这两个只能「不改」。
+ *
+ * `item_type` 同理走空串：`MATERIAL` / `WORK` 是「设成这个类型」，`""` 是
+ * 「改成待确认」（后端此时会把这个行上的 `material_id` / `work_item_id` 一并清掉）。
+ * ⚠️ 只改类型**不换主数据** —— 后端在 `item_type` 为 `MATERIAL`/`WORK` 时保留原有
+ * 关联，所以「材料行改成工作量」不会自动指向另一条工作量主数据，它只是换了归属。
  */
 export type UpdateQuoteItemBody = {
+  item_type?: string | null
   name?: string | null
   spec?: string | null
   brand?: string | null
