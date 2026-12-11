@@ -451,6 +451,16 @@ class QuoteService:
         if obj.qty is not None:
             item.qty = obj.qty
 
+        # item_type 单独可编辑（不自动从主数据派生）。判据用 `model_fields_set`：字段可选、
+        # 默认 None，光比 `obj.item_type is None` 分不出「没传」和「传了 null 要清成待确认」。
+        if 'item_type' in obj.model_fields_set:
+            item.item_type = obj.item_type or None  # 空串归一成 None（待确认）
+            if item.item_type is None:
+                # 待确认 = 未归主数据：material_id / work_item_id 一并清空保持一致。
+                # 改成 MATERIAL / WORK 则保留现有主数据（允许「材料行但未挂具体材料」的纯手动情形）。
+                item.material_id = None
+                item.work_item_id = None
+
     async def update_item(
         self,
         db: AsyncSession,

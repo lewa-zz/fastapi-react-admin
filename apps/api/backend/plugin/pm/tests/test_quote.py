@@ -432,6 +432,64 @@ def test_update_manual_item_price_writes_no_history(client: TestClient, token_he
     assert list_price_history(item['id']) == [], '无主数据可挂，不写历史'
 
 
+def test_update_item_type_to_material_keeps_manual_source_empty(
+    client: TestClient, token_headers: dict[str, str]
+) -> None:
+    """纯手动行（待确认）改 item_type=MATERIAL：保留空主数据，不强制挂材料。"""
+    quote = create_quote(client, token_headers)
+    item = add_item(client, token_headers, quote['id'], name='手动项', qty='1', unit_price='10.0000')
+    assert item['item_type'] is None
+
+    res = client.put(
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'item_type': 'MATERIAL'}
+    )
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['item_type'] == 'MATERIAL'
+    assert updated['material_id'] is None, '纯手动行改成 MATERIAL 不强制挂材料'
+    assert updated['work_item_id'] is None
+
+
+def test_update_item_type_to_work_keeps_manual_source_empty(client: TestClient, token_headers: dict[str, str]) -> None:
+    """纯手动行改 item_type=WORK：保留空主数据。"""
+    quote = create_quote(client, token_headers)
+    item = add_item(client, token_headers, quote['id'], name='手动项', qty='1', unit_price='10.0000')
+
+    res = client.put(f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'item_type': 'WORK'})
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['item_type'] == 'WORK'
+    assert updated['material_id'] is None
+    assert updated['work_item_id'] is None
+
+
+def test_update_item_type_to_empty_clears_master_data(client: TestClient, token_headers: dict[str, str]) -> None:
+    """材料行改 item_type 为空（'' / None → 待确认）：material_id / work_item_id 一并清空。"""
+    quote = create_quote(client, token_headers)
+    mat_a = seed_material(code='MAT-804', name_cn='改类型材料A', in_price='100.0000')
+    mat_b = seed_material(code='MAT-805', name_cn='改类型材料B', in_price='100.0000')
+    item_a = add_item(client, token_headers, quote['id'], material_id=mat_a, qty='1')
+    item_b = add_item(client, token_headers, quote['id'], material_id=mat_b, qty='1')
+    assert item_a['material_id'] == str(mat_a)
+
+    # 空串 → 待确认
+    res = client.put(f'{PM_QUOTE}/{quote["id"]}/items/{item_a["id"]}', headers=token_headers, json={'item_type': ''})
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['item_type'] is None, '空串归一成 None（待确认）'
+    assert updated['material_id'] is None, '待确认 = 未归主数据，material_id 清空'
+    assert updated['work_item_id'] is None
+    assert updated['name_snapshot'] == '改类型材料A', '快照保留，历史单据不变'
+
+    # 显式 null → 待确认
+    res = client.put(f'{PM_QUOTE}/{quote["id"]}/items/{item_b["id"]}', headers=token_headers, json={'item_type': None})
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['item_type'] is None
+    assert updated['material_id'] is None, '传 null 同样清空主数据'
+    assert updated['work_item_id'] is None
+
+
 # ─── 删行：软删 + 重算 line_no / total_amount ────────────────────────────────────
 
 

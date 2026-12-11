@@ -154,6 +154,7 @@ class UpdatePmQuoteItemParam(SchemaBase):
     """
 
     id: int | None = Field(None, description='报价行 ID（报出单逐项改价时传）')
+    item_type: str | None = Field(None, description='类型（MATERIAL / WORK；空=待确认）')
     name: str | None = Field(None, description='名称（快照）')
     spec: str | None = Field(None, description='规格（快照）')
     brand: str | None = Field(None, description='品牌（快照）')
