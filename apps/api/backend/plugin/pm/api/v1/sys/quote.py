@@ -24,8 +24,10 @@ from backend.core.conf import settings
 from backend.database.db import CurrentSession, CurrentSessionTransaction
 from backend.plugin.pm.enums import PM_PACK_VALUES, PM_QUOTE_STATUS_VALUES, PmQuoteDirection
 from backend.plugin.pm.schema.quote import (
+    AddPmQuoteItemParam,
     ConfirmPmQuoteParam,
     CreatePmQuoteParam,
+    DeletePmQuoteItemParam,
     DeletePmQuoteParam,
     GetPmQuoteDetail,
     GetPmQuoteFileDetail,
@@ -33,6 +35,7 @@ from backend.plugin.pm.schema.quote import (
     ParsePmQuoteResponse,
     QuoteLineSchema,
     SendPmQuoteParam,
+    UpdatePmQuoteItemParam,
     UpdatePmQuoteItemsParam,
     UpdatePmQuoteParam,
 )
@@ -148,6 +151,59 @@ async def get_quote_items(
 ) -> ResponseSchemaModel[list[GetPmQuoteItemDetail]]:
     rows = await quote_service.list_items(db=db, pk=pk)
     return response_base.success(data=[GetPmQuoteItemDetail.model_validate(r) for r in rows])
+
+
+@router.post(
+    '/quote/{pk}/items',
+    summary='新增报价单明细行（报入 / 报出通用，SENT 后锁定）',
+    dependencies=[Depends(RequestPermission('pm:quote:edit')), DependsRBAC],
+)
+async def add_quote_item(
+    db: CurrentSessionTransaction,
+    pk: Annotated[int, Path(description='报价单 ID')],
+    obj: AddPmQuoteItemParam,
+) -> ResponseSchemaModel[GetPmQuoteItemDetail]:
+    item = await quote_service.add_item(db=db, pk=pk, obj=obj)
+    return response_base.success(data=GetPmQuoteItemDetail.model_validate(item))
+
+
+@router.put(
+    '/quote/{pk}/items/{item_pk}',
+    summary='更新报价单明细行（部分更新，SENT 后锁定）',
+    dependencies=[Depends(RequestPermission('pm:quote:edit')), DependsRBAC],
+)
+async def update_quote_item(
+    request: Request,
+    db: CurrentSessionTransaction,
+    pk: Annotated[int, Path(description='报价单 ID')],
+    item_pk: Annotated[int, Path(description='报价行 ID')],
+    obj: UpdatePmQuoteItemParam,
+) -> ResponseSchemaModel[GetPmQuoteItemDetail]:
+    item = await quote_service.update_item(
+        db=db,
+        pk=pk,
+        item_pk=item_pk,
+        obj=obj,
+        operator_id=request.user.id,
+        operator_name=request.user.nickname,
+    )
+    return response_base.success(data=GetPmQuoteItemDetail.model_validate(item))
+
+
+@router.delete(
+    '/quote/{pk}/items',
+    summary='软删报价单明细行（SENT 后锁定）',
+    dependencies=[Depends(RequestPermission('pm:quote:edit')), DependsRBAC],
+)
+async def delete_quote_items(
+    db: CurrentSessionTransaction,
+    pk: Annotated[int, Path(description='报价单 ID')],
+    obj: DeletePmQuoteItemParam,
+) -> ResponseModel:
+    count = await quote_service.delete_items(db=db, pk=pk, pks=obj.pks)
+    if count > 0:
+        return response_base.success()
+    return response_base.fail()
 
 
 @router.post(

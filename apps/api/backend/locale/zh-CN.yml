@@ -185,6 +185,8 @@ error:
     quote_items_out_only: 报价单 {quote_no} 不是报出单，不能逐项改价
     quote_items_locked: 报价单 {quote_no} 已确认，行已锁定不可改
     quote_item_not_found: 报价行 ID={pk} 不存在
+    quote_sent_locked: 报价单 {quote_no} 已发送，明细行不可再增删改
+    quote_item_need_name_or_source: 新增明细行需要名称，或指定材料 / 工作量主数据（至少给一样）
     quote_confirm_out_only: 报价单 {quote_no} 不是报出单，不能用报出确认
     quote_send_out_only: 报价单 {quote_no} 不是报出单，不能发送
     quote_send_requires_confirmed: 报价单 {quote_no} 尚未确认，确认后才能发送

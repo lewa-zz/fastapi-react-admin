@@ -13,13 +13,17 @@ from __future__ import annotations
 
 import asyncio
 
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 
 from backend.database.db import create_database_async_engine, create_database_async_session, get_database_url
+from backend.plugin.materials.model.material import PmMaterial
+from backend.plugin.materials.model.price_history import PmPriceHistory
+from backend.plugin.pm.model import PmQuote, PmWorkItem
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -48,6 +52,9 @@ def purge() -> None:
                 await db.execute(text('DELETE FROM pm_si_file'))
                 await db.execute(text('DELETE FROM pm_si'))
                 await db.execute(text('DELETE FROM pm_party'))
+                await db.execute(text('DELETE FROM pm_price_history'))
+                await db.execute(text('DELETE FROM pm_material'))
+                await db.execute(text('DELETE FROM pm_work_item'))
                 await db.execute(text(f"DELETE FROM pm_doc_seq WHERE dc = '{TEST_DC}'"))
         finally:
             await engine.dispose()
@@ -188,3 +195,340 @@ def test_upload_list_and_download_quote_file(client: TestClient, token_headers: 
     download = client.get(f'/sys/files/{file_data["file_id"]}/download', headers=token_headers)
     assert download.status_code == 200, download.text
     assert download.content == b'%PDF-1.4 test quote attachment'
+
+
+# ─── 明细行 CRUD（报入 / 报出通用，SENT 后锁定）──────────────────────────────────
+
+
+def seed_material(
+    *,
+    code: str,
+    name_cn: str,
+    in_price: str,
+    spec: str | None = None,
+    brand: str | None = None,
+    unit: str = '台/件',
+) -> int:
+    """直接 DB 建一条材料（HTTP 建材料要走权限，种数据更快）。"""
+
+    async def _run() -> int:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                material = PmMaterial(
+                    kind='PLC',
+                    category='BMS控制柜',
+                    name_cn=name_cn,
+                    name_en=name_cn,
+                    unit=unit,
+                    in_price=Decimal(in_price),
+                    code=code,
+                    spec=spec,
+                    brand=brand,
+                )
+                db.add(material)
+                await db.flush()
+                return material.id
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(_run())
+
+
+def seed_work_item(*, code: str, name_cn: str, in_price: str, unit: str = '米') -> int:
+    """直接 DB 建一条工作量项。"""
+
+    async def _run() -> int:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                work = PmWorkItem(code=code, name_cn=name_cn, unit=unit, in_price=Decimal(in_price))
+                db.add(work)
+                await db.flush()
+                return work.id
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(_run())
+
+
+def set_quote_status(quote_id: str, status: str) -> None:
+    """直接 DB 把报价单状态改成指定值（绕过 confirm / send 的副作用）。"""
+
+    async def _run() -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                quote = await db.get(PmQuote, int(quote_id))
+                quote.status = status
+                await db.flush()
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_run())
+
+
+def list_price_history(source_id: str) -> list[dict]:
+    """按来源行 ID 读 `pm_price_history`（改价留痕）。"""
+
+    async def _run() -> list[dict]:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                rows = (
+                    await db.scalars(select(PmPriceHistory).where(PmPriceHistory.source_id == int(source_id)))
+                ).all()
+                return [
+                    {
+                        'field': r.field,
+                        'source_type': r.source_type,
+                        'source_no': r.source_no,
+                        'material_id': r.material_id,
+                        'work_item_id': r.work_item_id,
+                        'old_value': r.old_value,
+                        'new_value': r.new_value,
+                    }
+                    for r in rows
+                ]
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(_run())
+
+
+def add_item(client: TestClient, headers: dict[str, str], quote_id: str, **body: object) -> dict:
+    res = client.post(f'{PM_QUOTE}/{quote_id}/items', headers=headers, json=body)
+    assert res.status_code == 200, res.text
+    return res.json()['data']
+
+
+# ─── 报入单加行（选材料 / 选工作量 / 纯手动）──────────────────────────────────────
+
+
+def test_add_in_item_with_material_copies_snapshots(client: TestClient, token_headers: dict[str, str]) -> None:
+    """选材料：快照从 pm_material 带出，unit_price 没传用 in_price，合计重算。"""
+    material_id = seed_material(
+        code='MAT-801', name_cn='测试材料', spec='规格X', brand='品牌Y', unit='台/件', in_price='100.0000'
+    )
+    quote = create_quote(client, token_headers)
+
+    item = add_item(client, token_headers, quote['id'], material_id=material_id, qty='2')
+    assert item['item_type'] == 'MATERIAL'
+    assert item['code_snapshot'] == 'MAT-801'
+    assert item['name_snapshot'] == '测试材料'
+    assert item['spec_snapshot'] == '规格X'
+    assert item['brand_snapshot'] == '品牌Y'
+    assert item['unit'] == '台/件'
+    assert item['material_id'] == str(material_id)
+    assert item['work_item_id'] is None
+    assert Decimal(item['unit_price']) == Decimal('100.0000'), '没传价 → 用材料 in_price'
+    assert Decimal(item['in_price_snapshot']) == Decimal('100.0000')
+    assert Decimal(item['amount']) == Decimal('200.0000')
+
+    detail = client.get(f'{PM_QUOTE}/{quote["id"]}', headers=token_headers).json()['data']
+    assert Decimal(detail['total_amount']) == Decimal('200.0000'), '加行后合计 = 行金额之和'
+
+
+def test_add_in_item_with_work_item_copies_snapshots(client: TestClient, token_headers: dict[str, str]) -> None:
+    """选工作量：快照从 pm_work_item 带出，item_type=WORK，传了价就用传的。"""
+    work_id = seed_work_item(code='WK-801', name_cn='桥架安装', in_price='80.0000', unit='米')
+    quote = create_quote(client, token_headers)
+
+    item = add_item(client, token_headers, quote['id'], work_item_id=work_id, qty='3', unit_price='90.0000')
+    assert item['item_type'] == 'WORK'
+    assert item['code_snapshot'] == 'WK-801'
+    assert item['name_snapshot'] == '桥架安装'
+    assert item['unit'] == '米'
+    assert item['work_item_id'] == str(work_id)
+    assert item['material_id'] is None
+    assert Decimal(item['in_price_snapshot']) == Decimal('80.0000')
+    assert Decimal(item['unit_price']) == Decimal('90.0000'), '传了价 → 用传的'
+    assert Decimal(item['amount']) == Decimal('270.0000')
+
+
+def test_add_in_item_manual_uses_body_fields(client: TestClient, token_headers: dict[str, str]) -> None:
+    """纯手动：直接用 body 的 name/spec/brand/unit/qty/unit_price，item_type 可空。"""
+    quote = create_quote(client, token_headers)
+
+    item = add_item(
+        client,
+        token_headers,
+        quote['id'],
+        name='人工项',
+        spec='规格A',
+        brand='品牌B',
+        unit='项',
+        qty='5',
+        unit_price='12.5000',
+    )
+    assert item['item_type'] is None, '纯手动行 item_type 可空（待确认）'
+    assert item['name_snapshot'] == '人工项'
+    assert item['spec_snapshot'] == '规格A'
+    assert item['brand_snapshot'] == '品牌B'
+    assert item['unit'] == '项'
+    assert item['material_id'] is None
+    assert item['work_item_id'] is None
+    assert Decimal(item['amount']) == Decimal('62.5000')
+
+
+def test_add_item_requires_name_or_source(client: TestClient, token_headers: dict[str, str]) -> None:
+    """material_id / work_item_id / name 至少给一样，否则 400。"""
+    quote = create_quote(client, token_headers)
+    res = client.post(f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers, json={'qty': '1'})
+    assert res.status_code == 400, res.text
+
+
+# ─── 改行：改名称 / 数量 / 改价写历史 ─────────────────────────────────────────────
+
+
+def test_update_item_changes_snapshot_qty_and_writes_price_history(
+    client: TestClient, token_headers: dict[str, str]
+) -> None:
+    """改名称 / 数量直改快照；改价写 pm_price_history（source_no=单号）。"""
+    material_id = seed_material(code='MAT-802', name_cn='改价材料', in_price='100.0000')
+    quote = create_quote(client, token_headers)
+    item = add_item(client, token_headers, quote['id'], material_id=material_id, qty='2')
+
+    # 改名称 + 数量 → amount 重算
+    res = client.put(
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'name': '改名了', 'qty': '3'}
+    )
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['name_snapshot'] == '改名了'
+    assert Decimal(updated['qty']) == Decimal('3.0000')
+    assert Decimal(updated['amount']) == Decimal('300.0000'), '3 × 100'
+
+    # 改价 → 写历史（in_price）
+    res = client.put(
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'unit_price': '120.0000'}
+    )
+    assert res.status_code == 200, res.text
+    assert Decimal(res.json()['data']['unit_price']) == Decimal('120.0000')
+
+    history = list_price_history(item['id'])
+    assert len(history) == 1, '材料行改价写一条历史'
+    assert history[0]['source_type'] == 'QUOTE'
+    assert history[0]['source_no'] == quote['quote_no'], 'source_no = 报价单号'
+    assert history[0]['field'] == 'in_price'
+    assert history[0]['material_id'] == material_id
+    assert Decimal(history[0]['old_value']) == Decimal('100.0000')
+    assert Decimal(history[0]['new_value']) == Decimal('120.0000')
+
+
+def test_update_manual_item_price_writes_no_history(client: TestClient, token_headers: dict[str, str]) -> None:
+    """纯手动行（无主数据）改价不写历史。"""
+    quote = create_quote(client, token_headers)
+    item = add_item(client, token_headers, quote['id'], name='手动项', qty='1', unit_price='10.0000')
+
+    res = client.put(
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'unit_price': '99.0000'}
+    )
+    assert res.status_code == 200, res.text
+    assert list_price_history(item['id']) == [], '无主数据可挂，不写历史'
+
+
+# ─── 删行：软删 + 重算 line_no / total_amount ────────────────────────────────────
+
+
+def test_delete_items_soft_deletes_and_recalcs(client: TestClient, token_headers: dict[str, str]) -> None:
+    """软删行 → 行列表少一行、line_no 重排、合计重算。"""
+    material_id = seed_material(code='MAT-803', name_cn='删除材料', in_price='100.0000')
+    quote = create_quote(client, token_headers)
+    first = add_item(client, token_headers, quote['id'], material_id=material_id, qty='2')  # 200
+    second = add_item(client, token_headers, quote['id'], name='手动项', qty='1', unit_price='50.0000')  # 50
+
+    res = client.request(
+        'DELETE', f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers, json={'pks': [first['id']]}
+    )
+    assert res.status_code == 200, res.text
+
+    items = client.get(f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers).json()['data']
+    assert len(items) == 1
+    assert items[0]['id'] == second['id']
+    assert items[0]['line_no'] == 1, '删行后 line_no 重排 1..N'
+
+    detail = client.get(f'{PM_QUOTE}/{quote["id"]}', headers=token_headers).json()['data']
+    assert Decimal(detail['total_amount']) == Decimal('50.0000'), '删行后合计重算'
+
+
+# ─── 状态机：DRAFT / CONFIRMED 放行，SENT 锁定 ────────────────────────────────────
+
+
+def test_confirmed_quote_still_allows_item_crud(client: TestClient, token_headers: dict[str, str]) -> None:
+    """CONFIRMED 仍可增删改明细行。"""
+    material_id = seed_material(code='MAT-804', name_cn='确认材料', in_price='100.0000')
+    quote = create_quote(client, token_headers)
+    item = add_item(client, token_headers, quote['id'], material_id=material_id, qty='1')
+    set_quote_status(quote['id'], 'CONFIRMED')
+
+    # 增
+    added = add_item(client, token_headers, quote['id'], name='确认后加行', qty='1', unit_price='20.0000')
+    assert added['name_snapshot'] == '确认后加行'
+
+    # 改
+    res = client.put(f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'qty': '9'})
+    assert res.status_code == 200, res.text
+    assert Decimal(res.json()['data']['qty']) == Decimal('9.0000')
+
+    # 删
+    res = client.request(
+        'DELETE', f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers, json={'pks': [added['id']]}
+    )
+    assert res.status_code == 200, res.text
+
+
+def test_sent_quote_blocks_item_crud_with_400(client: TestClient, token_headers: dict[str, str]) -> None:
+    """SENT 后增删改一律 400，文案「已发送」。"""
+    material_id = seed_material(code='MAT-805', name_cn='发送材料', in_price='100.0000')
+    quote = create_quote(client, token_headers)
+    item = add_item(client, token_headers, quote['id'], material_id=material_id, qty='1')
+    set_quote_status(quote['id'], 'SENT')
+
+    res = client.post(f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers, json={'name': 'x'})
+    assert res.status_code == 400, res.text
+    assert '已发送' in res.json()['msg']
+
+    res = client.put(f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'name': 'y'})
+    assert res.status_code == 400, res.text
+
+    res = client.request('DELETE', f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers, json={'pks': [item['id']]})
+    assert res.status_code == 400, res.text
+
+
+# ─── 报出单：加行 / 改行（price_changed）/ 删行 ────────────────────────────────────
+
+
+def test_out_quote_add_update_delete(client: TestClient, token_headers: dict[str, str]) -> None:
+    """报出单加行（不自动套加价率）、改价 price_changed=True + out_price 历史、删行。"""
+    material_id = seed_material(code='MAT-806', name_cn='报出材料', in_price='100.0000')
+    quote = create_quote(client, token_headers, direction='OUT')
+
+    # 加行：报出价手动填，in_price_snapshot 取主数据 in_price，markup_rate 不自动算
+    item = add_item(client, token_headers, quote['id'], material_id=material_id, qty='2', unit_price='150.0000')
+    assert Decimal(item['unit_price']) == Decimal('150.0000'), 'unit_price 就是报出价'
+    assert Decimal(item['in_price_snapshot']) == Decimal('100.0000')
+    assert item['markup_rate'] is None, '不自动套加价率'
+    assert item['price_changed'] is False
+
+    # 改价 → price_changed=True + out_price 历史
+    res = client.put(
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'unit_price': '180.0000'}
+    )
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['price_changed'] is True
+    assert Decimal(updated['unit_price']) == Decimal('180.0000')
+    history = list_price_history(item['id'])
+    assert len(history) == 1
+    assert history[0]['field'] == 'out_price', '报出单改的是报出价'
+
+    # 删行
+    res = client.request('DELETE', f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers, json={'pks': [item['id']]})
+    assert res.status_code == 200, res.text
+    items = client.get(f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers).json()['data']
+    assert items == []

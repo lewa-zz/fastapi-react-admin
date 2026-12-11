@@ -29,10 +29,11 @@ from backend.common.exception import errors
 from backend.common.i18n import t
 from backend.common.pagination import paging_data
 from backend.plugin.materials.model.material import PmMaterial
+from backend.plugin.materials.model.price_history import PmPriceHistory
 from backend.plugin.materials.service.price_service import IN_PRICE, price_service
 from backend.plugin.pm.crud.crud_quote import pm_quote_dao, pm_quote_item_dao
-from backend.plugin.pm.enums import PmMatchState, PmQuoteStatus
-from backend.plugin.pm.model import PmParty, PmQuote, PmQuoteFile, PmQuoteItem, PmSi
+from backend.plugin.pm.enums import PmMatchState, PmQuoteDirection, PmQuoteItemType, PmQuoteStatus
+from backend.plugin.pm.model import PmParty, PmQuote, PmQuoteFile, PmQuoteItem, PmSi, PmWorkItem
 from backend.plugin.pm.schema.quote import GetPmQuoteDetail, GetPmQuoteFileDetail
 from backend.plugin.pm.service.quote_parser import ParsedLine, _compute_amount, _norm
 from backend.utils.timezone import timezone
@@ -43,7 +44,7 @@ if TYPE_CHECKING:
     from fastapi import UploadFile
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from backend.plugin.pm.schema.quote import UpdatePmQuoteParam
+    from backend.plugin.pm.schema.quote import AddPmQuoteItemParam, UpdatePmQuoteItemParam, UpdatePmQuoteParam
 
 #: 项目代号 —— 编号格式写死 `BKK03-<DC>[-FITOUT]-DRT-QIN/QTN-<NNN>`（与 M1 同一口径）
 PROJECT_CODE = 'BKK03'
@@ -264,6 +265,244 @@ class QuoteService:
     async def list_items(self, db: AsyncSession, pk: int) -> list[PmQuoteItem]:
         await self._get(db, pk)
         return await pm_quote_item_dao.list_by_quote(db, pk)
+
+    # ── 明细行 CRUD（报入 / 报出通用；SENT 后锁定）─────────────────────────────────
+
+    @staticmethod
+    def _ensure_items_editable(quote: PmQuote) -> None:
+        """增删改明细行只拦 SENT（DRAFT / CONFIRMED 都放行）。"""
+        if quote.status == PmQuoteStatus.sent.value:
+            raise errors.RequestError(msg=t('error.pm.quote_sent_locked', quote_no=quote.quote_no))
+
+    @staticmethod
+    async def _recalc_items(db: AsyncSession, quote: PmQuote) -> None:
+        """重排行号 1..N + 重算 `total_amount`（所有行 amount 之和）。"""
+        items = await pm_quote_item_dao.list_by_quote(db, quote.id)
+        total = Decimal(0)
+        for idx, item in enumerate(items, start=1):
+            item.line_no = idx
+            total += item.amount or Decimal(0)
+        quote.total_amount = total
+
+    @staticmethod
+    async def _resolve_source(
+        db: AsyncSession, *, material_id: int | None, work_item_id: int | None
+    ) -> tuple[PmMaterial | None, PmWorkItem | None]:
+        """按 ID 加载主数据（软删视同不存在）。"""
+        material: PmMaterial | None = None
+        work_item: PmWorkItem | None = None
+        if material_id is not None:
+            material = await db.scalar(select(PmMaterial).where(PmMaterial.id == material_id, PmMaterial.deleted == 0))
+            if material is None:
+                raise errors.NotFoundError(msg=t('error.pm.material_not_found', pk=material_id))
+        if work_item_id is not None:
+            work_item = await db.scalar(
+                select(PmWorkItem).where(PmWorkItem.id == work_item_id, PmWorkItem.deleted == 0)
+            )
+            if work_item is None:
+                raise errors.NotFoundError(msg=t('error.pm.work_item_not_found', pk=work_item_id))
+        return material, work_item
+
+    async def add_item(self, db: AsyncSession, pk: int, *, obj: AddPmQuoteItemParam) -> PmQuoteItem:
+        """新增一行：主数据带出快照，纯手动直接用 body；重算 line_no + total_amount。
+
+        - 材料 / 工作量：`item_type` 强制 MATERIAL / WORK，`unit_price` 没传用主数据 in_price；
+        - 纯手动：`item_type` 可空（待确认），`markup_rate` / `in_price_snapshot` 不自动算。
+        """
+        quote = await self._get(db, pk)
+        self._ensure_items_editable(quote)
+
+        material, work_item = await self._resolve_source(db, material_id=obj.material_id, work_item_id=obj.work_item_id)
+        name = (obj.name or '').strip()
+        if material is None and work_item is None and not name:
+            raise errors.RequestError(msg=t('error.pm.quote_item_need_name_or_source'))
+
+        if material is not None:
+            item_type: str | None = PmQuoteItemType.material.value
+            code_snapshot = material.code
+            name_snapshot = material.name_cn
+            spec_snapshot = material.spec
+            brand_snapshot = material.brand
+            unit = material.unit
+            in_price_snapshot = material.in_price
+            unit_price = obj.unit_price if obj.unit_price is not None else material.in_price
+        elif work_item is not None:
+            item_type = PmQuoteItemType.work.value
+            code_snapshot = work_item.code
+            name_snapshot = work_item.name_cn
+            spec_snapshot = None
+            brand_snapshot = None
+            unit = work_item.unit
+            in_price_snapshot = work_item.in_price
+            unit_price = obj.unit_price if obj.unit_price is not None else work_item.in_price
+        else:
+            item_type = obj.item_type
+            code_snapshot = None
+            name_snapshot = name
+            spec_snapshot = obj.spec
+            brand_snapshot = obj.brand
+            unit = obj.unit
+            in_price_snapshot = None
+            unit_price = obj.unit_price
+
+        existing = await pm_quote_item_dao.list_by_quote(db, quote.id)
+        item = PmQuoteItem(
+            quote_id=quote.id,
+            line_no=len(existing) + 1,
+            name_snapshot=name_snapshot,
+            item_type=item_type,
+            material_id=material.id if material else None,
+            work_item_id=work_item.id if work_item else None,
+            code_snapshot=code_snapshot,
+            spec_snapshot=spec_snapshot,
+            brand_snapshot=brand_snapshot,
+            unit=unit,
+            qty=obj.qty,
+            unit_price=unit_price,
+            amount=_compute_amount(obj.qty, unit_price),
+            in_price_snapshot=in_price_snapshot,
+        )
+        db.add(item)
+        await db.flush()
+        await self._recalc_items(db, quote)
+        return item
+
+    async def _apply_price_change(
+        self,
+        db: AsyncSession,
+        quote: PmQuote,
+        item: PmQuoteItem,
+        new_value: Decimal,
+        operator_id: int | None,
+        operator_name: str | None,
+    ) -> None:
+        """改行价写 `pm_price_history`（source_type=QUOTE、source_no=单号）。
+
+        - 材料行：走 `apply_price_change`（同步材料价格 + 写历史）；
+        - 工作量行：直接写 `pm_price_history`（`work_item_id`，`material_id` 空）；
+        - 纯手动行（无主数据）：不写历史。
+        """
+        field = 'in_price' if quote.direction == PmQuoteDirection.in_.value else 'out_price'
+        if item.material_id is not None:
+            material = await db.scalar(select(PmMaterial).where(PmMaterial.id == item.material_id))
+            if material is not None:
+                await price_service.apply_price_change(
+                    db,
+                    material=material,
+                    field=field,
+                    new_value=new_value,
+                    source_type='QUOTE',
+                    source_no=quote.quote_no,
+                    source_id=item.id,
+                    operator_id=operator_id,
+                    operator_name=operator_name,
+                )
+        elif item.work_item_id is not None:
+            db.add(
+                PmPriceHistory(
+                    material_id=None,
+                    work_item_id=item.work_item_id,
+                    field=field,
+                    source_type='QUOTE',
+                    material_code=item.code_snapshot,
+                    old_value=item.unit_price,
+                    new_value=new_value,
+                    source_no=quote.quote_no,
+                    source_id=item.id,
+                    operator_id=operator_id,
+                    operator_name=operator_name,
+                )
+            )
+
+    async def _apply_item_updates(self, db: AsyncSession, item: PmQuoteItem, obj: UpdatePmQuoteItemParam) -> None:
+        """把 body 里的快照字段 + 主数据重指定应用到行上（改价除外，走 `_apply_price_change`）。"""
+        # 主数据重指定：先重取快照，再让本请求里的显式字段覆盖
+        if obj.material_id is not None:
+            material, _ = await self._resolve_source(db, material_id=obj.material_id, work_item_id=None)
+            item.material_id = material.id
+            item.work_item_id = None
+            item.item_type = PmQuoteItemType.material.value
+            item.code_snapshot = material.code
+            item.name_snapshot = material.name_cn
+            item.spec_snapshot = material.spec
+            item.brand_snapshot = material.brand
+            item.unit = material.unit
+            item.in_price_snapshot = material.in_price
+        elif obj.work_item_id is not None:
+            _, work_item = await self._resolve_source(db, material_id=None, work_item_id=obj.work_item_id)
+            item.work_item_id = work_item.id
+            item.material_id = None
+            item.item_type = PmQuoteItemType.work.value
+            item.code_snapshot = work_item.code
+            item.name_snapshot = work_item.name_cn
+            item.spec_snapshot = None
+            item.brand_snapshot = None
+            item.unit = work_item.unit
+            item.in_price_snapshot = work_item.in_price
+
+        if obj.name is not None:
+            item.name_snapshot = obj.name
+        if obj.spec is not None:
+            item.spec_snapshot = obj.spec
+        if obj.brand is not None:
+            item.brand_snapshot = obj.brand
+        if obj.unit is not None:
+            item.unit = obj.unit
+        if obj.qty is not None:
+            item.qty = obj.qty
+
+    async def update_item(
+        self,
+        db: AsyncSession,
+        pk: int,
+        *,
+        item_pk: int,
+        obj: UpdatePmQuoteItemParam,
+        operator_id: int | None,
+        operator_name: str | None,
+    ) -> PmQuoteItem:
+        """部分更新一行：快照字段直改；改价写历史（报出单 `price_changed=True`）。"""
+        quote = await self._get(db, pk)
+        self._ensure_items_editable(quote)
+
+        item = await db.scalar(select(PmQuoteItem).where(PmQuoteItem.id == item_pk, PmQuoteItem.deleted == 0))
+        if item is None or item.quote_id != quote.id:
+            raise errors.NotFoundError(msg=t('error.pm.quote_item_not_found', pk=item_pk))
+
+        await self._apply_item_updates(db, item, obj)
+
+        if obj.unit_price is not None and obj.unit_price != item.unit_price:
+            await self._apply_price_change(db, quote, item, obj.unit_price, operator_id, operator_name)
+            item.unit_price = obj.unit_price
+            if quote.direction == PmQuoteDirection.out.value:
+                item.price_changed = True
+
+        item.amount = _compute_amount(item.qty, item.unit_price)
+        await self._recalc_items(db, quote)
+        return item
+
+    async def delete_items(self, db: AsyncSession, pk: int, *, pks: list[int]) -> int:
+        """软删指定行，重算 line_no + total_amount。"""
+        quote = await self._get(db, pk)
+        self._ensure_items_editable(quote)
+        items = list(
+            (
+                await db.scalars(
+                    select(PmQuoteItem).where(
+                        PmQuoteItem.id.in_(pks), PmQuoteItem.quote_id == quote.id, PmQuoteItem.deleted == 0
+                    )
+                )
+            ).all()
+        )
+        for item in items:
+            item.deleted = item.id
+            item.deleted_time = timezone.now()
+        if items:
+            # 🔴 会话是 `autoflush=False`：软删是 pending 状态，先 flush 再重算，
+            # 否则 `_recalc_items` 的 SELECT（deleted == 0）会把刚软删的行又读回来。
+            await db.flush()
+            await self._recalc_items(db, quote)
+        return len(items)
 
     async def get_quote_list(
         self,

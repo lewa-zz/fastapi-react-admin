@@ -184,6 +184,8 @@ error:
     quote_items_out_only: 'Quote {quote_no} is not an outbound quote; line editing is outbound-only'
     quote_items_locked: 'Quote {quote_no} is confirmed; its lines are locked and cannot be edited'
     quote_item_not_found: 'Quote line ID={pk} does not exist'
+    quote_sent_locked: 'Quote {quote_no} has been sent; its lines can no longer be added, edited or deleted'
+    quote_item_need_name_or_source: 'A new line needs a name or a material/work-item reference (at least one)'
     quote_confirm_out_only: 'Quote {quote_no} is not an outbound quote; cannot use outbound confirm'
     quote_send_out_only: 'Quote {quote_no} is not an outbound quote and cannot be sent'
     quote_send_requires_confirmed: 'Quote {quote_no} is not confirmed; confirm before sending'

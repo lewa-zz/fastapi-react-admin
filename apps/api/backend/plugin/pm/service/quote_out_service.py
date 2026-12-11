@@ -257,12 +257,12 @@ class QuoteOutService:
         operator_id: int | None,
         operator_name: str | None,
     ) -> PmQuote:
-        """DRAFT 阶段逐项改价。改过的行 `price_changed=True`，MATERIAL 行写价格历史。"""
+        """逐项改价（DRAFT / CONFIRMED 都放行，只拦 SENT）。改过的行 `price_changed=True`，MATERIAL 行写价格历史。"""
         quote = await self._get(db, pk)
         if quote.direction != PmQuoteDirection.out.value:
             raise errors.RequestError(msg=t('error.pm.quote_items_out_only', quote_no=quote.quote_no))
-        if quote.status != PmQuoteStatus.draft.value:
-            raise errors.RequestError(msg=t('error.pm.quote_items_locked', quote_no=quote.quote_no))
+        if quote.status == PmQuoteStatus.sent.value:
+            raise errors.RequestError(msg=t('error.pm.quote_sent_locked', quote_no=quote.quote_no))
 
         existing = {it.id: it for it in await pm_quote_item_dao.list_by_quote(db, pk)}
         for upd in items:

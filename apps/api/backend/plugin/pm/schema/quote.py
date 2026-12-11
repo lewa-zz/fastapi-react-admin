@@ -141,17 +141,53 @@ class ConfirmPmQuoteParam(SchemaBase):
 
 
 class UpdatePmQuoteItemsParam(SchemaBase):
-    """报出单逐项改价（DRAFT 阶段）。改过的行 price_changed=True 并写价格历史。"""
+    """报出单逐项改价。改过的行 price_changed=True 并写价格历史。"""
 
     items: list['UpdatePmQuoteItemParam'] = Field(description='要改的行列表')
 
 
 class UpdatePmQuoteItemParam(SchemaBase):
-    """单行改价：id 定位行，unit_price / qty 是要改到的值。"""
+    """明细行部分更新（所有字段可选）。
 
-    id: int = Field(description='报价行 ID')
-    unit_price: Decimal | None = Field(None, description='报出单价（要改到的值）')
-    qty: Decimal | None = Field(None, description='数量（要改到的值，可空=不改）')
+    - 单行改行（`PUT /quote/{pk}/items/{item_pk}`）：id 走路径，body 里 `id` 不读；
+    - 报出单逐项改价（`PUT /quote/{pk}/items`）：靠 `id` 定位行，`unit_price` / `qty` 是要改到的值。
+    """
+
+    id: int | None = Field(None, description='报价行 ID（报出单逐项改价时传）')
+    name: str | None = Field(None, description='名称（快照）')
+    spec: str | None = Field(None, description='规格（快照）')
+    brand: str | None = Field(None, description='品牌（快照）')
+    unit: str | None = Field(None, description='单位（快照）')
+    qty: Decimal | None = Field(None, description='数量')
+    unit_price: Decimal | None = Field(None, description='单价')
+    material_id: int | None = Field(None, description='材料 ID')
+    work_item_id: int | None = Field(None, description='工作量项 ID')
+
+
+class AddPmQuoteItemParam(SchemaBase):
+    """新增明细行。`material_id` / `work_item_id` / `name` 至少给一样。
+
+    - 给了 `material_id` → 从 `pm_material` 带出快照，`item_type=MATERIAL`；
+    - 给了 `work_item_id` → 从 `pm_work_item` 带出快照，`item_type=WORK`；
+    - 都没给（纯手动）→ 直接用 `name` / `spec` / `brand` / `unit` / `qty` / `unit_price`，
+      `item_type` 可空（待确认）。
+    """
+
+    item_type: str | None = Field(None, description='类型（MATERIAL / WORK；空=待确认）')
+    material_id: int | None = Field(None, description='材料 ID')
+    work_item_id: int | None = Field(None, description='工作量项 ID')
+    name: str | None = Field(None, description='名称')
+    spec: str | None = Field(None, description='规格')
+    brand: str | None = Field(None, description='品牌')
+    unit: str | None = Field(None, description='单位')
+    qty: Decimal | None = Field(None, description='数量')
+    unit_price: Decimal | None = Field(None, description='单价')
+
+
+class DeletePmQuoteItemParam(SchemaBase):
+    """软删明细行（`pks` = 行 ID 列表）。"""
+
+    pks: list[int] = Field(description='报价行 ID 列表')
 
 
 class SendPmQuoteParam(SchemaBase):

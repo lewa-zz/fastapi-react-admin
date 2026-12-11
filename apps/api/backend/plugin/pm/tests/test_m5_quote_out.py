@@ -4,7 +4,7 @@
 - **快照不变量**：生成后改 IN 材料价 → OUT 行快照不变。
 - **加价率**：未配置 → 0% + `markup_rate=NULL`（显式「未配置」）；配置 15% → 单价 = 报入 × 1.15。
 - **改价留痕**：手工改行价 → `price_changed=True` + `pm_price_history` +1 行、`source_no=报出单号`。
-- **确认锁定**：确认后改行 → 明确报错（不是静默）。
+- **发送锁定**：发送（SENT）后改行 → 明确报错；确认（CONFIRMED）后仍可改（M5.2 放开）。
 - **出件**：两 sheet（Materials / Works），单价列是报出价。
 """
 
@@ -270,7 +270,9 @@ def test_edit_line_price_writes_history_and_marks_changed() -> None:
     asyncio.run(_run())
 
 
-def test_edit_after_confirm_raises() -> None:
+def test_edit_after_confirm_allowed_and_after_sent_raises() -> None:
+    """状态机：确认（CONFIRMED）后仍可改行，发送（SENT）后才锁定。"""
+
     async def _run() -> None:
         engine = create_database_async_engine(get_database_url(unittest=True))
         maker = create_database_async_session(engine)
@@ -279,13 +281,29 @@ def test_edit_after_confirm_raises() -> None:
                 await _make_material(db, name_cn='锁定材料', in_price='100.0000')
                 in_quote = await _confirm_in(db, lines=[_line(name='锁定材料', qty='1', unit_price='100')])
                 out_quote = await quote_out_service.generate_out(db, in_quote.id)
-                await quote_out_service.confirm_out(db, out_quote.id, confirmed_by='测试员')
-
                 item = (await _items(db, out_quote.id))[0]
-                from backend.common.exception.errors import RequestError
+
+                # CONFIRMED 仍可改（M5.2 放开：增删改只拦 SENT）
+                await quote_out_service.confirm_out(db, out_quote.id, confirmed_by='测试员')
                 from backend.plugin.pm.schema.quote import UpdatePmQuoteItemParam
 
-                with pytest.raises(RequestError, match='锁定'):
+                await quote_out_service.update_items(
+                    db,
+                    out_quote.id,
+                    items=[UpdatePmQuoteItemParam(id=item.id, unit_price=Decimal(110))],
+                    operator_id=1,
+                    operator_name='x',
+                )
+                await db.refresh(item)
+                assert item.unit_price == Decimal('110.0000'), 'CONFIRMED 后改价仍应生效'
+
+                # SENT 后锁定
+                from backend.common.exception.errors import RequestError
+                from backend.plugin.pm.enums import PmQuoteStatus
+
+                out_quote.status = PmQuoteStatus.sent.value
+                await db.flush()
+                with pytest.raises(RequestError, match='已发送'):
                     await quote_out_service.update_items(
                         db,
                         out_quote.id,
