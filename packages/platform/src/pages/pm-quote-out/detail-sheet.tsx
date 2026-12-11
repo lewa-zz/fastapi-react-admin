@@ -1,9 +1,25 @@
-/*报出报价单详情抽屉：行列表（报入价 / 加价率 / 报出价）+ 逐项改价（DRAFT）+ 确认 + 发送 + 导出*/
+/*报出报价单详情抽屉：行列表（报入价 / 加价率 / 报出价）+ 加行 / 改行 / 删行 + 逐项改价（DRAFT）
+ * + 确认 + 发送 + 导出
+ *
+ * 明细行的编辑入口判据和后端一致：**只拦 `SENT`**（`DRAFT` / `CONFIRMED` 都放行）。
+ * 抽屉里其实有两条改价的路，刻意的：
+ * - 底部「保存改价」是**批量**改报出价（`PUT /quote/{pk}/items`），一屏把整单价格扫一遍；
+ * - 行内「编辑」是**单行**全字段（名称 / 规格 / 单位 / 数量 / 单价），
+ *   走 `PUT /quote/{pk}/items/{item_pk}`，改单价会写价格历史并标 `price_changed`。
+ */
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
-import { IconCheck, IconDownload, IconLoader2, IconSend } from "@tabler/icons-react"
+import {
+  IconCheck,
+  IconDownload,
+  IconLoader2,
+  IconPencil,
+  IconPlus,
+  IconSend,
+  IconTrash,
+} from "@tabler/icons-react"
 
 import { formatDateTime } from "@admin/i18n"
 import { Button } from "@admin/ui/components/button"
@@ -19,11 +35,16 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@admin/ui/components/sheet"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@admin/ui/components/tooltip"
 
 import { Can } from "../../auth/can"
+import { usePerm } from "../../auth/use-perm"
+import { ConfirmDialog } from "../../shell/confirm-dialog"
 import { useTabPortalContainer } from "../../shell/tab-outlet"
 import { EmptyCell } from "../_shared/cells"
 import { DetailIdRow, DetailSection } from "../_shared/detail-sheet"
+import { AddQuoteItemDialog, EditQuoteItemDialog } from "../pm-shared/quote-item-dialogs"
+import { sumAmount } from "../pm-shared/quote-item-types"
 import { PmAttachments } from "../pm-si/attachments"
 import {
   downloadQuote,
@@ -31,11 +52,15 @@ import {
   quoteItemsQuery,
   quoteQuery,
   toNumber,
+  useAddQuoteItem,
   useConfirmOut,
+  useDeleteQuoteItems,
   useSendQuote,
+  useUpdateQuoteItem,
   useUpdateQuoteItems,
   useUploadQuoteFile,
   type Quote,
+  type QuoteItem,
 } from "./api"
 
 const STATUS_LABEL: Record<string, string> = {
@@ -58,6 +83,11 @@ function Markup({ value }: { value: number | string | null }) {
   return <span className="tabular-nums text-emerald-600">{n.toFixed(2)}%</span>
 }
 
+/** 明细行的编辑入口：`DRAFT` / `CONFIRMED` 可改，`SENT`（及归档）不给 */
+function isItemsEditable(status: string) {
+  return status === "DRAFT" || status === "CONFIRMED"
+}
+
 export function QuoteOutDetailSheet({
   open,
   onOpenChange,
@@ -70,10 +100,14 @@ export function QuoteOutDetailSheet({
   const { t } = useTranslation()
   // 抽屉里能跳到指令单：portal 挂进本 tab 的根节点，切走时跟着一起隐藏（见 shell 分册）
   const container = useTabPortalContainer()
+  const { can } = usePerm()
   const detailQuery = useQuery(quoteQuery(quote?.id ?? ""))
   const itemsQuery = useQuery(quoteItemsQuery(quote?.id ?? ""))
   const filesQuery = useQuery(quoteFilesQuery(quote?.id ?? ""))
   const updateItems = useUpdateQuoteItems()
+  const addItem = useAddQuoteItem()
+  const updateItem = useUpdateQuoteItem()
+  const deleteItems = useDeleteQuoteItems()
   const confirm = useConfirmOut()
   const send = useSendQuote()
   const upload = useUploadQuoteFile()
@@ -81,6 +115,10 @@ export function QuoteOutDetailSheet({
   const [prices, setPrices] = React.useState<Record<string, string>>({})
   const [recipients, setRecipients] = React.useState("")
   const [err, setErr] = React.useState<string | null>(null)
+  const [addOpen, setAddOpen] = React.useState(false)
+  const [editing, setEditing] = React.useState<QuoteItem | null>(null)
+  const [deleting, setDeleting] = React.useState<QuoteItem | null>(null)
+  const [deleteErr, setDeleteErr] = React.useState<string | null>(null)
 
   const rows = itemsQuery.data ?? []
 
@@ -88,6 +126,10 @@ export function QuoteOutDetailSheet({
     setErr(null)
     setPrices({})
     setRecipients("")
+    setAddOpen(false)
+    setEditing(null)
+    setDeleting(null)
+    setDeleteErr(null)
   }, [quote?.id])
 
   if (!quote) {
@@ -101,6 +143,8 @@ export function QuoteOutDetailSheet({
   const current = detailQuery.data ?? quote
   const isDraft = current.status === "DRAFT"
   const isConfirmed = current.status === "CONFIRMED"
+  const canEditItems = can("pm:quote:edit") && isItemsEditable(current.status)
+  const total = sumAmount(rows)
 
   const priceOf = (id: string) => {
     const p = prices[id]
@@ -139,7 +183,7 @@ export function QuoteOutDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="data-[side=right]:sm:max-w-3xl" container={container}>
+      <SheetContent side="right" className="data-[side=right]:sm:max-w-4xl" container={container}>
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <span>{t("报出报价")}</span>
@@ -152,7 +196,7 @@ export function QuoteOutDetailSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-2">
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-4 py-2" data-testid="quote-out-detail">
           <DetailSection title={t("基本信息")}>
             <DetailIdRow label={t("报价单 ID")} value={current.id} labelWidth="w-24" />
             <Descriptions columns={2}>
@@ -184,12 +228,34 @@ export function QuoteOutDetailSheet({
           </DetailSection>
 
           <DetailSection title={t("报价行")}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-muted-foreground" data-testid="quote-out-items-summary">
+                {itemsQuery.isSuccess
+                  ? t("共 {{n}} 行 · 合计 {{total}}", { n: rows.length, total: total.toFixed(2) })
+                  : null}
+                {current.status === "SENT" ? ` · ${t("已发送，明细行已锁定")}` : null}
+              </span>
+              {canEditItems ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setAddOpen(true)}
+                  data-testid="quote-item-add"
+                >
+                  <IconPlus className="size-4" />
+                  {t("加行")}
+                </Button>
+              ) : null}
+            </div>
+
             {itemsQuery.isError ? (
-              <QueryError error={itemsQuery.error} onRetry={() => itemsQuery.refetch()} />
+              <QueryError error={itemsQuery.error} onRetry={() => void itemsQuery.refetch()} />
             ) : itemsQuery.isPending ? (
               <p className="py-6 text-center text-sm text-muted-foreground">{t("加载中…")}</p>
             ) : rows.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t("还没有报价行")}</p>
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {canEditItems ? t("还没有报价行，点「加行」补一条") : t("还没有报价行")}
+              </p>
             ) : (
               <div className="overflow-x-auto rounded-md border">
                 <table className="w-full text-sm">
@@ -202,21 +268,32 @@ export function QuoteOutDetailSheet({
                           </th>
                         ),
                       )}
+                      {canEditItems ? (
+                        <th className="sticky right-0 z-20 bg-[color-mix(in_oklab,var(--muted)_40%,var(--popover))] px-2 py-2 text-end font-medium text-muted-foreground whitespace-nowrap shadow-[inset_1px_0_0_var(--border)]">
+                          {t("操作")}
+                        </th>
+                      ) : null}
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.id} className="border-b last:border-0">
-                        <td className="px-2 py-2 whitespace-nowrap">{r.line_no}</td>
+                        <td className="px-2 py-2 whitespace-nowrap tabular-nums">{r.line_no}</td>
                         <td className="px-2 py-2 whitespace-nowrap">
                           {r.item_type === "MATERIAL" ? "材料" : r.item_type === "WORK" ? "工作量" : "—"}
                         </td>
-                        <td className="px-2 py-2 max-w-[14rem]">
+                        <td className="px-2 py-2 max-w-[13rem]">
                           <div className="truncate" title={r.name_snapshot}>
-                            {r.name_snapshot}
+                            {r.name_snapshot || "—"}
                           </div>
+                          {/* 规格收在名称下面一行，不再单独占一列（这张表已经有十列） */}
+                          {r.spec_snapshot ? (
+                            <div className="truncate text-xs text-muted-foreground" title={r.spec_snapshot}>
+                              {r.spec_snapshot}
+                            </div>
+                          ) : null}
                         </td>
-                        <td className="px-2 py-2 whitespace-nowrap">{r.unit ?? "—"}</td>
+                        <td className="px-2 py-2 whitespace-nowrap">{r.unit || "—"}</td>
                         <td className="px-2 py-2 text-end">
                           <Fmt value={r.qty} />
                         </td>
@@ -241,6 +318,47 @@ export function QuoteOutDetailSheet({
                         <td className="px-2 py-2 text-end">
                           <Fmt value={r.amount} />
                         </td>
+                        {canEditItems ? (
+                          <td className="sticky right-0 z-[1] bg-popover px-2 py-1 whitespace-nowrap shadow-[inset_1px_0_0_var(--border)]">
+                            <div className="flex items-center justify-end gap-1">
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      size="icon-sm"
+                                      variant="ghost"
+                                      aria-label={t("编辑")}
+                                      data-testid={`quote-item-edit-${r.line_no}`}
+                                      onClick={() => setEditing(r)}
+                                    />
+                                  }
+                                >
+                                  <IconPencil className="size-4" />
+                                </TooltipTrigger>
+                                <TooltipContent>{t("编辑")}</TooltipContent>
+                              </Tooltip>
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      size="icon-sm"
+                                      variant="ghost"
+                                      aria-label={t("删除")}
+                                      data-testid={`quote-item-delete-${r.line_no}`}
+                                      onClick={() => {
+                                        setDeleteErr(null)
+                                        setDeleting(r)
+                                      }}
+                                    />
+                                  }
+                                >
+                                  <IconTrash className="size-4 text-destructive" />
+                                </TooltipTrigger>
+                                <TooltipContent>{t("删除")}</TooltipContent>
+                              </Tooltip>
+                            </div>
+                          </td>
+                        ) : null}
                       </tr>
                     ))}
                   </tbody>
@@ -322,6 +440,57 @@ export function QuoteOutDetailSheet({
           </Can>
           <SheetClose render={<Button variant="outline" type="button" />}>{t("关闭")}</SheetClose>
         </SheetFooter>
+
+        <AddQuoteItemDialog
+          open={addOpen}
+          onOpenChange={setAddOpen}
+          onSubmit={(body) => addItem.mutateAsync({ id: current.id, body })}
+        />
+
+        <EditQuoteItemDialog
+          open={editing !== null}
+          onOpenChange={(o) => {
+            if (!o) setEditing(null)
+          }}
+          item={editing}
+          priceHint={t("改单价会写价格历史，并把这一行标成「已改价」")}
+          onSubmit={async (body) => {
+            if (!editing) return
+            await updateItem.mutateAsync({ id: current.id, itemId: editing.id, body })
+          }}
+        />
+
+        <ConfirmDialog
+          open={deleting !== null}
+          onOpenChange={(o) => {
+            if (!o) {
+              setDeleting(null)
+              setDeleteErr(null)
+            }
+          }}
+          title={t("删除报价行")}
+          description={
+            deleting
+              ? t("删除第 {{no}} 行「{{name}}」？行号会重排，合计跟着变。", {
+                  no: deleting.line_no,
+                  name: deleting.name_snapshot,
+                })
+              : undefined
+          }
+          error={deleteErr}
+          destructive
+          pending={deleteItems.isPending}
+          onConfirm={async () => {
+            if (!deleting) return
+            setDeleteErr(null)
+            try {
+              await deleteItems.mutateAsync({ id: current.id, pks: [deleting.id] })
+              setDeleting(null)
+            } catch (e) {
+              setDeleteErr(e instanceof Error ? e.message : t("删除失败"))
+            }
+          }}
+        />
       </SheetContent>
     </Sheet>
   )

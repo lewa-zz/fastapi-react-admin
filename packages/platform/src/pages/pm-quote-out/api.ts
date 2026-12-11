@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api, fetchFile, uploadFile, type PageData } from "../../api-client/client"
+import type { AddQuoteItemBody, UpdateQuoteItemBody } from "../pm-shared/quote-item-types"
 
 /** 雪花 ID 一律字符串，不要 `Number()`（硬纪律 6） */
 export type Quote = {
@@ -186,6 +187,55 @@ export function useConfirmOut() {
     mutationFn: (id: string) => api.POST<Quote>(`${BASE}/${id}/confirm`, { body: {} }),
     onSuccess: invalidate,
     meta: { suppressErrorToast: true },
+  })
+}
+
+/**
+ * 明细行增删改之后要重取的东西：**行列表 + 详情**。
+ *
+ * 详情的 `total_amount` 由后端 `_recalc_items` 每次重算，列表页也显示合计 ——
+ * 所以一次 invalidate 到 `quoteKeys.all`（list / detail / items / files 的公共前缀）。
+ */
+function useInvalidateItems() {
+  const qc = useQueryClient()
+  return () => qc.invalidateQueries({ queryKey: quoteKeys.all })
+}
+
+/** 加一行（`DRAFT` / `CONFIRMED` 可用；`SENT` 后端 400，前端也不给入口） */
+export function useAddQuoteItem() {
+  const invalidate = useInvalidateItems()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: AddQuoteItemBody }) =>
+      api.POST<QuoteItem>(`${BASE}/${id}/items`, { body }),
+    onSuccess: invalidate,
+    meta: { suppressErrorToast: true },
+  })
+}
+
+/**
+ * 改一行。
+ *
+ * ⚠️ 报出单这一路上，**改了 `unit_price` 会写 `pm_price_history` 并把行标成
+ * `price_changed`**（后端 `update_item`）—— 所以调用方只该发真的变了的字段，
+ * 别全量回传（见 `quote-item-types.ts` 的差量说明）。
+ */
+export function useUpdateQuoteItem() {
+  const invalidate = useInvalidateItems()
+  return useMutation({
+    mutationFn: ({ id, itemId, body }: { id: string; itemId: string; body: UpdateQuoteItemBody }) =>
+      api.PUT<QuoteItem>(`${BASE}/${id}/items/${itemId}`, { body }),
+    onSuccess: invalidate,
+    meta: { suppressErrorToast: true },
+  })
+}
+
+/** 删行（软删；`pks` 是行 id 数组 —— 雪花 ID 一律字符串，硬纪律 6） */
+export function useDeleteQuoteItems() {
+  const invalidate = useInvalidateItems()
+  return useMutation({
+    mutationFn: ({ id, pks }: { id: string; pks: string[] }) =>
+      api.DELETE(`${BASE}/${id}/items`, { body: { pks } }),
+    onSuccess: invalidate,
   })
 }
 

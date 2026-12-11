@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api, fetchFile, uploadFile, type PageData } from "../../api-client/client"
+import type { AddQuoteItemBody, UpdateQuoteItemBody } from "../pm-shared/quote-item-types"
 
 /** 雪花 ID 一律字符串，不要 `Number()`（硬纪律 6） */
 export type Quote = {
@@ -252,6 +253,52 @@ export function useConfirmQuote() {
       api.POST<Quote>(`${BASE}/${id}/confirm`, { body: { currency, lines } }),
     onSuccess: invalidate,
     meta: { suppressErrorToast: true },
+  })
+}
+
+/**
+ * 明细行增删改之后要重取的东西：**行列表 + 详情**。
+ *
+ * 详情上挂着 `total_amount`（后端 `_recalc_items` 每次都会重算），
+ * 列表页也显示合计 —— 所以一次 invalidate 到 `quoteKeys.all`
+ * （它是 list / detail / items / files 的公共前缀，`files` 顺手重取一次没有害处）。
+ * 只失效 `items` 的话，抽屉头部的合计会停在改之前的数。
+ */
+function useInvalidateItems() {
+  const qc = useQueryClient()
+  return () => qc.invalidateQueries({ queryKey: quoteKeys.all })
+}
+
+/** 加一行（`DRAFT` / `CONFIRMED` 可用；`SENT` 后端 400，前端也不给入口） */
+export function useAddQuoteItem() {
+  const invalidate = useInvalidateItems()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: AddQuoteItemBody }) =>
+      api.POST<QuoteItem>(`${BASE}/${id}/items`, { body }),
+    onSuccess: invalidate,
+    // 弹窗里内联显示后端原因（「材料不存在」「已发送后锁定」），全局 toast 是重复噪音
+    meta: { suppressErrorToast: true },
+  })
+}
+
+/** 改一行（部分更新：`null` = 不改，清空可选字段要发空串） */
+export function useUpdateQuoteItem() {
+  const invalidate = useInvalidateItems()
+  return useMutation({
+    mutationFn: ({ id, itemId, body }: { id: string; itemId: string; body: UpdateQuoteItemBody }) =>
+      api.PUT<QuoteItem>(`${BASE}/${id}/items/${itemId}`, { body }),
+    onSuccess: invalidate,
+    meta: { suppressErrorToast: true },
+  })
+}
+
+/** 删行（软删；`pks` 是行 id 数组 —— 雪花 ID 一律字符串，硬纪律 6） */
+export function useDeleteQuoteItems() {
+  const invalidate = useInvalidateItems()
+  return useMutation({
+    mutationFn: ({ id, pks }: { id: string; pks: string[] }) =>
+      api.DELETE(`${BASE}/${id}/items`, { body: { pks } }),
+    onSuccess: invalidate,
   })
 }
 
