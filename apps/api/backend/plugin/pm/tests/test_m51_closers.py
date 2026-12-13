@@ -71,7 +71,10 @@ async def _confirm_in(db, *, lines: list[QuoteLine]) -> PmQuote:
     )
 
 
-def _line(*, name: str, qty: str = '1', unit_price: str, item_type: str = 'MATERIAL') -> QuoteLine:
+def _line(*, name: str, qty: str = '1', unit_price: str, item_type: str = 'MATERIAL', unit: str = '项') -> QuoteLine:
+    # 旧格式语义：单一综合价 → 材料行归材料列、人工行归人工列，另一列 0
+    material_unit_price = unit_price if item_type == 'MATERIAL' else '0'
+    labor_unit_price = unit_price if item_type == 'WORK' else '0'
     return QuoteLine(
         line_no=None,
         row_no=1,
@@ -79,7 +82,7 @@ def _line(*, name: str, qty: str = '1', unit_price: str, item_type: str = 'MATER
         name=name,
         spec=None,
         brand=None,
-        unit='项',
+        unit=unit,
         qty=Decimal(qty),
         unit_price=Decimal(unit_price),
         amount=(Decimal(qty) * Decimal(unit_price)).quantize(Decimal('0.0001')),
@@ -87,6 +90,8 @@ def _line(*, name: str, qty: str = '1', unit_price: str, item_type: str = 'MATER
         delivery=None,
         material_id=None,
         match_state='MATCHED',
+        material_unit_price=Decimal(material_unit_price),
+        labor_unit_price=Decimal(labor_unit_price),
     )
 
 

@@ -23,7 +23,7 @@ from backend.database.db import create_database_async_engine, create_database_as
 from backend.plugin.materials.model.material import PmMaterial
 from backend.plugin.materials.model.price_history import PmPriceHistory
 from backend.plugin.pm.enums import PmMatchState, PmQuoteStatus
-from backend.plugin.pm.model import PmQuote, PmQuoteItem
+from backend.plugin.pm.model import PmQuote, PmQuoteItem, PmWorkItem
 from backend.plugin.pm.service.quote_parser import parse_xlsx
 from backend.plugin.pm.service.quote_service import QuoteLine, match_lines, merge_lines, quote_service
 
@@ -70,11 +70,24 @@ def line(
     spec: str | None = None,
     material_id: int | None = None,
     match_state: str | None = None,
+    unit: str | None = None,
+    material_unit_price: str | None = None,
+    labor_unit_price: str | None = None,
+    work_item_id: int | None = None,
+    labor_match_state: str | None = None,
 ) -> QuoteLine:
-    """造一行（金额由服务层算）。"""
+    """造一行（金额由服务层算）。unit_price 是综合价；没单独传两列价时按旧格式语义回退：
+    材料行综合价归材料列、人工列 0；人工行归人工列、材料列 0。"""
     amount = None
     if qty is not None and unit_price is not None:
         amount = (Decimal(qty) * Decimal(unit_price)).quantize(Decimal('0.0001'))
+    # 旧格式语义：单一综合价 → 材料行归材料列、人工行归人工列，另一列填 0
+    if item_type == 'MATERIAL' and material_unit_price is None:
+        material_unit_price = unit_price
+        labor_unit_price = labor_unit_price or '0'
+    elif item_type == 'WORK' and labor_unit_price is None:
+        labor_unit_price = unit_price
+        material_unit_price = material_unit_price or '0'
     return QuoteLine(
         line_no=None,
         row_no=1,
@@ -82,7 +95,7 @@ def line(
         name=name,
         spec=spec,
         brand=None,
-        unit=None,
+        unit=unit,
         qty=Decimal(qty) if qty is not None else None,
         unit_price=Decimal(unit_price) if unit_price is not None else None,
         amount=amount,
@@ -90,16 +103,22 @@ def line(
         delivery=None,
         material_id=material_id,
         match_state=match_state,
+        material_unit_price=Decimal(material_unit_price) if material_unit_price is not None else None,
+        labor_unit_price=Decimal(labor_unit_price) if labor_unit_price is not None else None,
+        work_item_id=work_item_id,
+        labor_match_state=labor_match_state,
     )
 
 
-async def _make_material(db, *, name_cn: str, in_price: str | None = None, code: str | None = None) -> PmMaterial:
+async def _make_material(
+    db, *, name_cn: str, in_price: str | None = None, code: str | None = None, unit: str = '台/件'
+) -> PmMaterial:
     material = PmMaterial(
         kind='PLC',
         category='BMS控制柜',
         name_cn=name_cn,
         name_en=name_cn,
-        unit='台/件',
+        unit=unit,
         in_price=Decimal(in_price) if in_price is not None else None,
         code=code,
     )
@@ -390,3 +409,60 @@ def test_parse_xlsx_old_format_maps_section_to_two_prices() -> None:
     assert parsed.lines[2].material_unit_price == Decimal(0), '人工节材料列填 0'
     assert parsed.lines[2].labor_unit_price == Decimal(91)
     assert parsed.lines[2].unit_price == Decimal(91), '综合价 = 材料 0 + 人工 91'
+
+
+def test_match_lines_separates_material_and_labor() -> None:
+    """材料行判 match_state、人工行判 labor_match_state，两者互不影响。"""
+
+    async def _run() -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                await _make_material(db, name_cn='两列价-材料', in_price='10.0000', code='MAT-001', unit='米')
+                db.add(PmWorkItem(code='WK-001', name_cn='两列价-人工', unit='个', in_price=Decimal(91)))
+                await db.flush()
+
+                lines = await match_lines(
+                    db,
+                    [
+                        line(name='两列价-材料', unit='米', unit_price='10', item_type='MATERIAL'),
+                        line(name='两列价-人工', unit='个', unit_price='91', item_type='WORK'),
+                    ],
+                )
+                # 材料行：材料匹配到，人工不判
+                assert lines[0].match_state == PmMatchState.matched.value
+                assert lines[0].material_id is not None
+                assert lines[0].labor_match_state is None
+                assert lines[0].work_item_id is None
+                # 人工行：人工匹配到，材料不判
+                assert lines[1].labor_match_state == PmMatchState.matched.value
+                assert lines[1].work_item_id is not None
+                assert lines[1].match_state is None
+                assert lines[1].material_id is None
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_run())
+
+
+def test_match_unit_mismatch_leaves_amount_empty() -> None:
+    """材料单位与单据行单位不一致 → UNIT_MISMATCH + 金额留空（不进 PRICE_CONFLICT）。"""
+
+    async def _run() -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                # 主数据 unit=套、报入价 4314.24；单据行 unit=米、材料单价 0.86 —— 数量 4540 米
+                await _make_material(db, name_cn='单位不一致材料', in_price='4314.24', unit='套')
+                lines = await match_lines(
+                    db,
+                    [line(name='单位不一致材料', unit='米', unit_price='0.86', qty='4540', item_type='MATERIAL')],
+                )
+                assert lines[0].match_state == PmMatchState.unit_mismatch.value
+                assert lines[0].amount is None, '单位不一致金额留空，不许直接乘出金额'
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_run())

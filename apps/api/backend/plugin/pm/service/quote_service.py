@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeVar
 
 from sqlalchemy import select
 
@@ -74,6 +74,12 @@ class QuoteLine:
     merge_note: str | None = None
     #: 匹配到的材料当前报入价（预览里给「原价 vs 新价」用；不落库）
     material_in_price: Decimal | None = None
+    # M5.2 两列价
+    material_unit_price: Decimal | None = None
+    labor_unit_price: Decimal | None = None
+    labor_match_state: str | None = None
+    #: 匹配到的工作量当前报入价（预览用；不落库）
+    labor_in_price: Decimal | None = None
 
 
 def from_parsed(line: ParsedLine) -> QuoteLine:
@@ -91,12 +97,17 @@ def from_parsed(line: ParsedLine) -> QuoteLine:
         amount=line.amount,
         remark=line.remark,
         delivery=line.delivery,
+        material_unit_price=line.material_unit_price,
+        labor_unit_price=line.labor_unit_price,
     )
 
 
-def _first_matching(materials: list[PmMaterial], predicate: Callable[[PmMaterial], bool]) -> PmMaterial | None:
-    """返回第一个满足谓词的材料。"""
-    return next((m for m in materials if predicate(m)), None)
+_T = TypeVar('_T')
+
+
+def _first_matching(items: list[_T], predicate: Callable[[_T], bool]) -> _T | None:
+    """返回第一个满足谓词的项。"""
+    return next((x for x in items if predicate(x)), None)
 
 
 def _match_material(materials: list[PmMaterial], line: QuoteLine) -> PmMaterial | None:
@@ -121,15 +132,42 @@ def _match_material(materials: list[PmMaterial], line: QuoteLine) -> PmMaterial 
     return None
 
 
-def _compute_match_state(material: PmMaterial | None, line: QuoteLine) -> str | None:
-    """四态。材料都找不到 → NO_MATERIAL；否则按价格关系判。
+def _match_work_item(work_items: list[PmWorkItem], line: QuoteLine) -> PmWorkItem | None:
+    """人工匹配：工序名（name_cn）精确 → 归一化 → 专业（discipline）辅助。与材料三级匹配同构，不模糊猜。"""
+    name = (line.name or '').strip()
+    norm_name = _norm(name) if name else ''
+    spec = _norm(line.spec) if line.spec else ''
 
-    价格没读到（unit_price 为 None）时只判「是否找得到材料」，不判价格 —— 找不到价
-    格就没法说冲突 / 更新，返回 MATCHED（认得材料、价另说）。
+    predicates: list[Callable[[PmWorkItem], bool]] = []
+    if name:
+        predicates.append(lambda w: w.name_cn == name)
+    if norm_name:
+        predicates.append(lambda w: _norm(w.name_cn) == norm_name)
+    if spec:
+        predicates.append(lambda w: bool(w.discipline and _norm(w.discipline) == spec))
+
+    for predicate in predicates:
+        found = _first_matching(work_items, predicate)
+        if found is not None:
+            return found
+    return None
+
+
+def _compute_match_state(
+    material: PmMaterial | PmWorkItem | None, line: QuoteLine, *, unit_price: Decimal | None
+) -> str | None:
+    """匹配状态（材料 / 人工共用）。
+
+    主数据找不到 → NO_MATERIAL；主数据单位与单据行单位不一致 → UNIT_MISMATCH（金额留空）；
+    否则按价格关系判。价格没读到（unit_price 为 None）只判「是否找得到」，不判价格 ——
+    找不到价格就没法说冲突 / 更新，返回 MATCHED（认得主数据、价另说）。
     """
     if material is None:
         return PmMatchState.no_material.value
-    new_price = line.unit_price
+    # 两边单位都有值且不同 → UNIT_MISMATCH，不许走 PRICE_CONFLICT、不许直接乘出金额
+    if material.unit and line.unit and material.unit != line.unit:
+        return PmMatchState.unit_mismatch.value
+    new_price = unit_price
     if new_price is None:
         return PmMatchState.matched.value
     old_price = material.in_price
@@ -141,11 +179,18 @@ def _compute_match_state(material: PmMaterial | None, line: QuoteLine) -> str | 
 
 
 async def match_lines(db: AsyncSession, lines: list[QuoteLine]) -> list[QuoteLine]:
-    """逐行算 `match_state`（**零副作用**：只读材料表，不写库、不改主数据）。"""
+    """逐行算 `match_state` / `labor_match_state`（**零副作用**：只读主数据表，不写库）。
+
+    MATERIAL 行匹配材料（match_state），WORK 行匹配工作量（labor_match_state），
+    两者互不影响；待确认行两个都清空。单位不一致 → UNIT_MISMATCH 且金额留空。
+    """
     if not lines:
         return []
     materials = list(
         (await db.scalars(select(PmMaterial).where(PmMaterial.deleted == 0, PmMaterial.active.is_(True)))).all()
+    )
+    work_items = list(
+        (await db.scalars(select(PmWorkItem).where(PmWorkItem.deleted == 0, PmWorkItem.active.is_(True)))).all()
     )
     out: list[QuoteLine] = []
     for line in lines:
@@ -153,11 +198,22 @@ async def match_lines(db: AsyncSession, lines: list[QuoteLine]) -> list[QuoteLin
             material = _match_material(materials, line)
             line.material_id = material.id if material else None
             line.material_in_price = material.in_price if material else None
-            line.match_state = _compute_match_state(material, line)
+            line.match_state = _compute_match_state(material, line, unit_price=line.material_unit_price)
+        elif line.item_type == 'WORK':
+            work_item = _match_work_item(work_items, line)
+            line.work_item_id = work_item.id if work_item else None
+            line.labor_in_price = work_item.in_price if work_item else None
+            line.labor_match_state = _compute_match_state(work_item, line, unit_price=line.labor_unit_price)
         else:
-            # WORK / 待确认行不做材料匹配（工作量匹配属后续里程碑）
             line.material_id = None
+            line.work_item_id = None
             line.match_state = None
+            line.labor_match_state = None
+        # 单位不一致 → 金额留空（不许直接乘出金额，进待确认）
+        if line.match_state == PmMatchState.unit_mismatch.value or (
+            line.labor_match_state == PmMatchState.unit_mismatch.value
+        ):
+            line.amount = None
         out.append(line)
     return out
 
@@ -195,6 +251,16 @@ def merge_lines(lines: list[QuoteLine]) -> list[QuoteLine]:
     return result
 
 
+def _weighted_price(group: list[QuoteLine], attr: str) -> Decimal | None:
+    """按数量加权平均某个单价列（合并时两列价各自重算）。"""
+    qty_total = sum((ln.qty or Decimal(0) for ln in group), start=Decimal(0))
+    amount_total = sum(((getattr(ln, attr) or Decimal(0)) * (ln.qty or Decimal(0)) for ln in group), start=Decimal(0))
+    if qty_total > 0:
+        return (amount_total / qty_total).quantize(Decimal('0.0001'))
+    prices = [getattr(ln, attr) for ln in group if getattr(ln, attr) is not None]
+    return max(prices) if prices else None
+
+
 def _merge_group(group: list[QuoteLine]) -> QuoteLine:
     """把同一材料的若干行合并成一行。"""
     first = group[0]
@@ -226,8 +292,38 @@ def _merge_group(group: list[QuoteLine]) -> QuoteLine:
         match_state=first.match_state,
         price_changed=first.price_changed,
         merge_note=f'原 {len(group)} 行已合并（{prices}）',
+        material_unit_price=_weighted_price(group, 'material_unit_price'),
+        labor_unit_price=_weighted_price(group, 'labor_unit_price'),
+        labor_match_state=first.labor_match_state,
+        labor_in_price=first.labor_in_price,
     )
     return merged
+
+
+def _resolve_line_prices(
+    line: QuoteLine, material: PmMaterial | None, work_item: PmWorkItem | None
+) -> tuple[Decimal | None, Decimal | None, Decimal | None, Decimal | None]:
+    """两列价各自判 PRICE_CONFLICT 保持原价（方案 §4），算综合价 + 金额。
+
+    返回 (material_price, labor_price, unit_price, amount)。单位不一致 → amount 留空。
+    """
+    material_price = line.material_unit_price
+    if material is not None and line.match_state == PmMatchState.price_conflict.value and not line.price_changed:
+        material_price = material.in_price
+    labor_price = line.labor_unit_price
+    if work_item is not None and line.labor_match_state == PmMatchState.price_conflict.value and not line.price_changed:
+        labor_price = work_item.in_price
+
+    unit_price = _sum_unit_price(material_price, labor_price)
+    if line.match_state == PmMatchState.unit_mismatch.value or (
+        line.labor_match_state == PmMatchState.unit_mismatch.value
+    ):
+        amount = None
+    elif line.amount is not None:
+        amount = line.amount
+    else:
+        amount = _compute_amount(line.qty, unit_price)
+    return material_price, labor_price, unit_price, amount
 
 
 class QuoteService:
@@ -688,12 +784,17 @@ class QuoteService:
 
         merged = merge_lines(lines)
 
-        # 先按 material_id 批量把材料加载出来（写价要用 ORM 对象，避免逐行往返）
+        # 先按 material_id / work_item_id 批量加载主数据（写价/快照要用 ORM 对象，避免逐行往返）
         material_ids = {ln.material_id for ln in merged if ln.material_id is not None}
+        work_item_ids = {ln.work_item_id for ln in merged if ln.work_item_id is not None}
         materials: dict[int, PmMaterial] = {}
         if material_ids:
             for m in (await db.scalars(select(PmMaterial).where(PmMaterial.id.in_(material_ids)))).all():
                 materials[m.id] = m
+        work_items: dict[int, PmWorkItem] = {}
+        if work_item_ids:
+            for w in (await db.scalars(select(PmWorkItem).where(PmWorkItem.id.in_(work_item_ids)))).all():
+                work_items[w.id] = w
 
         # 清掉本单已有的行（重确认的幂等性），再逐行写
         await pm_quote_item_dao.delete_by_quote(db, pk)
@@ -701,29 +802,23 @@ class QuoteService:
         total = Decimal(0)
         for idx, line in enumerate(merged, start=1):
             material = materials.get(line.material_id) if line.material_id is not None else None
-            amount = line.amount if line.amount is not None else _compute_amount(line.qty, line.unit_price)
+            work_item = work_items.get(line.work_item_id) if line.work_item_id is not None else None
+
+            # 两列价各自判 PRICE_CONFLICT 保持原价 → 综合价 = 材料 + 人工 → 金额（单位不一致留空）
+            material_price, labor_price, unit_price, amount = _resolve_line_prices(line, material, work_item)
 
             # 快照：主数据现在是什么，就存什么 —— 之后改了不影响历史单据（T9）
             code_snapshot = material.code if material else None
             name_snapshot = material.name_cn if material else (line.name or '')
             unit_snapshot = material.unit if material else line.unit
             in_price_snapshot = material.in_price if material else None
-
-            # PRICE_CONFLICT 默认保持原价（方案 §4「默认保持原价，点了才改」）：行的单价落
-            # 材料的原价，只有用户点了「采用新价」（price_changed=True）才落新价
-            final_price = line.unit_price
-            if (
-                material is not None
-                and line.match_state == PmMatchState.price_conflict.value
-                and not line.price_changed
-            ):
-                final_price = material.in_price
+            labor_in_price_snapshot = work_item.in_price if work_item else None
 
             # 改材料价 + 写历史（source_type=QUOTE、source_no=单号）。
-            # PRICE_UPDATE：原价 0/空 → 直接写；PRICE_CONFLICT：用户点了才写；MATCHED / NO_MATERIAL 不写
+            # PRICE_UPDATE：原价 0/空 → 直接写；PRICE_CONFLICT：用户点了才写；其余不写
             should_write_price = (
                 material is not None
-                and line.unit_price is not None
+                and line.material_unit_price is not None
                 and (
                     line.match_state == PmMatchState.price_update.value
                     or (line.match_state == PmMatchState.price_conflict.value and line.price_changed)
@@ -734,7 +829,7 @@ class QuoteService:
                     db,
                     material=material,
                     field=IN_PRICE,
-                    new_value=line.unit_price,
+                    new_value=line.material_unit_price,
                     source_type='QUOTE',
                     source_no=quote.quote_no,
                     operator_id=operator_id,
@@ -753,13 +848,17 @@ class QuoteService:
                 brand_snapshot=line.brand,
                 unit=unit_snapshot,
                 qty=line.qty,
-                unit_price=final_price,
+                unit_price=unit_price,
                 amount=amount,
                 merge_note=line.merge_note,
                 in_price_snapshot=in_price_snapshot,
                 source_item_id=None,
                 price_changed=line.price_changed,
                 match_state=line.match_state,
+                material_unit_price=material_price,
+                labor_unit_price=labor_price,
+                labor_match_state=line.labor_match_state,
+                labor_in_price_snapshot=labor_in_price_snapshot,
             )
             db.add(item)
             total += amount or Decimal(0)

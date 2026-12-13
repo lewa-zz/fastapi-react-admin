@@ -92,6 +92,8 @@ class PmMatchState(StrEnum):
     no_material = 'NO_MATERIAL'
     price_update = 'PRICE_UPDATE'
     price_conflict = 'PRICE_CONFLICT'
+    #: 主数据单位与单据行单位不一致（金额留空进待确认，不走 PRICE_CONFLICT）
+    unit_mismatch = 'UNIT_MISMATCH'
 
 
 #: 校验用：`'MAIN' in PmPack` 在 Python 3.12+ 才按值判，跨版本行为不一致，
