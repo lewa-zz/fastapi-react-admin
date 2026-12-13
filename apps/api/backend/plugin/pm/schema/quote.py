@@ -88,13 +88,19 @@ class GetPmQuoteItemDetail(SchemaBase):
     brand_snapshot: str | None = Field(None, description='品牌（快照）')
     unit: str | None = Field(None, description='单位（快照）')
     qty: Decimal | None = Field(None, description='数量')
-    unit_price: Decimal | None = Field(None, description='单价')
+    material_unit_price: Decimal | None = Field(None, description='材料单价')
+    labor_unit_price: Decimal | None = Field(None, description='人工单价')
+    unit_price: Decimal | None = Field(None, description='综合单价（= 材料 + 人工，后端算）')
     amount: Decimal | None = Field(None, description='金额')
     merge_note: str | None = Field(None, description='合并说明')
-    in_price_snapshot: Decimal | None = Field(None, description='报入价（快照）')
-    markup_rate: Decimal | None = Field(None, description='加价率（%，空=未配置）')
+    in_price_snapshot: Decimal | None = Field(None, description='材料报入价（快照）')
+    labor_in_price_snapshot: Decimal | None = Field(None, description='人工报入价快照')
+    source_item_id: int | None = Field(None, description='来源行 ID（报出引用报入行）')
+    markup_rate: Decimal | None = Field(None, description='材料加价率（%，空=未配置）')
+    labor_markup_rate: Decimal | None = Field(None, description='人工加价率（%，空=未配置）')
     price_changed: bool = Field(description='是否手工调价')
-    match_state: str | None = Field(None, description='匹配状态')
+    match_state: str | None = Field(None, description='材料匹配状态')
+    labor_match_state: str | None = Field(None, description='人工匹配状态')
 
 
 class QuoteLineSchema(SchemaBase):
@@ -160,7 +166,9 @@ class UpdatePmQuoteItemParam(SchemaBase):
     brand: str | None = Field(None, description='品牌（快照）')
     unit: str | None = Field(None, description='单位（快照）')
     qty: Decimal | None = Field(None, description='数量')
-    unit_price: Decimal | None = Field(None, description='单价')
+    material_unit_price: Decimal | None = Field(None, description='材料单价')
+    labor_unit_price: Decimal | None = Field(None, description='人工单价')
+    unit_price: Decimal | None = Field(None, description='单价（综合价，后端按两列重算）')
     material_id: int | None = Field(None, description='材料 ID')
     work_item_id: int | None = Field(None, description='工作量项 ID')
 
@@ -182,7 +190,9 @@ class AddPmQuoteItemParam(SchemaBase):
     brand: str | None = Field(None, description='品牌')
     unit: str | None = Field(None, description='单位')
     qty: Decimal | None = Field(None, description='数量')
-    unit_price: Decimal | None = Field(None, description='单价')
+    material_unit_price: Decimal | None = Field(None, description='材料单价')
+    labor_unit_price: Decimal | None = Field(None, description='人工单价')
+    unit_price: Decimal | None = Field(None, description='单价（综合价，后端按两列重算）')
 
 
 class DeletePmQuoteItemParam(SchemaBase):

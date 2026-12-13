@@ -121,22 +121,39 @@ class PmQuoteItem(Base):
     brand_snapshot: Mapped[str | None] = mapped_column(UniversalStr(64), default=None, comment='品牌（快照）')
     unit: Mapped[str | None] = mapped_column(UniversalStr(32), default=None, comment='单位（快照）')
     qty: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='数量')
-    unit_price: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='单价')
+    unit_price: Mapped[Decimal | None] = mapped_column(
+        sa.Numeric(14, 4), default=None, comment='综合单价（= 材料单价 + 人工单价，后端算）'
+    )
     amount: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='金额（后端算）')
     merge_note: Mapped[str | None] = mapped_column(UniversalStr(512), default=None, comment='合并说明')
-    in_price_snapshot: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='报入价（快照）')
+    in_price_snapshot: Mapped[Decimal | None] = mapped_column(
+        sa.Numeric(14, 4), default=None, comment='材料报入价（快照）'
+    )
     source_item_id: Mapped[int | None] = mapped_column(
         sa.BigInteger, default=None, comment='来源行 ID（报出引用报入行）'
     )
     #: 报出加价率（百分比，如 15.0000 = 加价 15%）。NULL = 加价率未配置（按 0% 生成）
     markup_rate: Mapped[Decimal | None] = mapped_column(
-        sa.Numeric(14, 4), default=None, comment='加价率（%，空=未配置）'
+        sa.Numeric(14, 4), default=None, comment='材料加价率（%，空=未配置）'
     )
     price_changed: Mapped[bool] = mapped_column(default=False, comment='是否手工调价')
     match_state: Mapped[str | None] = mapped_column(
         UniversalStr(16),
         default=None,
-        comment='匹配状态（MATCHED / NO_MATERIAL / PRICE_UPDATE / PRICE_CONFLICT）',
+        comment='材料匹配状态（MATCHED / NO_MATERIAL / PRICE_UPDATE / PRICE_CONFLICT）',
+    )
+    material_unit_price: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='材料单价')
+    labor_unit_price: Mapped[Decimal | None] = mapped_column(sa.Numeric(14, 4), default=None, comment='人工单价')
+    labor_match_state: Mapped[str | None] = mapped_column(
+        UniversalStr(16),
+        default=None,
+        comment='人工匹配状态（MATCHED / NO_MATERIAL / PRICE_UPDATE / PRICE_CONFLICT）',
+    )
+    labor_in_price_snapshot: Mapped[Decimal | None] = mapped_column(
+        sa.Numeric(14, 4), default=None, comment='人工报入价快照'
+    )
+    labor_markup_rate: Mapped[Decimal | None] = mapped_column(
+        sa.Numeric(14, 4), default=None, comment='人工加价率（%，空=未配置）'
     )
 
 
