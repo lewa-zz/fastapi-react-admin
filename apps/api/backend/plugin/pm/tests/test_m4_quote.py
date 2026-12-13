@@ -64,7 +64,7 @@ def _clean() -> Iterator[None]:
 def line(
     *,
     name: str,
-    item_type: str = 'MATERIAL',
+    item_type: str | None = 'MATERIAL',
     qty: str | None = '1',
     unit_price: str | None = None,
     spec: str | None = None,
@@ -462,6 +462,37 @@ def test_match_unit_mismatch_leaves_amount_empty() -> None:
                 )
                 assert lines[0].match_state == PmMatchState.unit_mismatch.value
                 assert lines[0].amount is None, '单位不一致金额留空，不许直接乘出金额'
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_run())
+
+
+def test_match_lines_handles_two_price_single_line() -> None:
+    """一行两价（item_type 空、两列都有值）：材料 MATCHED + 人工 NO_MATERIAL 各自正确。"""
+
+    async def _run() -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                await _make_material(db, name_cn='一行两价材料', in_price='0.86', unit='米')
+                lines = await match_lines(
+                    db,
+                    [
+                        line(
+                            name='一行两价材料',
+                            unit='米',
+                            item_type=None,
+                            material_unit_price='0.86',
+                            labor_unit_price='0.5',
+                        )
+                    ],
+                )
+                assert lines[0].match_state == PmMatchState.matched.value
+                assert lines[0].material_id is not None
+                assert lines[0].labor_match_state == PmMatchState.no_material.value, '人工没匹配到工作量 → NO_MATERIAL'
+                assert lines[0].work_item_id is None
         finally:
             await engine.dispose()
 

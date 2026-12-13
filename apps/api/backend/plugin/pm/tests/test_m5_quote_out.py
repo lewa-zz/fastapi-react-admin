@@ -24,7 +24,7 @@ from backend.database.db import create_database_async_engine, create_database_as
 from backend.plugin.config.model import Config
 from backend.plugin.materials.model.material import PmMaterial
 from backend.plugin.materials.model.price_history import PmPriceHistory
-from backend.plugin.pm.model import PmQuote, PmQuoteItem
+from backend.plugin.pm.model import PmQuote, PmQuoteItem, PmWorkItem
 from backend.plugin.pm.service.quote_export import build_quote_xlsx
 from backend.plugin.pm.service.quote_out_service import quote_out_service
 from backend.plugin.pm.service.quote_service import QuoteLine, match_lines, quote_service
@@ -252,7 +252,7 @@ def test_edit_line_price_writes_history_and_marks_changed() -> None:
                 await quote_out_service.update_items(
                     db,
                     out_quote.id,
-                    items=[UpdatePmQuoteItemParam(id=item.id, unit_price=Decimal(120))],
+                    items=[UpdatePmQuoteItemParam(id=item.id, material_unit_price=Decimal(120))],
                     operator_id=1,
                     operator_name='改价员',
                 )
@@ -295,7 +295,7 @@ def test_edit_after_confirm_allowed_and_after_sent_raises() -> None:
                 await quote_out_service.update_items(
                     db,
                     out_quote.id,
-                    items=[UpdatePmQuoteItemParam(id=item.id, unit_price=Decimal(110))],
+                    items=[UpdatePmQuoteItemParam(id=item.id, material_unit_price=Decimal(110))],
                     operator_id=1,
                     operator_name='x',
                 )
@@ -312,7 +312,7 @@ def test_edit_after_confirm_allowed_and_after_sent_raises() -> None:
                     await quote_out_service.update_items(
                         db,
                         out_quote.id,
-                        items=[UpdatePmQuoteItemParam(id=item.id, unit_price=Decimal(999))],
+                        items=[UpdatePmQuoteItemParam(id=item.id, material_unit_price=Decimal(999))],
                         operator_id=1,
                         operator_name='x',
                     )
@@ -349,6 +349,55 @@ def test_export_has_two_sheets_with_out_price() -> None:
                 assert headers[6] == '综合单价', headers
                 # 数据行第 2 行，单价列（第 7 列）= 报出价 115.0000
                 assert ws.cell(row=2, column=7).value == '115.0000', ws.cell(row=2, column=7).value
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_run())
+
+
+def test_generate_out_applies_markup_to_both_price_columns() -> None:
+    """报出两列各自加价：材料 × (1+材料率)、人工 × (1+人工率)，快照各自落。"""
+
+    async def _run() -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                await _make_material(db, name_cn='两列材料', in_price='100.0000', code='MAT-911', category='BMS控制柜')
+                db.add(
+                    PmWorkItem(
+                        code='WK-911', name_cn='两列人工', discipline='弱电', unit='项', in_price=Decimal('50.0000')
+                    )
+                )
+                await db.flush()
+                await _set_markup(db, 'PM_MARKUP_MATERIAL', {'BMS控制柜': '15'})
+                await _set_markup(db, 'PM_MARKUP_WORK', {'弱电': '10'})
+
+                in_quote = await _confirm_in(
+                    db,
+                    lines=[
+                        _line(name='两列材料', qty='1', unit_price='100', item_type='MATERIAL'),
+                        _line(name='两列人工', qty='1', unit_price='50', item_type='WORK'),
+                    ],
+                )
+                out_quote = await quote_out_service.generate_out(db, in_quote.id)
+                rows = {r.name_snapshot: r for r in await _items(db, out_quote.id)}
+
+                mat = rows['两列材料']
+                assert mat.material_unit_price == Decimal('115.0000'), '材料 100 × 1.15'
+                assert mat.labor_unit_price == Decimal('0.0000')
+                assert mat.unit_price == Decimal('115.0000')
+                assert mat.markup_rate == Decimal('15.0000')
+                assert mat.labor_markup_rate is None, '材料行人工加价率未配置 → NULL'
+                assert mat.in_price_snapshot == Decimal('100.0000')
+
+                work = rows['两列人工']
+                assert work.labor_unit_price == Decimal('55.0000'), '人工 50 × 1.10'
+                assert work.material_unit_price == Decimal('0.0000')
+                assert work.unit_price == Decimal('55.0000')
+                assert work.labor_markup_rate == Decimal('10.0000')
+                assert work.markup_rate is None
+                assert work.labor_in_price_snapshot == Decimal('50.0000'), '生成那一刻的人工报入价快照'
         finally:
             await engine.dispose()
 

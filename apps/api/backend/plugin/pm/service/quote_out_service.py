@@ -43,6 +43,7 @@ from backend.plugin.pm.model import PmQuote, PmQuoteItem, PmWorkItem
 from backend.plugin.pm.service.doc_seq_service import doc_seq_service
 from backend.plugin.pm.service.mail_service import pm_mail_service
 from backend.plugin.pm.service.quote_export import build_quote_xlsx
+from backend.plugin.pm.service.quote_parser import _sum_unit_price
 from backend.utils.timezone import timezone
 
 if TYPE_CHECKING:
@@ -127,25 +128,6 @@ async def _load_markup_sources(
     return materials, work_items
 
 
-def _resolve_markup_rate(
-    src: PmQuoteItem,
-    materials: dict[int, PmMaterial],
-    work_items: dict[int, PmWorkItem],
-    material_markup: dict[str, Decimal],
-    work_markup: dict[str, Decimal],
-) -> Decimal | None:
-    """按 IN 行的类别（材料 category / 工作量 discipline）查加价率。没匹配上 → None（未配置）。"""
-    if src.item_type == 'MATERIAL':
-        material = materials.get(src.material_id) if src.material_id is not None else None
-        if material is not None and material.category:
-            return material_markup.get(material.category)
-    elif src.item_type == 'WORK':
-        work = work_items.get(src.work_item_id) if src.work_item_id is not None else None
-        if work is not None and work.discipline:
-            return work_markup.get(work.discipline)
-    return None
-
-
 class QuoteOutService:
     """报出报价单服务类。"""
 
@@ -210,12 +192,27 @@ class QuoteOutService:
 
         total = Decimal(0)
         for idx, src in enumerate(source_items, start=1):
-            rate = _resolve_markup_rate(src, materials, work_items, material_markup, work_markup)
+            # 材料加价率 / 人工加价率分开查（category / discipline）
+            material_rate = None
+            work_rate = None
+            if src.material_id is not None:
+                material = materials.get(src.material_id)
+                if material is not None and material.category:
+                    material_rate = material_markup.get(material.category)
+            if src.work_item_id is not None:
+                work = work_items.get(src.work_item_id)
+                if work is not None and work.discipline:
+                    work_rate = work_markup.get(work.discipline)
 
-            in_price = src.unit_price
-            out_price, markup_rate = _compute_out_price(in_price, rate)
+            # 两列价各自乘各自加价率；未配置 → 0% + rate=NULL（显式「未配置」）
+            material_in_price = src.material_unit_price
+            material_out_price, material_markup_rate = _compute_out_price(material_in_price, material_rate)
+            labor_in_price = src.labor_unit_price
+            labor_out_price, labor_markup_rate = _compute_out_price(labor_in_price, work_rate)
+
+            unit_price = _sum_unit_price(material_out_price, labor_out_price)
             amount = (
-                (src.qty * out_price).quantize(PRICE_QUANT) if src.qty is not None and out_price is not None else None
+                (src.qty * unit_price).quantize(PRICE_QUANT) if src.qty is not None and unit_price is not None else None
             )
 
             item = PmQuoteItem(
@@ -230,14 +227,18 @@ class QuoteOutService:
                 brand_snapshot=src.brand_snapshot,
                 unit=src.unit,
                 qty=src.qty,
-                unit_price=out_price,
+                unit_price=unit_price,
                 amount=amount,
                 merge_note=None,
-                in_price_snapshot=in_price,
+                in_price_snapshot=material_in_price,
+                labor_in_price_snapshot=labor_in_price,
                 source_item_id=src.id,
-                markup_rate=markup_rate,
+                markup_rate=material_markup_rate,
+                labor_markup_rate=labor_markup_rate,
                 price_changed=False,
                 match_state=None,
+                material_unit_price=material_out_price,
+                labor_unit_price=labor_out_price,
             )
             db.add(item)
             total += amount or Decimal(0)
@@ -273,29 +274,43 @@ class QuoteOutService:
             if upd.qty is not None:
                 item.qty = upd.qty
 
-            if upd.unit_price is not None and upd.unit_price != item.unit_price:
-                old_price = item.unit_price
-                # 改价：写价格历史。MATERIAL 行记 material_id，WORK 行记 work_item_id
-                # （两列都可空，「二者必居其一」由这里保证 —— 不建 DB CHECK）
-                if item.material_id is not None or item.work_item_id is not None:
+            # 改材料价 → 材料历史（material_id 非空）；改人工价 → 人工历史（work_item_id 非空）
+            if upd.material_unit_price is not None and upd.material_unit_price != item.material_unit_price:
+                if item.material_id is not None:
                     db.add(
-                        PmPriceHistory(
+                        self._price_history(
+                            quote,
+                            item,
+                            upd.material_unit_price,
+                            old_value=item.material_unit_price,
                             material_id=item.material_id,
-                            work_item_id=item.work_item_id,
-                            field='out_price',
-                            source_type='QUOTE',
-                            material_code=item.code_snapshot,
-                            old_value=old_price,
-                            new_value=upd.unit_price,
-                            source_no=quote.quote_no,
-                            source_id=item.id,
+                            work_item_id=None,
                             operator_id=operator_id,
                             operator_name=operator_name,
                         )
                     )
                 item.price_changed = True
-                item.unit_price = upd.unit_price
+                item.material_unit_price = upd.material_unit_price
 
+            if upd.labor_unit_price is not None and upd.labor_unit_price != item.labor_unit_price:
+                if item.work_item_id is not None:
+                    db.add(
+                        self._price_history(
+                            quote,
+                            item,
+                            upd.labor_unit_price,
+                            old_value=item.labor_unit_price,
+                            material_id=None,
+                            work_item_id=item.work_item_id,
+                            operator_id=operator_id,
+                            operator_name=operator_name,
+                        )
+                    )
+                item.price_changed = True
+                item.labor_unit_price = upd.labor_unit_price
+
+            # 综合价 = 材料 + 人工（后端算，忽略前端传的综合价）
+            item.unit_price = _sum_unit_price(item.material_unit_price, item.labor_unit_price)
             item.amount = (
                 (item.qty * item.unit_price).quantize(PRICE_QUANT)
                 if item.qty is not None and item.unit_price is not None
@@ -307,6 +322,33 @@ class QuoteOutService:
         )
         await db.flush()
         return quote
+
+    @staticmethod
+    def _price_history(
+        quote: PmQuote,
+        item: PmQuoteItem,
+        new_value: Decimal,
+        *,
+        old_value: Decimal | None,
+        material_id: int | None,
+        work_item_id: int | None,
+        operator_id: int | None,
+        operator_name: str | None,
+    ) -> PmPriceHistory:
+        """报出单改价写 `pm_price_history`：材料行记 material_id、人工行记 work_item_id（二者必居其一）。"""
+        return PmPriceHistory(
+            material_id=material_id,
+            work_item_id=work_item_id,
+            field='out_price',
+            source_type='QUOTE',
+            material_code=item.code_snapshot,
+            old_value=old_value,
+            new_value=new_value,
+            source_no=quote.quote_no,
+            source_id=item.id,
+            operator_id=operator_id,
+            operator_name=operator_name,
+        )
 
     # ── 确认锁定 ───────────────────────────────────────────────────────────────────
 

@@ -167,7 +167,7 @@ def test_work_line_price_change_writes_history_with_work_item_id() -> None:
                 await quote_out_service.update_items(
                     db,
                     out_quote.id,
-                    items=[UpdatePmQuoteItemParam(id=out_item.id, unit_price=Decimal('120.0000'))],
+                    items=[UpdatePmQuoteItemParam(id=out_item.id, labor_unit_price=Decimal('120.0000'))],
                     operator_id=None,
                     operator_name='测试员',
                 )
@@ -220,7 +220,7 @@ def test_material_line_still_writes_history_with_material_id() -> None:
                 await quote_out_service.update_items(
                     db,
                     out_quote.id,
-                    items=[UpdatePmQuoteItemParam(id=out_item.id, unit_price=Decimal('12.0000'))],
+                    items=[UpdatePmQuoteItemParam(id=out_item.id, material_unit_price=Decimal('12.0000'))],
                     operator_id=None,
                     operator_name='测试员',
                 )

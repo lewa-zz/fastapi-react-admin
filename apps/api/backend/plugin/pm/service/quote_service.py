@@ -181,8 +181,9 @@ def _compute_match_state(
 async def match_lines(db: AsyncSession, lines: list[QuoteLine]) -> list[QuoteLine]:
     """逐行算 `match_state` / `labor_match_state`（**零副作用**：只读主数据表，不写库）。
 
-    MATERIAL 行匹配材料（match_state），WORK 行匹配工作量（labor_match_state），
-    两者互不影响；待确认行两个都清空。单位不一致 → UNIT_MISMATCH 且金额留空。
+    按两列价各自是否有值分开匹配（与 `item_type` 解耦）：材料列有非 0 值 → 匹配材料，
+    人工列有非 0 值 → 匹配人工，两者互不影响 —— 新格式一行两价可以「材料 MATCHED +
+    人工 NO_MATERIAL」。单位不一致 → UNIT_MISMATCH 且金额留空。
     """
     if not lines:
         return []
@@ -194,21 +195,26 @@ async def match_lines(db: AsyncSession, lines: list[QuoteLine]) -> list[QuoteLin
     )
     out: list[QuoteLine] = []
     for line in lines:
-        if line.item_type == 'MATERIAL':
+        # 材料侧：有非 0 材料价才匹配（0 = 免费 / 旧格式人工节的占位，不匹配主数据）
+        if line.material_unit_price is not None and line.material_unit_price != 0:
             material = _match_material(materials, line)
             line.material_id = material.id if material else None
             line.material_in_price = material.in_price if material else None
             line.match_state = _compute_match_state(material, line, unit_price=line.material_unit_price)
-        elif line.item_type == 'WORK':
+        else:
+            line.material_id = None
+            line.match_state = None
+
+        # 人工侧：有非 0 人工价才匹配
+        if line.labor_unit_price is not None and line.labor_unit_price != 0:
             work_item = _match_work_item(work_items, line)
             line.work_item_id = work_item.id if work_item else None
             line.labor_in_price = work_item.in_price if work_item else None
             line.labor_match_state = _compute_match_state(work_item, line, unit_price=line.labor_unit_price)
         else:
-            line.material_id = None
             line.work_item_id = None
-            line.match_state = None
             line.labor_match_state = None
+
         # 单位不一致 → 金额留空（不许直接乘出金额，进待确认）
         if line.match_state == PmMatchState.unit_mismatch.value or (
             line.labor_match_state == PmMatchState.unit_mismatch.value
