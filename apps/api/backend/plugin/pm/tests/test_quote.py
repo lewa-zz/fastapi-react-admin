@@ -338,15 +338,17 @@ def test_add_in_item_with_work_item_copies_snapshots(client: TestClient, token_h
     work_id = seed_work_item(code='WK-801', name_cn='桥架安装', in_price='80.0000', unit='米')
     quote = create_quote(client, token_headers)
 
-    item = add_item(client, token_headers, quote['id'], work_item_id=work_id, qty='3', unit_price='90.0000')
+    item = add_item(client, token_headers, quote['id'], work_item_id=work_id, qty='3', labor_unit_price='90.0000')
     assert item['item_type'] == 'WORK'
     assert item['code_snapshot'] == 'WK-801'
     assert item['name_snapshot'] == '桥架安装'
     assert item['unit'] == '米'
     assert item['work_item_id'] == str(work_id)
     assert item['material_id'] is None
-    assert Decimal(item['in_price_snapshot']) == Decimal('80.0000')
-    assert Decimal(item['unit_price']) == Decimal('90.0000'), '传了价 → 用传的'
+    assert item['in_price_snapshot'] is None, '人工行没有材料快照'
+    assert Decimal(item['labor_in_price_snapshot']) == Decimal('80.0000'), '人工报入价快照'
+    assert Decimal(item['labor_unit_price']) == Decimal('90.0000'), '传了人工价 → 用传的'
+    assert Decimal(item['unit_price']) == Decimal('90.0000'), '综合价 = 材料 0 + 人工 90'
     assert Decimal(item['amount']) == Decimal('270.0000')
 
 
@@ -363,7 +365,8 @@ def test_add_in_item_manual_uses_body_fields(client: TestClient, token_headers: 
         brand='品牌B',
         unit='项',
         qty='5',
-        unit_price='12.5000',
+        material_unit_price='8.0000',
+        labor_unit_price='4.5000',
     )
     assert item['item_type'] is None, '纯手动行 item_type 可空（待确认）'
     assert item['name_snapshot'] == '人工项'
@@ -372,6 +375,9 @@ def test_add_in_item_manual_uses_body_fields(client: TestClient, token_headers: 
     assert item['unit'] == '项'
     assert item['material_id'] is None
     assert item['work_item_id'] is None
+    assert Decimal(item['material_unit_price']) == Decimal('8.0000')
+    assert Decimal(item['labor_unit_price']) == Decimal('4.5000')
+    assert Decimal(item['unit_price']) == Decimal('12.5000'), '综合价 = 材料 + 人工'
     assert Decimal(item['amount']) == Decimal('62.5000')
 
 
@@ -403,12 +409,13 @@ def test_update_item_changes_snapshot_qty_and_writes_price_history(
     assert Decimal(updated['qty']) == Decimal('3.0000')
     assert Decimal(updated['amount']) == Decimal('300.0000'), '3 × 100'
 
-    # 改价 → 写历史（in_price）
+    # 改材料价 → 写历史（in_price）
     res = client.put(
-        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'unit_price': '120.0000'}
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'material_unit_price': '120.0000'}
     )
     assert res.status_code == 200, res.text
-    assert Decimal(res.json()['data']['unit_price']) == Decimal('120.0000')
+    assert Decimal(res.json()['data']['material_unit_price']) == Decimal('120.0000')
+    assert Decimal(res.json()['data']['unit_price']) == Decimal('120.0000'), '综合价 = 材料 120 + 人工 0'
 
     history = list_price_history(item['id'])
     assert len(history) == 1, '材料行改价写一条历史'
@@ -423,10 +430,10 @@ def test_update_item_changes_snapshot_qty_and_writes_price_history(
 def test_update_manual_item_price_writes_no_history(client: TestClient, token_headers: dict[str, str]) -> None:
     """纯手动行（无主数据）改价不写历史。"""
     quote = create_quote(client, token_headers)
-    item = add_item(client, token_headers, quote['id'], name='手动项', qty='1', unit_price='10.0000')
+    item = add_item(client, token_headers, quote['id'], name='手动项', qty='1', material_unit_price='10.0000')
 
     res = client.put(
-        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'unit_price': '99.0000'}
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'material_unit_price': '99.0000'}
     )
     assert res.status_code == 200, res.text
     assert list_price_history(item['id']) == [], '无主数据可挂，不写历史'
@@ -498,7 +505,7 @@ def test_delete_items_soft_deletes_and_recalcs(client: TestClient, token_headers
     material_id = seed_material(code='MAT-803', name_cn='删除材料', in_price='100.0000')
     quote = create_quote(client, token_headers)
     first = add_item(client, token_headers, quote['id'], material_id=material_id, qty='2')  # 200
-    second = add_item(client, token_headers, quote['id'], name='手动项', qty='1', unit_price='50.0000')  # 50
+    second = add_item(client, token_headers, quote['id'], name='手动项', qty='1', material_unit_price='50.0000')  # 50
 
     res = client.request(
         'DELETE', f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers, json={'pks': [first['id']]}
@@ -567,19 +574,23 @@ def test_out_quote_add_update_delete(client: TestClient, token_headers: dict[str
     quote = create_quote(client, token_headers, direction='OUT')
 
     # 加行：报出价手动填，in_price_snapshot 取主数据 in_price，markup_rate 不自动算
-    item = add_item(client, token_headers, quote['id'], material_id=material_id, qty='2', unit_price='150.0000')
-    assert Decimal(item['unit_price']) == Decimal('150.0000'), 'unit_price 就是报出价'
+    item = add_item(
+        client, token_headers, quote['id'], material_id=material_id, qty='2', material_unit_price='150.0000'
+    )
+    assert Decimal(item['material_unit_price']) == Decimal('150.0000'), '材料价就是报出价'
+    assert Decimal(item['unit_price']) == Decimal('150.0000'), '综合价 = 材料 150 + 人工 0'
     assert Decimal(item['in_price_snapshot']) == Decimal('100.0000')
     assert item['markup_rate'] is None, '不自动套加价率'
     assert item['price_changed'] is False
 
-    # 改价 → price_changed=True + out_price 历史
+    # 改材料价 → price_changed=True + out_price 历史
     res = client.put(
-        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'unit_price': '180.0000'}
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'material_unit_price': '180.0000'}
     )
     assert res.status_code == 200, res.text
     updated = res.json()['data']
     assert updated['price_changed'] is True
+    assert Decimal(updated['material_unit_price']) == Decimal('180.0000')
     assert Decimal(updated['unit_price']) == Decimal('180.0000')
     history = list_price_history(item['id'])
     assert len(history) == 1
@@ -590,3 +601,103 @@ def test_out_quote_add_update_delete(client: TestClient, token_headers: dict[str
     assert res.status_code == 200, res.text
     items = client.get(f'{PM_QUOTE}/{quote["id"]}/items', headers=token_headers).json()['data']
     assert items == []
+
+
+# ─── M5.2b：两列价（材料单价 + 人工单价）─────────────────────────────────────────
+
+
+def test_update_labor_price_writes_work_item_history(client: TestClient, token_headers: dict[str, str]) -> None:
+    """改人工价 → pm_price_history(work_item_id 非空、material_id 空) + 综合价重算。"""
+    work_id = seed_work_item(code='WK-802', name_cn='人工改价项', in_price='80.0000')
+    quote = create_quote(client, token_headers)
+    item = add_item(client, token_headers, quote['id'], work_item_id=work_id, qty='2', labor_unit_price='90.0000')
+    assert Decimal(item['labor_unit_price']) == Decimal('90.0000')
+
+    res = client.put(
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'labor_unit_price': '100.0000'}
+    )
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert Decimal(updated['labor_unit_price']) == Decimal('100.0000')
+    assert Decimal(updated['unit_price']) == Decimal('100.0000'), '综合价 = 材料 0 + 人工 100'
+
+    history = list_price_history(item['id'])
+    assert len(history) == 1
+    assert history[0]['field'] == 'in_price', '报入单改的是报入价'
+    assert history[0]['material_id'] is None, '人工行历史 material_id 空'
+    assert history[0]['work_item_id'] == work_id, '人工行历史挂 work_item_id'
+    assert Decimal(history[0]['old_value']) == Decimal('90.0000')
+    assert Decimal(history[0]['new_value']) == Decimal('100.0000')
+
+
+def test_item_type_to_material_clears_labor_price_columns(client: TestClient, token_headers: dict[str, str]) -> None:
+    """item_type 改 MATERIAL：清人工侧（labor_unit_price / labor_match_state / labor_in_price_snapshot）。"""
+    quote = create_quote(client, token_headers)
+    item = add_item(
+        client,
+        token_headers,
+        quote['id'],
+        name='手动项',
+        qty='1',
+        material_unit_price='10.0000',
+        labor_unit_price='5.0000',
+    )
+    assert Decimal(item['labor_unit_price']) == Decimal('5.0000')
+
+    res = client.put(
+        f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'item_type': 'MATERIAL'}
+    )
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['item_type'] == 'MATERIAL'
+    assert updated['labor_unit_price'] is None, '改材料清人工价'
+    assert updated['labor_match_state'] is None
+    assert updated['labor_in_price_snapshot'] is None
+    assert Decimal(updated['material_unit_price']) == Decimal('10.0000'), '材料价保留'
+    assert Decimal(updated['unit_price']) == Decimal('10.0000'), '综合价 = 材料 10 + 人工 0'
+
+
+def test_item_type_to_work_clears_material_price_columns(client: TestClient, token_headers: dict[str, str]) -> None:
+    """item_type 改 WORK：清材料侧（material_unit_price / match_state / in_price_snapshot）。"""
+    quote = create_quote(client, token_headers)
+    item = add_item(
+        client,
+        token_headers,
+        quote['id'],
+        name='手动项',
+        qty='1',
+        material_unit_price='10.0000',
+        labor_unit_price='5.0000',
+    )
+
+    res = client.put(f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'item_type': 'WORK'})
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['item_type'] == 'WORK'
+    assert updated['material_unit_price'] is None, '改人工清材料价'
+    assert updated['match_state'] is None
+    assert updated['in_price_snapshot'] is None
+    assert Decimal(updated['labor_unit_price']) == Decimal('5.0000'), '人工价保留'
+    assert Decimal(updated['unit_price']) == Decimal('5.0000'), '综合价 = 材料 0 + 人工 5'
+
+
+def test_item_type_to_empty_clears_both_price_columns(client: TestClient, token_headers: dict[str, str]) -> None:
+    """item_type 改空（待确认）：两列价 + 两个匹配状态 + 主数据全清，金额留空。"""
+    work_id = seed_work_item(code='WK-803', name_cn='清两列项', in_price='80.0000')
+    quote = create_quote(client, token_headers)
+    item = add_item(client, token_headers, quote['id'], work_item_id=work_id, qty='2')
+    assert Decimal(item['labor_unit_price']) == Decimal('80.0000')
+
+    res = client.put(f'{PM_QUOTE}/{quote["id"]}/items/{item["id"]}', headers=token_headers, json={'item_type': ''})
+    assert res.status_code == 200, res.text
+    updated = res.json()['data']
+    assert updated['item_type'] is None
+    assert updated['material_unit_price'] is None
+    assert updated['labor_unit_price'] is None
+    assert updated['match_state'] is None
+    assert updated['labor_match_state'] is None
+    assert updated['in_price_snapshot'] is None
+    assert updated['labor_in_price_snapshot'] is None
+    assert updated['material_id'] is None
+    assert updated['work_item_id'] is None
+    assert updated['unit_price'] is None, '金额留空进待确认'

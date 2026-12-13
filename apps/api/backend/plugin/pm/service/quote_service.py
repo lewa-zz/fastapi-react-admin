@@ -94,6 +94,13 @@ def from_parsed(line: ParsedLine) -> QuoteLine:
     )
 
 
+def _sum_unit_price(material: Decimal | None, labor: Decimal | None) -> Decimal | None:
+    """综合单价 = 材料单价 + 人工单价（两列都空返回 None，单列空按 0 算）。"""
+    if material is None and labor is None:
+        return None
+    return (material or Decimal(0)) + (labor or Decimal(0))
+
+
 def _first_matching(materials: list[PmMaterial], predicate: Callable[[PmMaterial], bool]) -> PmMaterial | None:
     """返回第一个满足谓词的材料。"""
     return next((m for m in materials if predicate(m)), None)
@@ -325,7 +332,9 @@ class QuoteService:
             brand_snapshot = material.brand
             unit = material.unit
             in_price_snapshot = material.in_price
-            unit_price = obj.unit_price if obj.unit_price is not None else material.in_price
+            labor_in_price_snapshot = None
+            material_unit_price = obj.material_unit_price if obj.material_unit_price is not None else material.in_price
+            labor_unit_price = obj.labor_unit_price
         elif work_item is not None:
             item_type = PmQuoteItemType.work.value
             code_snapshot = work_item.code
@@ -333,8 +342,10 @@ class QuoteService:
             spec_snapshot = None
             brand_snapshot = None
             unit = work_item.unit
-            in_price_snapshot = work_item.in_price
-            unit_price = obj.unit_price if obj.unit_price is not None else work_item.in_price
+            in_price_snapshot = None
+            labor_in_price_snapshot = work_item.in_price
+            material_unit_price = obj.material_unit_price
+            labor_unit_price = obj.labor_unit_price if obj.labor_unit_price is not None else work_item.in_price
         else:
             item_type = obj.item_type
             code_snapshot = None
@@ -343,7 +354,11 @@ class QuoteService:
             brand_snapshot = obj.brand
             unit = obj.unit
             in_price_snapshot = None
-            unit_price = obj.unit_price
+            labor_in_price_snapshot = None
+            material_unit_price = obj.material_unit_price
+            labor_unit_price = obj.labor_unit_price
+
+        unit_price = _sum_unit_price(material_unit_price, labor_unit_price)
 
         existing = await pm_quote_item_dao.list_by_quote(db, quote.id)
         item = PmQuoteItem(
@@ -358,9 +373,12 @@ class QuoteService:
             brand_snapshot=brand_snapshot,
             unit=unit,
             qty=obj.qty,
+            material_unit_price=material_unit_price,
+            labor_unit_price=labor_unit_price,
             unit_price=unit_price,
             amount=_compute_amount(obj.qty, unit_price),
             in_price_snapshot=in_price_snapshot,
+            labor_in_price_snapshot=labor_in_price_snapshot,
         )
         db.add(item)
         await db.flush()
@@ -373,17 +391,19 @@ class QuoteService:
         quote: PmQuote,
         item: PmQuoteItem,
         new_value: Decimal,
+        old_value: Decimal | None,
         operator_id: int | None,
         operator_name: str | None,
+        *,
+        kind: str,
     ) -> None:
         """改行价写 `pm_price_history`（source_type=QUOTE、source_no=单号）。
 
-        - 材料行：走 `apply_price_change`（同步材料价格 + 写历史）；
-        - 工作量行：直接写 `pm_price_history`（`work_item_id`，`material_id` 空）；
-        - 纯手动行（无主数据）：不写历史。
+        `kind` 区分改的是哪一列价：`material` → 材料历史（`material_id`）、
+        `labor` → 人工历史（`work_item_id`）。纯手动行（无对应主数据）不写历史。
         """
         field = 'in_price' if quote.direction == PmQuoteDirection.in_.value else 'out_price'
-        if item.material_id is not None:
+        if kind == 'material' and item.material_id is not None:
             material = await db.scalar(select(PmMaterial).where(PmMaterial.id == item.material_id))
             if material is not None:
                 await price_service.apply_price_change(
@@ -397,7 +417,7 @@ class QuoteService:
                     operator_id=operator_id,
                     operator_name=operator_name,
                 )
-        elif item.work_item_id is not None:
+        elif kind == 'labor' and item.work_item_id is not None:
             db.add(
                 PmPriceHistory(
                     material_id=None,
@@ -405,7 +425,7 @@ class QuoteService:
                     field=field,
                     source_type='QUOTE',
                     material_code=item.code_snapshot,
-                    old_value=item.unit_price,
+                    old_value=old_value,
                     new_value=new_value,
                     source_no=quote.quote_no,
                     source_id=item.id,
@@ -428,6 +448,10 @@ class QuoteService:
             item.brand_snapshot = material.brand
             item.unit = material.unit
             item.in_price_snapshot = material.in_price
+            item.labor_in_price_snapshot = None
+            item.material_unit_price = material.in_price
+            item.labor_unit_price = None
+            item.labor_match_state = None
         elif obj.work_item_id is not None:
             _, work_item = await self._resolve_source(db, material_id=None, work_item_id=obj.work_item_id)
             item.work_item_id = work_item.id
@@ -438,7 +462,11 @@ class QuoteService:
             item.spec_snapshot = None
             item.brand_snapshot = None
             item.unit = work_item.unit
-            item.in_price_snapshot = work_item.in_price
+            item.in_price_snapshot = None
+            item.labor_in_price_snapshot = work_item.in_price
+            item.labor_unit_price = work_item.in_price
+            item.material_unit_price = None
+            item.match_state = None
 
         if obj.name is not None:
             item.name_snapshot = obj.name
@@ -455,11 +483,33 @@ class QuoteService:
         # 默认 None，光比 `obj.item_type is None` 分不出「没传」和「传了 null 要清成待确认」。
         if 'item_type' in obj.model_fields_set:
             item.item_type = obj.item_type or None  # 空串归一成 None（待确认）
-            if item.item_type is None:
-                # 待确认 = 未归主数据：material_id / work_item_id 一并清空保持一致。
-                # 改成 MATERIAL / WORK 则保留现有主数据（允许「材料行但未挂具体材料」的纯手动情形）。
-                item.material_id = None
-                item.work_item_id = None
+            self._clear_columns_by_item_type(item)
+
+    @staticmethod
+    def _clear_columns_by_item_type(item: PmQuoteItem) -> None:
+        """按 item_type 清「不再适用」的列，不留「类型是 X 但 Y 价还有值」的幽灵态。"""
+        if item.item_type is None:
+            # 待确认 = 未归主数据：清主数据 + 两列价 + 两个匹配状态 + 两个快照
+            item.material_id = None
+            item.work_item_id = None
+            item.material_unit_price = None
+            item.labor_unit_price = None
+            item.match_state = None
+            item.labor_match_state = None
+            item.in_price_snapshot = None
+            item.labor_in_price_snapshot = None
+        elif item.item_type == PmQuoteItemType.material.value:
+            # 材料：清人工侧
+            item.labor_unit_price = None
+            item.labor_match_state = None
+            item.labor_in_price_snapshot = None
+            item.labor_markup_rate = None
+        elif item.item_type == PmQuoteItemType.work.value:
+            # 人工：清材料侧
+            item.material_unit_price = None
+            item.match_state = None
+            item.in_price_snapshot = None
+            item.markup_rate = None
 
     async def update_item(
         self,
@@ -481,12 +531,38 @@ class QuoteService:
 
         await self._apply_item_updates(db, item, obj)
 
-        if obj.unit_price is not None and obj.unit_price != item.unit_price:
-            await self._apply_price_change(db, quote, item, obj.unit_price, operator_id, operator_name)
-            item.unit_price = obj.unit_price
-            if quote.direction == PmQuoteDirection.out.value:
-                item.price_changed = True
+        changed = False
+        if obj.material_unit_price is not None and obj.material_unit_price != item.material_unit_price:
+            await self._apply_price_change(
+                db,
+                quote,
+                item,
+                obj.material_unit_price,
+                item.material_unit_price,
+                operator_id,
+                operator_name,
+                kind='material',
+            )
+            item.material_unit_price = obj.material_unit_price
+            changed = True
+        if obj.labor_unit_price is not None and obj.labor_unit_price != item.labor_unit_price:
+            await self._apply_price_change(
+                db,
+                quote,
+                item,
+                obj.labor_unit_price,
+                item.labor_unit_price,
+                operator_id,
+                operator_name,
+                kind='labor',
+            )
+            item.labor_unit_price = obj.labor_unit_price
+            changed = True
+        if changed and quote.direction == PmQuoteDirection.out.value:
+            item.price_changed = True
 
+        # 综合单价 = 两列之和（后端算，覆盖前端传的 unit_price）
+        item.unit_price = _sum_unit_price(item.material_unit_price, item.labor_unit_price)
         item.amount = _compute_amount(item.qty, item.unit_price)
         await self._recalc_items(db, quote)
         return item
