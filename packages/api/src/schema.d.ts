@@ -2207,337 +2207,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sys/notices/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 导出通知公告 */
-        post: operations["export_notices_api_v1_sys_notices_export_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/notices/feed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 分页获取我能看的公告 */
-        get: operations["get_notice_feed_api_v1_sys_notices_feed_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/notices/feed/popups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取登录后要弹给我的公告 */
-        get: operations["get_notice_popups_api_v1_sys_notices_feed_popups_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/notices/feed/banner": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取我的公告横幅 */
-        get: operations["get_notice_banner_api_v1_sys_notices_feed_banner_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/notices/feed/{pk}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取我能看的公告详情 */
-        get: operations["get_notice_feed_detail_api_v1_sys_notices_feed__pk__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/notices/public": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取登录页公告 */
-        get: operations["get_public_notices_api_v1_sys_notices_public_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/notices/{pk}/reads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取通知公告的阅读统计 */
-        get: operations["get_notice_reads_api_v1_sys_notices__pk__reads_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/notices/{pk}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取通知公告详情 */
-        get: operations["get_notice_api_v1_sys_notices__pk__get"];
-        /** 更新通知公告 */
-        put: operations["update_notice_api_v1_sys_notices__pk__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/notices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 分页获取所有通知公告 */
-        get: operations["get_notices_paginated_api_v1_sys_notices_get"];
-        put?: never;
-        /** 创建通知公告 */
-        post: operations["create_notice_api_v1_sys_notices_post"];
-        /** 批量删除通知公告 */
-        delete: operations["delete_notices_api_v1_sys_notices_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/types/import/template": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 下载 WIR 类型导入模板 */
-        get: operations["download_wir_type_import_template_api_v1_sys_wir_types_import_template_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/types/import/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 预览 WIR 类型导入 */
-        post: operations["preview_wir_type_import_api_v1_sys_wir_types_import_preview_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/types/import/commit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 提交 WIR 类型导入 */
-        post: operations["commit_wir_type_import_api_v1_sys_wir_types_import_commit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/import/template": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 下载 WIR 记录导入模板 */
-        get: operations["download_wir_import_template_api_v1_sys_wir_import_template_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/import/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 预览 WIR 记录导入 */
-        post: operations["preview_wir_import_api_v1_sys_wir_import_preview_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/import/commit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 提交 WIR 记录导入 */
-        post: operations["commit_wir_import_api_v1_sys_wir_import_commit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取所有 WIR 类型 */
-        get: operations["get_wir_types_api_v1_sys_wir_types_get"];
-        put?: never;
-        /** 创建 WIR 类型 */
-        post: operations["create_wir_type_api_v1_sys_wir_types_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/types/{pk}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** 更新 WIR 类型 */
-        put: operations["update_wir_type_api_v1_sys_wir_types__pk__put"];
-        post?: never;
-        /** 删除 WIR 类型 */
-        delete: operations["delete_wir_type_api_v1_sys_wir_types__pk__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 分页获取 WIR 台账记录 */
-        get: operations["get_wir_records_api_v1_sys_wir_get"];
-        put?: never;
-        /** 创建 WIR 台账记录 */
-        post: operations["create_wir_record_api_v1_sys_wir_post"];
-        /** 批量删除 WIR 台账记录 */
-        delete: operations["delete_wir_records_api_v1_sys_wir_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sys/wir/{pk}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取单条 WIR 记录详情 */
-        get: operations["get_wir_record_api_v1_sys_wir__pk__get"];
-        /** 更新 WIR 台账记录 */
-        put: operations["update_wir_record_api_v1_sys_wir__pk__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/sys/workflow/startable": {
         parameters: {
             query?: never;
@@ -3092,6 +2761,979 @@ export interface paths {
         /** 流程定义的版本历史 */
         get: operations["get_versions_api_v1_sys_workflow_definitions__pk__versions_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取工单 */
+        get: operations["get_work_orders_api_v1_sys_work_orders_get"];
+        put?: never;
+        /** 创建工单并发起审批 */
+        post: operations["create_work_order_api_v1_sys_work_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/work-orders/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取单条工单详情 */
+        get: operations["get_work_order_api_v1_sys_work_orders__pk__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/materials/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下载材料导入模板 */
+        get: operations["download_material_import_template_api_v1_sys_materials_import_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/materials/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 预览材料导入 */
+        post: operations["preview_material_import_api_v1_sys_materials_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/materials/import/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 提交材料导入 */
+        post: operations["commit_material_import_api_v1_sys_materials_import_commit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/materials/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 导出材料 */
+        post: operations["export_materials_api_v1_sys_materials_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取材料主数据 */
+        get: operations["get_materials_api_v1_sys_materials_get"];
+        put?: never;
+        /** 创建材料 */
+        post: operations["create_material_api_v1_sys_materials_post"];
+        /** 批量删除材料 */
+        delete: operations["delete_materials_api_v1_sys_materials_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/materials/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取材料详情 */
+        get: operations["get_material_api_v1_sys_materials__pk__get"];
+        /** 更新材料 */
+        put: operations["update_material_api_v1_sys_materials__pk__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/materials/{pk}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取材料价格变动历史
+         * @description 该材料的 `pm_price_history` 列表（时间序，append-only，只读）。
+         */
+        get: operations["get_material_prices_api_v1_sys_materials__pk__prices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 导出通知公告 */
+        post: operations["export_notices_api_v1_sys_notices_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取我能看的公告 */
+        get: operations["get_notice_feed_api_v1_sys_notices_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices/feed/popups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取登录后要弹给我的公告 */
+        get: operations["get_notice_popups_api_v1_sys_notices_feed_popups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices/feed/banner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取我的公告横幅 */
+        get: operations["get_notice_banner_api_v1_sys_notices_feed_banner_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices/feed/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取我能看的公告详情 */
+        get: operations["get_notice_feed_detail_api_v1_sys_notices_feed__pk__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取登录页公告 */
+        get: operations["get_public_notices_api_v1_sys_notices_public_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices/{pk}/reads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取通知公告的阅读统计 */
+        get: operations["get_notice_reads_api_v1_sys_notices__pk__reads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取通知公告详情 */
+        get: operations["get_notice_api_v1_sys_notices__pk__get"];
+        /** 更新通知公告 */
+        put: operations["update_notice_api_v1_sys_notices__pk__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取所有通知公告 */
+        get: operations["get_notices_paginated_api_v1_sys_notices_get"];
+        put?: never;
+        /** 创建通知公告 */
+        post: operations["create_notice_api_v1_sys_notices_post"];
+        /** 批量删除通知公告 */
+        delete: operations["delete_notices_api_v1_sys_notices_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/mails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取邮件日志 */
+        get: operations["get_mails_api_v1_sys_pm_mails_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/mails/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 发送测试邮件 */
+        post: operations["test_mail_api_v1_sys_pm_mails_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/parties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取往来单位 */
+        get: operations["get_parties_api_v1_sys_pm_parties_get"];
+        put?: never;
+        /** 创建往来单位 */
+        post: operations["create_party_api_v1_sys_pm_parties_post"];
+        /** 批量删除往来单位 */
+        delete: operations["delete_parties_api_v1_sys_pm_parties_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/parties/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取往来单位详情 */
+        get: operations["get_party_api_v1_sys_pm_parties__pk__get"];
+        /** 更新往来单位 */
+        put: operations["update_party_api_v1_sys_pm_parties__pk__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/doc-seqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 单据编号序列列表
+         * @description 序列列表：每个 (DC × 标段 × 单据类型) 当前发到哪一号（只读）
+         */
+        get: operations["get_doc_seqs_api_v1_sys_pm_doc_seqs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/doc-seq/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 预览下一个编号（不消耗号）
+         * @description 预览下一个编号（例 `BKK03-DC1-DRT-AUT-004`），不推进计数器
+         */
+        get: operations["preview_doc_seq_next_api_v1_sys_pm_doc_seq_next_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取报价单 */
+        get: operations["get_quotes_api_v1_sys_pm_quote_get"];
+        put?: never;
+        /** 创建报价单 */
+        post: operations["create_quote_api_v1_sys_pm_quote_post"];
+        /** 批量删除报价单 */
+        delete: operations["delete_quotes_api_v1_sys_pm_quote_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 报价单行列表 */
+        get: operations["get_quote_items_api_v1_sys_pm_quote__pk__items_get"];
+        /** 报出单逐项改价（DRAFT 阶段，改价写价格历史） */
+        put: operations["update_quote_items_api_v1_sys_pm_quote__pk__items_put"];
+        /** 新增报价单明细行（报入 / 报出通用，SENT 后锁定） */
+        post: operations["add_quote_item_api_v1_sys_pm_quote__pk__items_post"];
+        /** 软删报价单明细行（SENT 后锁定） */
+        delete: operations["delete_quote_items_api_v1_sys_pm_quote__pk__items_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}/items/{item_pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 更新报价单明细行（部分更新，SENT 后锁定） */
+        put: operations["update_quote_item_api_v1_sys_pm_quote__pk__items__item_pk__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 报价单附件列表 */
+        get: operations["list_quote_files_api_v1_sys_pm_quote__pk__files_get"];
+        put?: never;
+        /** 上传报价单附件 */
+        post: operations["upload_quote_file_api_v1_sys_pm_quote__pk__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取报价单详情 */
+        get: operations["get_quote_api_v1_sys_pm_quote__pk__get"];
+        /** 更新报价单 */
+        put: operations["update_quote_api_v1_sys_pm_quote__pk__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 上传并解析报价单（零副作用，只出预览） */
+        post: operations["parse_quote_api_v1_sys_pm_quote__pk__parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 确认报价单（报入：写行 + 改材料价；报出：锁定行） */
+        post: operations["confirm_quote_api_v1_sys_pm_quote__pk__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}/generate-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 由报入单生成报出单（1:1，加价率按类别可配置） */
+        post: operations["generate_out_api_v1_sys_pm_quote__pk__generate_out_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 发送报出单（邮件带 xlsx 附件） */
+        post: operations["send_quote_api_v1_sys_pm_quote__pk__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/quote/{pk}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出报价单（xlsx，Materials / Works 两个 sheet） */
+        get: operations["export_quote_api_v1_sys_pm_quote__pk__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/si": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取 SI 指令单 */
+        get: operations["get_sis_api_v1_sys_pm_si_get"];
+        put?: never;
+        /** 创建 SI 指令单 */
+        post: operations["create_si_api_v1_sys_pm_si_post"];
+        /** 批量删除 SI 指令单 */
+        delete: operations["delete_sis_api_v1_sys_pm_si_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/si/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取 SI 指令单详情 */
+        get: operations["get_si_api_v1_sys_pm_si__pk__get"];
+        /** 更新 SI 指令单 */
+        put: operations["update_si_api_v1_sys_pm_si__pk__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/si/{pk}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 确认 SI（确认后发出并邮件通知） */
+        post: operations["confirm_si_api_v1_sys_pm_si__pk__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/si/{pk}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 归档 SI（关闭） */
+        post: operations["archive_si_api_v1_sys_pm_si__pk__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/si/{pk}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 下发 SI（重新发送邮件） */
+        post: operations["send_si_api_v1_sys_pm_si__pk__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/si/{pk}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** SI 附件列表 */
+        get: operations["list_si_files_api_v1_sys_pm_si__pk__files_get"];
+        put?: never;
+        /** 上传 SI 附件 */
+        post: operations["upload_si_file_api_v1_sys_pm_si__pk__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/work-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取工作量项 */
+        get: operations["get_work_items_api_v1_sys_pm_work_items_get"];
+        put?: never;
+        /** 创建工作量项 */
+        post: operations["create_work_item_api_v1_sys_pm_work_items_post"];
+        /** 批量删除工作量项 */
+        delete: operations["delete_work_items_api_v1_sys_pm_work_items_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/pm/work-items/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取工作量项详情 */
+        get: operations["get_work_item_api_v1_sys_pm_work_items__pk__get"];
+        /** 更新工作量项 */
+        put: operations["update_work_item_api_v1_sys_pm_work_items__pk__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/types/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下载 WIR 类型导入模板 */
+        get: operations["download_wir_type_import_template_api_v1_sys_wir_types_import_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/types/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 预览 WIR 类型导入 */
+        post: operations["preview_wir_type_import_api_v1_sys_wir_types_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/types/import/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 提交 WIR 类型导入 */
+        post: operations["commit_wir_type_import_api_v1_sys_wir_types_import_commit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下载 WIR 记录导入模板 */
+        get: operations["download_wir_import_template_api_v1_sys_wir_import_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 预览 WIR 记录导入 */
+        post: operations["preview_wir_import_api_v1_sys_wir_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/import/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 提交 WIR 记录导入 */
+        post: operations["commit_wir_import_api_v1_sys_wir_import_commit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 导出 WIR 台账 */
+        post: operations["export_wir_records_api_v1_sys_wir_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** WIR 台账统计（总数 / 已批复 / 审批中） */
+        get: operations["get_wir_stats_api_v1_sys_wir_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/{pk}/start-flow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 发起 WIR 业务流程（上传待审核 PDF，记 DRT 提交日期） */
+        post: operations["start_wir_flow_api_v1_sys_wir__pk__start_flow_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取所有 WIR 类型 */
+        get: operations["get_wir_types_api_v1_sys_wir_types_get"];
+        put?: never;
+        /** 创建 WIR 类型 */
+        post: operations["create_wir_type_api_v1_sys_wir_types_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/types/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 更新 WIR 类型 */
+        put: operations["update_wir_type_api_v1_sys_wir_types__pk__put"];
+        post?: never;
+        /** 删除 WIR 类型 */
+        delete: operations["delete_wir_type_api_v1_sys_wir_types__pk__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分页获取 WIR 台账记录 */
+        get: operations["get_wir_records_api_v1_sys_wir_get"];
+        put?: never;
+        /** 创建 WIR 台账记录 */
+        post: operations["create_wir_record_api_v1_sys_wir_post"];
+        /** 批量删除 WIR 台账记录 */
+        delete: operations["delete_wir_records_api_v1_sys_wir_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sys/wir/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取单条 WIR 记录详情 */
+        get: operations["get_wir_record_api_v1_sys_wir__pk__get"];
+        /** 更新 WIR 台账记录 */
+        put: operations["update_wir_record_api_v1_sys_wir__pk__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4488,6 +5130,72 @@ export interface components {
             } | null;
         };
         /**
+         * AddPmQuoteItemParam
+         * @description 新增明细行。`material_id` / `work_item_id` / `name` 至少给一样。
+         *
+         *     - 给了 `material_id` → 从 `pm_material` 带出快照，`item_type=MATERIAL`；
+         *     - 给了 `work_item_id` → 从 `pm_work_item` 带出快照，`item_type=WORK`；
+         *     - 都没给（纯手动）→ 直接用 `name` / `spec` / `brand` / `unit` / `qty` / `unit_price`，
+         *       `item_type` 可空（待确认）。
+         */
+        AddPmQuoteItemParam: {
+            /**
+             * Item Type
+             * @description 类型（MATERIAL / WORK；空=待确认）
+             */
+            item_type?: string | null;
+            /**
+             * Material Id
+             * @description 材料 ID
+             */
+            material_id?: number | null;
+            /**
+             * Work Item Id
+             * @description 工作量项 ID
+             */
+            work_item_id?: number | null;
+            /**
+             * Name
+             * @description 名称
+             */
+            name?: string | null;
+            /**
+             * Spec
+             * @description 规格
+             */
+            spec?: string | null;
+            /**
+             * Brand
+             * @description 品牌
+             */
+            brand?: string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Qty
+             * @description 数量
+             */
+            qty?: number | string | null;
+            /**
+             * Material Unit Price
+             * @description 材料单价
+             */
+            material_unit_price?: number | string | null;
+            /**
+             * Labor Unit Price
+             * @description 人工单价
+             */
+            labor_unit_price?: number | string | null;
+            /**
+             * Unit Price
+             * @description 单价（综合价，后端按两列重算）
+             */
+            unit_price?: number | string | null;
+        };
+        /**
          * AddUserParam
          * @description 添加用户参数
          */
@@ -4636,6 +5344,14 @@ export interface components {
             /** File */
             file?: string | null;
         };
+        /** Body_parse_quote_api_v1_sys_pm_quote__pk__parse_post */
+        Body_parse_quote_api_v1_sys_pm_quote__pk__parse_post: {
+            /**
+             * File
+             * @description 报价单文件（xlsx / pdf）
+             */
+            file: string;
+        };
         /** Body_preview_dept_import_api_v1_sys_depts_import_preview_post */
         Body_preview_dept_import_api_v1_sys_depts_import_preview_post: {
             /**
@@ -4646,6 +5362,14 @@ export interface components {
         };
         /** Body_preview_dict_data_import_api_v1_sys_dict_datas_import_preview_post */
         Body_preview_dict_data_import_api_v1_sys_dict_datas_import_preview_post: {
+            /**
+             * File
+             * @description xlsx 文件
+             */
+            file: string;
+        };
+        /** Body_preview_material_import_api_v1_sys_materials_import_preview_post */
+        Body_preview_material_import_api_v1_sys_materials_import_preview_post: {
             /**
              * File
              * @description xlsx 文件
@@ -4708,6 +5432,14 @@ export interface components {
              * @description 存储 ID，null 表示内置本地存储
              */
             storage_id?: string | number | null;
+        };
+        /** Body_start_wir_flow_api_v1_sys_wir__pk__start_flow_post */
+        Body_start_wir_flow_api_v1_sys_wir__pk__start_flow_post: {
+            /**
+             * File
+             * @description 待审核 PDF
+             */
+            file: string;
         };
         /** Body_update_user_avatar_api_v1_sys_users_me_avatar_put */
         Body_update_user_avatar_api_v1_sys_users_me_avatar_put: {
@@ -4773,6 +5505,22 @@ export interface components {
             /**
              * File
              * @description 文件
+             */
+            file: string;
+        };
+        /** Body_upload_quote_file_api_v1_sys_pm_quote__pk__files_post */
+        Body_upload_quote_file_api_v1_sys_pm_quote__pk__files_post: {
+            /**
+             * File
+             * @description 附件文件
+             */
+            file: string;
+        };
+        /** Body_upload_si_file_api_v1_sys_pm_si__pk__files_post */
+        Body_upload_si_file_api_v1_sys_pm_si__pk__files_post: {
+            /**
+             * File
+             * @description 附件文件
              */
             file: string;
         };
@@ -4849,6 +5597,25 @@ export interface components {
              * @description 用户输入
              */
             content: string;
+        };
+        /**
+         * ConfirmPmQuoteParam
+         * @description 确认落库请求：前端传回最终行（已经逐行确认 / 改价 / 指定段）。
+         *
+         *     报出（OUT）确认时不需要行 —— 行在 generate-out + 逐项改里已经落库，确认只是锁定。
+         */
+        ConfirmPmQuoteParam: {
+            /**
+             * Currency
+             * @description 币种
+             * @default RMB
+             */
+            currency: string;
+            /**
+             * Lines
+             * @description 最终行列表（报出确认时为空）
+             */
+            lines?: components["schemas"]["QuoteLineSchema-Input"][];
         };
         /**
          * ConfirmToolParam
@@ -5552,6 +6319,286 @@ export interface components {
              */
             code: string;
         };
+        /** CreatePmMaterialParam */
+        CreatePmMaterialParam: {
+            /**
+             * Source Id
+             * @description 来源 Excel 行 ID（导入幂等键）
+             */
+            source_id?: number | null;
+            /**
+             * Kind
+             * @description 类型（PLC / Program（编程/软件）/ Sensor（现场安装））
+             */
+            kind: string;
+            /**
+             * Category
+             * @description 类别
+             */
+            category: string;
+            /**
+             * Name Cn
+             * @description 材料中文名
+             */
+            name_cn: string;
+            /**
+             * Name En
+             * @description 材料英文名
+             */
+            name_en: string;
+            /**
+             * Model
+             * @description 型号
+             */
+            model?: string | null;
+            /**
+             * Spec
+             * @description 规格描述
+             */
+            spec?: string | null;
+            /**
+             * Brand
+             * @description 品牌
+             */
+            brand?: string | null;
+            /**
+             * Qty
+             * @description 合同数量
+             */
+            qty?: number | string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit: string;
+            /**
+             * Price
+             * @description 合同单价
+             */
+            price?: number | string | null;
+            /**
+             * Contract Price
+             * @description 合同合价
+             */
+            contract_price?: number | string | null;
+            /**
+             * In Price
+             * @description 报入单价
+             */
+            in_price?: number | string | null;
+            /**
+             * Out Price
+             * @description 报出价
+             */
+            out_price?: number | string | null;
+            /**
+             * Market Price
+             * @description 市场价
+             */
+            market_price?: number | string | null;
+            /**
+             * Memo
+             * @description 备注
+             */
+            memo?: string | null;
+            /**
+             * Source
+             * @description 来源
+             */
+            source?: string | null;
+            /**
+             * Currency
+             * @description 币种
+             * @default RMB
+             */
+            currency: string;
+            /**
+             * Active
+             * @description 是否启用
+             * @default true
+             */
+            active: boolean;
+        };
+        /** CreatePmPartyParam */
+        CreatePmPartyParam: {
+            /**
+             * Name
+             * @description 单位名称
+             */
+            name: string;
+            /**
+             * Role
+             * @description 角色（SUBCON / CONSULTANT / OWNER / OTHER）
+             */
+            role: string;
+            /**
+             * Contact
+             * @description 联系人
+             */
+            contact?: string | null;
+            /**
+             * Email
+             * @description 收件邮箱（多行）
+             */
+            email?: string | null;
+            /**
+             * Cc
+             * @description 抄送邮箱
+             */
+            cc?: string | null;
+            /**
+             * Active
+             * @description 是否启用
+             * @default true
+             */
+            active: boolean;
+        };
+        /** CreatePmQuoteParam */
+        CreatePmQuoteParam: {
+            /**
+             * Direction
+             * @description 方向（IN 报入 / OUT 报出）
+             * @default IN
+             */
+            direction: string;
+            /**
+             * Dc
+             * @description 数据中心代号（DC1–DC5）
+             */
+            dc: string;
+            /**
+             * Pack
+             * @description 标段（MAIN 主楼 / FITOUT）
+             */
+            pack: string;
+            /**
+             * In No
+             * @description 对方编号（仅报入，可空）
+             */
+            in_no?: string | null;
+            /**
+             * Si Id
+             * @description 关联 SI 指令单 ID
+             */
+            si_id?: number | null;
+            /**
+             * Party Id
+             * @description 往来单位 ID
+             */
+            party_id?: number | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+        };
+        /** CreatePmSiParam */
+        CreatePmSiParam: {
+            /**
+             * Dc
+             * @description 数据中心代号（DC1–DC5）
+             */
+            dc: string;
+            /**
+             * Pack
+             * @description 标段（MAIN 主楼 / FITOUT）
+             */
+            pack: string;
+            /**
+             * Title
+             * @description 指令标题
+             */
+            title: string;
+            /**
+             * Content
+             * @description 指令内容
+             */
+            content?: string | null;
+            /**
+             * Issued By
+             * @description 发出方
+             */
+            issued_by?: string | null;
+            /**
+             * Issued No
+             * @description 发出方编号
+             */
+            issued_no?: string | null;
+            /**
+             * Issued Date
+             * @description 收到日期
+             */
+            issued_date?: string | null;
+            /**
+             * Reply Due
+             * @description 要求完成时间
+             */
+            reply_due?: string | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+        };
+        /** CreatePmWorkItemParam */
+        CreatePmWorkItemParam: {
+            /**
+             * Code
+             * @description 工作量项编号（WK-001，唯一，创建后不可改）
+             */
+            code: string;
+            /**
+             * Name Cn
+             * @description 中文名
+             */
+            name_cn: string;
+            /**
+             * Dc
+             * @description 数据中心代号（DC1–DC5）
+             */
+            dc?: string | null;
+            /**
+             * Discipline
+             * @description 专业（电气 / 给排水 / 弱电…）
+             */
+            discipline?: string | null;
+            /**
+             * Name En
+             * @description 英文名
+             */
+            name_en?: string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Qty
+             * @description 数量
+             */
+            qty?: number | string | null;
+            /**
+             * In Price
+             * @description 报入价
+             */
+            in_price?: number | string | null;
+            /**
+             * Out Price
+             * @description 报出价
+             */
+            out_price?: number | string | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+            /**
+             * Active
+             * @description 是否启用
+             * @default true
+             */
+            active: boolean;
+        };
         /**
          * CreateRoleParam
          * @description 创建角色参数
@@ -5909,8 +6956,9 @@ export interface components {
             /**
              * Doc Status
              * @description 文件批复状态
+             * @default Pending Review
              */
-            doc_status?: string | null;
+            doc_status: string;
             /**
              * Comment
              * @description 顾问意见
@@ -5949,6 +6997,28 @@ export interface components {
              * @description 类型英文名
              */
             type_en: string;
+        };
+        /**
+         * CreateWorkOrderParam
+         * @description 创建工单（并发起审批）。`status` 不在入参里 —— 由流程结束回调驱动。
+         */
+        CreateWorkOrderParam: {
+            /**
+             * Title
+             * @description 工单标题
+             */
+            title: string;
+            /**
+             * Description
+             * @description 工单描述
+             */
+            description?: string | null;
+            /**
+             * Priority
+             * @description 优先级（high/medium/low）
+             * @default medium
+             */
+            priority: string;
         };
         /** DataChangeEntity */
         DataChangeEntity: {
@@ -6139,6 +7209,57 @@ export interface components {
             /**
              * Pks
              * @description 操作日志 ID 列表
+             */
+            pks: number[];
+        };
+        /** DeletePmMaterialParam */
+        DeletePmMaterialParam: {
+            /**
+             * Pks
+             * @description 材料 ID 列表
+             */
+            pks: number[];
+        };
+        /** DeletePmPartyParam */
+        DeletePmPartyParam: {
+            /**
+             * Pks
+             * @description 往来单位 ID 列表
+             */
+            pks: number[];
+        };
+        /**
+         * DeletePmQuoteItemParam
+         * @description 软删明细行（`pks` = 行 ID 列表）。
+         */
+        DeletePmQuoteItemParam: {
+            /**
+             * Pks
+             * @description 报价行 ID 列表
+             */
+            pks: number[];
+        };
+        /** DeletePmQuoteParam */
+        DeletePmQuoteParam: {
+            /**
+             * Pks
+             * @description 报价单 ID 列表
+             */
+            pks: number[];
+        };
+        /** DeletePmSiParam */
+        DeletePmSiParam: {
+            /**
+             * Pks
+             * @description 指令单 ID 列表
+             */
+            pks: number[];
+        };
+        /** DeletePmWorkItemParam */
+        DeletePmWorkItemParam: {
+            /**
+             * Pks
+             * @description 工作量项 ID 列表
              */
             pks: number[];
         };
@@ -8771,6 +9892,875 @@ export interface components {
             created_time: string;
         };
         /**
+         * GetPmDocSeqDetail
+         * @description 序列行（列表用）
+         *
+         *     ⚠️ **刻意不带 `id`**：雪花 ID 过 JSON 到前端会掉精度（仓库硬纪律 6：前端禁止
+         *     `Number(id)`）。这一页没有详情 / 编辑入口，前端也不需要主键 —— 一行的唯一性由
+         *     `(project, dc, pack, doc_type)` 这四列完整表达，前端拿它当 key。
+         */
+        GetPmDocSeqDetail: {
+            /**
+             * Project
+             * @description 项目代号（BKK03）
+             */
+            project: string;
+            /**
+             * Dc
+             * @description 数据中心代号（DC1–DC5）
+             */
+            dc: string;
+            /**
+             * Pack
+             * @description 标段（MAIN 主楼 / FITOUT）
+             */
+            pack: string;
+            /**
+             * Doc Type
+             * @description 单据类型（AUT 授权 / QIN 询价 / QTN 报价）
+             */
+            doc_type: string;
+            /**
+             * Prefix
+             * @description 编号前缀（不含序号）
+             */
+            prefix: string;
+            /**
+             * Next Val
+             * @description 下一个要发出的序号（001 起）
+             */
+            next_val: number;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+            /**
+             * Updated Time
+             * @description 更新时间
+             */
+            updated_time?: string | null;
+        };
+        /**
+         * GetPmDocSeqNext
+         * @description 预览下一个编号的响应（M1 只读，不消耗号）
+         */
+        GetPmDocSeqNext: {
+            /**
+             * Number
+             * @description 下一个编号（预览，不消耗号），例：BKK03-DC1-DRT-AUT-004
+             */
+            number: string;
+        };
+        /** GetPmMailLogDetail */
+        GetPmMailLogDetail: {
+            /**
+             * Id
+             * @description 日志 ID
+             */
+            id: string | number;
+            /**
+             * Biz Type
+             * @description 业务类型
+             */
+            biz_type: string;
+            /**
+             * Biz Id
+             * @description 业务对象 ID
+             */
+            biz_id?: number | null;
+            /**
+             * Biz No
+             * @description 业务单号
+             */
+            biz_no?: string | null;
+            /**
+             * To Addrs
+             * @description 收件人
+             */
+            to_addrs?: string | null;
+            /**
+             * Cc Addrs
+             * @description 抄送
+             */
+            cc_addrs?: string | null;
+            /**
+             * Subject
+             * @description 邮件主题
+             */
+            subject?: string | null;
+            /**
+             * File Id
+             * @description 附件文件 ID
+             */
+            file_id?: number | null;
+            /**
+             * Result
+             * @description 发送结果（OK / FAIL）
+             */
+            result: string;
+            /**
+             * Error
+             * @description 失败原因
+             */
+            error?: string | null;
+            /**
+             * Sent At
+             * @description 发送时间
+             */
+            sent_at?: string | null;
+            /**
+             * Operator Id
+             * @description 操作人 ID
+             */
+            operator_id?: number | null;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+        };
+        /** GetPmMaterialDetail */
+        GetPmMaterialDetail: {
+            /**
+             * Id
+             * @description 材料 ID
+             */
+            id: string | number;
+            /**
+             * Source Id
+             * @description 来源 Excel 行 ID
+             */
+            source_id?: number | null;
+            /**
+             * Code
+             * @description 材料编号（MAT-001）
+             */
+            code?: string | null;
+            /**
+             * Price Source
+             * @description 当前价格来源
+             */
+            price_source?: string | null;
+            /**
+             * Kind
+             * @description 类型
+             */
+            kind: string;
+            /**
+             * Category
+             * @description 类别
+             */
+            category: string;
+            /**
+             * Name Cn
+             * @description 材料中文名
+             */
+            name_cn: string;
+            /**
+             * Name En
+             * @description 材料英文名
+             */
+            name_en: string;
+            /**
+             * Model
+             * @description 型号
+             */
+            model?: string | null;
+            /**
+             * Spec
+             * @description 规格描述
+             */
+            spec?: string | null;
+            /**
+             * Brand
+             * @description 品牌
+             */
+            brand?: string | null;
+            /**
+             * Qty
+             * @description 合同数量
+             */
+            qty?: string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit: string;
+            /**
+             * Price
+             * @description 合同单价
+             */
+            price?: string | null;
+            /**
+             * Contract Price
+             * @description 合同合价
+             */
+            contract_price?: string | null;
+            /**
+             * In Price
+             * @description 报入单价
+             */
+            in_price?: string | null;
+            /**
+             * Out Price
+             * @description 报出价
+             */
+            out_price?: string | null;
+            /**
+             * Market Price
+             * @description 市场价
+             */
+            market_price?: string | null;
+            /**
+             * Memo
+             * @description 备注
+             */
+            memo?: string | null;
+            /**
+             * Source
+             * @description 来源
+             */
+            source?: string | null;
+            /**
+             * Currency
+             * @description 币种
+             */
+            currency: string;
+            /**
+             * Active
+             * @description 是否启用
+             */
+            active: boolean;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+            /**
+             * Updated Time
+             * @description 更新时间
+             */
+            updated_time?: string | null;
+        };
+        /** GetPmPartyDetail */
+        GetPmPartyDetail: {
+            /**
+             * Id
+             * @description 往来单位 ID
+             */
+            id: string | number;
+            /**
+             * Name
+             * @description 单位名称
+             */
+            name: string;
+            /**
+             * Role
+             * @description 角色
+             */
+            role: string;
+            /**
+             * Contact
+             * @description 联系人
+             */
+            contact?: string | null;
+            /**
+             * Email
+             * @description 收件邮箱（多行）
+             */
+            email?: string | null;
+            /**
+             * Cc
+             * @description 抄送邮箱
+             */
+            cc?: string | null;
+            /**
+             * Active
+             * @description 是否启用
+             */
+            active: boolean;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+            /**
+             * Updated Time
+             * @description 更新时间
+             */
+            updated_time?: string | null;
+        };
+        /**
+         * GetPmPriceHistoryDetail
+         * @description 价格变动历史行（材料详情的「价格变动」Tab 用）。
+         */
+        GetPmPriceHistoryDetail: {
+            /**
+             * Id
+             * @description 历史 ID
+             */
+            id: string | number;
+            /**
+             * Material Id
+             * @description 材料 ID
+             */
+            material_id: number;
+            /**
+             * Material Code
+             * @description 材料编号（快照）
+             */
+            material_code?: string | null;
+            /**
+             * Field
+             * @description 价格字段
+             */
+            field: string;
+            /**
+             * Old Value
+             * @description 改前价格
+             */
+            old_value?: string | null;
+            /**
+             * New Value
+             * @description 改后价格
+             */
+            new_value?: string | null;
+            /**
+             * Source Type
+             * @description 来源类型
+             */
+            source_type: string;
+            /**
+             * Source No
+             * @description 来源单号
+             */
+            source_no?: string | null;
+            /**
+             * Source Id
+             * @description 来源行 ID
+             */
+            source_id?: number | null;
+            /**
+             * Dc
+             * @description 数据中心代号
+             */
+            dc?: string | null;
+            /**
+             * Operator Id
+             * @description 操作人 ID
+             */
+            operator_id?: number | null;
+            /**
+             * Operator Name
+             * @description 操作人姓名
+             */
+            operator_name?: string | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+        };
+        /** GetPmQuoteDetail */
+        GetPmQuoteDetail: {
+            /**
+             * Id
+             * @description 报价单 ID
+             */
+            id: string | number;
+            /**
+             * Direction
+             * @description 方向（IN / OUT）
+             */
+            direction: string;
+            /**
+             * Dc
+             * @description 数据中心代号
+             */
+            dc: string;
+            /**
+             * Pack
+             * @description 标段
+             */
+            pack: string;
+            /**
+             * Quote No
+             * @description 报价单编号
+             */
+            quote_no: string;
+            /**
+             * In No
+             * @description 对方编号
+             */
+            in_no?: string | null;
+            /**
+             * Si Id
+             * @description 关联 SI 指令单 ID
+             */
+            si_id?: number | null;
+            /**
+             * Party Id
+             * @description 往来单位 ID
+             */
+            party_id?: number | null;
+            /**
+             * Si No
+             * @description 指令单编号
+             */
+            si_no?: string | null;
+            /**
+             * Si Title
+             * @description 指令单标题
+             */
+            si_title?: string | null;
+            /**
+             * Party Name
+             * @description 往来单位名称
+             */
+            party_name?: string | null;
+            /**
+             * Status
+             * @description 状态
+             */
+            status: string;
+            /**
+             * Currency
+             * @description 币种
+             */
+            currency: string;
+            /**
+             * Total Amount
+             * @description 汇总金额
+             */
+            total_amount?: string | null;
+            /**
+             * Confirmed By
+             * @description 确认人
+             */
+            confirmed_by?: string | null;
+            /**
+             * Confirmed At
+             * @description 确认时间
+             */
+            confirmed_at?: string | null;
+            /**
+             * Sent At
+             * @description 发送时间
+             */
+            sent_at?: string | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+            /**
+             * Updated Time
+             * @description 更新时间
+             */
+            updated_time?: string | null;
+        };
+        /** GetPmQuoteFileDetail */
+        GetPmQuoteFileDetail: {
+            /**
+             * Id
+             * @description 附件记录 ID
+             */
+            id: string | number;
+            /**
+             * Quote Id
+             * @description 报价单 ID
+             */
+            quote_id: number;
+            /**
+             * File Id
+             * @description 文件 ID（sys_file）
+             */
+            file_id: number;
+            /**
+             * Kind
+             * @description 附件类型
+             */
+            kind: string;
+            /**
+             * Name
+             * @description 原始文件名
+             */
+            name: string;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+        };
+        /** GetPmQuoteItemDetail */
+        GetPmQuoteItemDetail: {
+            /**
+             * Id
+             * @description 报价行 ID
+             */
+            id: string | number;
+            /**
+             * Quote Id
+             * @description 报价单 ID
+             */
+            quote_id: number;
+            /**
+             * Line No
+             * @description 行号
+             */
+            line_no: number;
+            /**
+             * Item Type
+             * @description 类型（MATERIAL / WORK；空=待确认）
+             */
+            item_type?: string | null;
+            /**
+             * Material Id
+             * @description 材料 ID
+             */
+            material_id?: number | null;
+            /**
+             * Work Item Id
+             * @description 工作量项 ID
+             */
+            work_item_id?: number | null;
+            /**
+             * Code Snapshot
+             * @description 材料编号（快照）
+             */
+            code_snapshot?: string | null;
+            /**
+             * Name Snapshot
+             * @description 名称（快照）
+             */
+            name_snapshot: string;
+            /**
+             * Spec Snapshot
+             * @description 规格（快照）
+             */
+            spec_snapshot?: string | null;
+            /**
+             * Brand Snapshot
+             * @description 品牌（快照）
+             */
+            brand_snapshot?: string | null;
+            /**
+             * Unit
+             * @description 单位（快照）
+             */
+            unit?: string | null;
+            /**
+             * Qty
+             * @description 数量
+             */
+            qty?: string | null;
+            /**
+             * Material Unit Price
+             * @description 材料单价
+             */
+            material_unit_price?: string | null;
+            /**
+             * Labor Unit Price
+             * @description 人工单价
+             */
+            labor_unit_price?: string | null;
+            /**
+             * Unit Price
+             * @description 综合单价（= 材料 + 人工，后端算）
+             */
+            unit_price?: string | null;
+            /**
+             * Amount
+             * @description 金额
+             */
+            amount?: string | null;
+            /**
+             * Merge Note
+             * @description 合并说明
+             */
+            merge_note?: string | null;
+            /**
+             * In Price Snapshot
+             * @description 材料报入价（快照）
+             */
+            in_price_snapshot?: string | null;
+            /**
+             * Labor In Price Snapshot
+             * @description 人工报入价快照
+             */
+            labor_in_price_snapshot?: string | null;
+            /**
+             * Source Item Id
+             * @description 来源行 ID（报出引用报入行）
+             */
+            source_item_id?: number | null;
+            /**
+             * Markup Rate
+             * @description 材料加价率（%，空=未配置）
+             */
+            markup_rate?: string | null;
+            /**
+             * Labor Markup Rate
+             * @description 人工加价率（%，空=未配置）
+             */
+            labor_markup_rate?: string | null;
+            /**
+             * Price Changed
+             * @description 是否手工调价
+             */
+            price_changed: boolean;
+            /**
+             * Match State
+             * @description 材料匹配状态
+             */
+            match_state?: string | null;
+            /**
+             * Labor Match State
+             * @description 人工匹配状态
+             */
+            labor_match_state?: string | null;
+        };
+        /** GetPmSiDetail */
+        GetPmSiDetail: {
+            /**
+             * Id
+             * @description 指令单 ID
+             */
+            id: string | number;
+            /**
+             * Si No
+             * @description 指令单编号
+             */
+            si_no: string;
+            /**
+             * Dc
+             * @description 数据中心代号
+             */
+            dc: string;
+            /**
+             * Pack
+             * @description 标段
+             */
+            pack: string;
+            /**
+             * Title
+             * @description 指令标题
+             */
+            title: string;
+            /**
+             * Content
+             * @description 指令内容
+             */
+            content?: string | null;
+            /**
+             * Status
+             * @description 状态
+             */
+            status: string;
+            /**
+             * Issued By
+             * @description 发出方
+             */
+            issued_by?: string | null;
+            /**
+             * Issued No
+             * @description 发出方编号
+             */
+            issued_no?: string | null;
+            /**
+             * Issued Date
+             * @description 收到日期
+             */
+            issued_date?: string | null;
+            /**
+             * Reply Due
+             * @description 要求完成时间
+             */
+            reply_due?: string | null;
+            /**
+             * Confirmed By
+             * @description 确认人
+             */
+            confirmed_by?: string | null;
+            /**
+             * Confirmed At
+             * @description 确认时间
+             */
+            confirmed_at?: string | null;
+            /**
+             * Sent At
+             * @description 发送时间
+             */
+            sent_at?: string | null;
+            /**
+             * Archived
+             * @description 是否归档
+             */
+            archived: boolean;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+            /**
+             * Updated Time
+             * @description 更新时间
+             */
+            updated_time?: string | null;
+            /**
+             * In Quote No
+             * @description 报入单号
+             */
+            in_quote_no?: string | null;
+            /**
+             * Out Quote No
+             * @description 报出单号
+             */
+            out_quote_no?: string | null;
+            /**
+             * In Total Amount
+             * @description 报入价合计
+             */
+            in_total_amount?: string | null;
+            /**
+             * Out Total Amount
+             * @description 报出价合计
+             */
+            out_total_amount?: string | null;
+        };
+        /** GetPmSiFileDetail */
+        GetPmSiFileDetail: {
+            /**
+             * Id
+             * @description 附件记录 ID
+             */
+            id: string | number;
+            /**
+             * Si Id
+             * @description 指令单 ID
+             */
+            si_id: number;
+            /**
+             * File Id
+             * @description 文件 ID（sys_file）
+             */
+            file_id: number;
+            /**
+             * Kind
+             * @description 附件类型（ORDER / ATTACH / REPLY）
+             */
+            kind: string;
+            /**
+             * Name
+             * @description 原始文件名
+             */
+            name: string;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+        };
+        /** GetPmWorkItemDetail */
+        GetPmWorkItemDetail: {
+            /**
+             * Id
+             * @description 工作量项 ID
+             */
+            id: string | number;
+            /**
+             * Code
+             * @description 工作量项编号（WK-001）
+             */
+            code: string;
+            /**
+             * Name Cn
+             * @description 中文名
+             */
+            name_cn: string;
+            /**
+             * Dc
+             * @description 数据中心代号
+             */
+            dc?: string | null;
+            /**
+             * Discipline
+             * @description 专业
+             */
+            discipline?: string | null;
+            /**
+             * Name En
+             * @description 英文名
+             */
+            name_en?: string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Qty
+             * @description 数量
+             */
+            qty?: string | null;
+            /**
+             * In Price
+             * @description 报入价
+             */
+            in_price?: string | null;
+            /**
+             * Out Price
+             * @description 报出价
+             */
+            out_price?: string | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+            /**
+             * Active
+             * @description 是否启用
+             */
+            active: boolean;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+            /**
+             * Updated Time
+             * @description 更新时间
+             */
+            updated_time?: string | null;
+        };
+        /**
          * GetRecycledFileDetail
          * @description 回收站里的文件
          */
@@ -10215,8 +12205,9 @@ export interface components {
             /**
              * Doc Status
              * @description 文件批复状态
+             * @default Pending Review
              */
-            doc_status?: string | null;
+            doc_status: string;
             /**
              * Comment
              * @description 顾问意见
@@ -10253,6 +12244,31 @@ export interface components {
              */
             type_en?: string | null;
             /**
+             * Flow Instance Id
+             * @description 最新一轮审批实例 ID
+             */
+            flow_instance_id?: number | null;
+            /**
+             * Flow Status
+             * @description 最新一轮实例状态（running / approved / rejected / …）
+             */
+            flow_status?: string | null;
+            /**
+             * Flow Seq
+             * @description 最新一轮是第几次送审
+             */
+            flow_seq?: number | null;
+            /**
+             * Flow Current Node Id
+             * @description 最新一轮的当前节点（仅运行中有值）
+             */
+            flow_current_node_id?: string | null;
+            /**
+             * Flow Finished Time
+             * @description 最新一轮的结束时间（仅终态有值）
+             */
+            flow_finished_time?: string | null;
+            /**
              * Created Time
              * Format: date-time
              * @description 创建时间
@@ -10263,6 +12279,27 @@ export interface components {
              * @description 更新时间
              */
             updated_time?: string | null;
+        };
+        /**
+         * GetWirStatsDetail
+         * @description 台账统计：总数 / 已批复 / 审批中
+         */
+        GetWirStatsDetail: {
+            /**
+             * Total
+             * @description 台账记录总数
+             */
+            total: number;
+            /**
+             * Approved
+             * @description 已批复条数（approved + approved as noted）
+             */
+            approved: number;
+            /**
+             * In Flow
+             * @description 正在走流程的条数
+             */
+            in_flow: number;
         };
         /** GetWirTypeDetail */
         GetWirTypeDetail: {
@@ -10281,6 +12318,51 @@ export interface components {
              * @description 类型英文名
              */
             type_en: string;
+        };
+        /** GetWorkOrderDetail */
+        GetWorkOrderDetail: {
+            /**
+             * Id
+             * @description 工单 ID
+             */
+            id: string | number;
+            /**
+             * Title
+             * @description 工单标题
+             */
+            title: string;
+            /**
+             * Description
+             * @description 工单描述
+             */
+            description?: string | null;
+            /**
+             * Priority
+             * @description 优先级（high/medium/low）
+             * @default medium
+             */
+            priority: string;
+            /**
+             * Status
+             * @description 审批状态（pending/approved/rejected）
+             */
+            status: string;
+            /**
+             * Instance Id
+             * @description 审批实例 ID
+             */
+            instance_id?: number | null;
+            /**
+             * Created Time
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_time: string;
+            /**
+             * Updated Time
+             * @description 更新时间
+             */
+            updated_time?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -11407,6 +13489,188 @@ export interface components {
             total_pages: number;
             links: components["schemas"]["_Links"];
         };
+        /** PageData[GetPmDocSeqDetail] */
+        PageData_GetPmDocSeqDetail_: {
+            /** Items */
+            items: components["schemas"]["GetPmDocSeqDetail"][];
+            /**
+             * Total
+             * @description 数据总条数
+             */
+            total: number;
+            /**
+             * Page
+             * @description 当前页码
+             */
+            page: number;
+            /**
+             * Size
+             * @description 每页数量
+             */
+            size: number;
+            /**
+             * Total Pages
+             * @description 总页数
+             */
+            total_pages: number;
+            links: components["schemas"]["_Links"];
+        };
+        /** PageData[GetPmMailLogDetail] */
+        PageData_GetPmMailLogDetail_: {
+            /** Items */
+            items: components["schemas"]["GetPmMailLogDetail"][];
+            /**
+             * Total
+             * @description 数据总条数
+             */
+            total: number;
+            /**
+             * Page
+             * @description 当前页码
+             */
+            page: number;
+            /**
+             * Size
+             * @description 每页数量
+             */
+            size: number;
+            /**
+             * Total Pages
+             * @description 总页数
+             */
+            total_pages: number;
+            links: components["schemas"]["_Links"];
+        };
+        /** PageData[GetPmMaterialDetail] */
+        PageData_GetPmMaterialDetail_: {
+            /** Items */
+            items: components["schemas"]["GetPmMaterialDetail"][];
+            /**
+             * Total
+             * @description 数据总条数
+             */
+            total: number;
+            /**
+             * Page
+             * @description 当前页码
+             */
+            page: number;
+            /**
+             * Size
+             * @description 每页数量
+             */
+            size: number;
+            /**
+             * Total Pages
+             * @description 总页数
+             */
+            total_pages: number;
+            links: components["schemas"]["_Links"];
+        };
+        /** PageData[GetPmPartyDetail] */
+        PageData_GetPmPartyDetail_: {
+            /** Items */
+            items: components["schemas"]["GetPmPartyDetail"][];
+            /**
+             * Total
+             * @description 数据总条数
+             */
+            total: number;
+            /**
+             * Page
+             * @description 当前页码
+             */
+            page: number;
+            /**
+             * Size
+             * @description 每页数量
+             */
+            size: number;
+            /**
+             * Total Pages
+             * @description 总页数
+             */
+            total_pages: number;
+            links: components["schemas"]["_Links"];
+        };
+        /** PageData[GetPmQuoteDetail] */
+        PageData_GetPmQuoteDetail_: {
+            /** Items */
+            items: components["schemas"]["GetPmQuoteDetail"][];
+            /**
+             * Total
+             * @description 数据总条数
+             */
+            total: number;
+            /**
+             * Page
+             * @description 当前页码
+             */
+            page: number;
+            /**
+             * Size
+             * @description 每页数量
+             */
+            size: number;
+            /**
+             * Total Pages
+             * @description 总页数
+             */
+            total_pages: number;
+            links: components["schemas"]["_Links"];
+        };
+        /** PageData[GetPmSiDetail] */
+        PageData_GetPmSiDetail_: {
+            /** Items */
+            items: components["schemas"]["GetPmSiDetail"][];
+            /**
+             * Total
+             * @description 数据总条数
+             */
+            total: number;
+            /**
+             * Page
+             * @description 当前页码
+             */
+            page: number;
+            /**
+             * Size
+             * @description 每页数量
+             */
+            size: number;
+            /**
+             * Total Pages
+             * @description 总页数
+             */
+            total_pages: number;
+            links: components["schemas"]["_Links"];
+        };
+        /** PageData[GetPmWorkItemDetail] */
+        PageData_GetPmWorkItemDetail_: {
+            /** Items */
+            items: components["schemas"]["GetPmWorkItemDetail"][];
+            /**
+             * Total
+             * @description 数据总条数
+             */
+            total: number;
+            /**
+             * Page
+             * @description 当前页码
+             */
+            page: number;
+            /**
+             * Size
+             * @description 每页数量
+             */
+            size: number;
+            /**
+             * Total Pages
+             * @description 总页数
+             */
+            total_pages: number;
+            links: components["schemas"]["_Links"];
+        };
         /** PageData[GetRecycledFileDetail] */
         PageData_GetRecycledFileDetail_: {
             /** Items */
@@ -11667,6 +13931,64 @@ export interface components {
             total_pages: number;
             links: components["schemas"]["_Links"];
         };
+        /** PageData[GetWorkOrderDetail] */
+        PageData_GetWorkOrderDetail_: {
+            /** Items */
+            items: components["schemas"]["GetWorkOrderDetail"][];
+            /**
+             * Total
+             * @description 数据总条数
+             */
+            total: number;
+            /**
+             * Page
+             * @description 当前页码
+             */
+            page: number;
+            /**
+             * Size
+             * @description 每页数量
+             */
+            size: number;
+            /**
+             * Total Pages
+             * @description 总页数
+             */
+            total_pages: number;
+            links: components["schemas"]["_Links"];
+        };
+        /**
+         * ParsePmQuoteResponse
+         * @description 上传解析的预览结果（零副作用 —— 只出这份结构，不写库）。
+         */
+        ParsePmQuoteResponse: {
+            /**
+             * Currency
+             * @description 币种（从表头识别，默认 RMB）
+             */
+            currency: string;
+            /**
+             * Title
+             * @description 单据标题
+             */
+            title?: string | null;
+            /**
+             * Warnings
+             * @description 解析警告（读不懂的地方）
+             */
+            warnings?: string[];
+            /**
+             * Skipped Rows
+             * @description 跳过的小计 / 合计 / 备注 / 空行数
+             * @default 0
+             */
+            skipped_rows: number;
+            /**
+             * Lines
+             * @description 解析 + 匹配后的行
+             */
+            lines?: components["schemas"]["QuoteLineSchema-Output"][];
+        };
         /** PingResult */
         PingResult: {
             /**
@@ -11857,6 +14179,200 @@ export interface components {
              * @description 偏好值，任意 JSON（不能是 null），序列化后不超过 16 KB
              */
             value: unknown;
+        };
+        /**
+         * QuoteLineSchema
+         * @description 报价行（解析 + 匹配结果）。解析预览返回、确认请求回传都走这一份。
+         */
+        "QuoteLineSchema-Input": {
+            /**
+             * Line No
+             * @description 源文档序号
+             */
+            line_no?: number | null;
+            /**
+             * Row No
+             * @description 源文档行号
+             */
+            row_no: number;
+            /**
+             * Item Type
+             * @description 类型（MATERIAL / WORK；空=待确认）
+             */
+            item_type?: string | null;
+            /**
+             * Name
+             * @description 名称
+             */
+            name?: string | null;
+            /**
+             * Spec
+             * @description 规格
+             */
+            spec?: string | null;
+            /**
+             * Brand
+             * @description 品牌
+             */
+            brand?: string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Qty
+             * @description 数量
+             */
+            qty?: number | string | null;
+            /**
+             * Unit Price
+             * @description 单价
+             */
+            unit_price?: number | string | null;
+            /**
+             * Amount
+             * @description 金额（后端算）
+             */
+            amount?: number | string | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+            /**
+             * Delivery
+             * @description 交货周期
+             */
+            delivery?: string | null;
+            /**
+             * Material Id
+             * @description 匹配到的材料 ID
+             */
+            material_id?: number | null;
+            /**
+             * Work Item Id
+             * @description 工作量项 ID
+             */
+            work_item_id?: number | null;
+            /**
+             * Match State
+             * @description 匹配状态
+             */
+            match_state?: string | null;
+            /**
+             * Price Changed
+             * @description 是否手工调价
+             * @default false
+             */
+            price_changed: boolean;
+            /**
+             * Merge Note
+             * @description 合并说明
+             */
+            merge_note?: string | null;
+            /**
+             * Material In Price
+             * @description 匹配材料的当前报入价（原价 vs 新价用，不落库）
+             */
+            material_in_price?: number | string | null;
+        };
+        /**
+         * QuoteLineSchema
+         * @description 报价行（解析 + 匹配结果）。解析预览返回、确认请求回传都走这一份。
+         */
+        "QuoteLineSchema-Output": {
+            /**
+             * Line No
+             * @description 源文档序号
+             */
+            line_no?: number | null;
+            /**
+             * Row No
+             * @description 源文档行号
+             */
+            row_no: number;
+            /**
+             * Item Type
+             * @description 类型（MATERIAL / WORK；空=待确认）
+             */
+            item_type?: string | null;
+            /**
+             * Name
+             * @description 名称
+             */
+            name?: string | null;
+            /**
+             * Spec
+             * @description 规格
+             */
+            spec?: string | null;
+            /**
+             * Brand
+             * @description 品牌
+             */
+            brand?: string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Qty
+             * @description 数量
+             */
+            qty?: string | null;
+            /**
+             * Unit Price
+             * @description 单价
+             */
+            unit_price?: string | null;
+            /**
+             * Amount
+             * @description 金额（后端算）
+             */
+            amount?: string | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+            /**
+             * Delivery
+             * @description 交货周期
+             */
+            delivery?: string | null;
+            /**
+             * Material Id
+             * @description 匹配到的材料 ID
+             */
+            material_id?: number | null;
+            /**
+             * Work Item Id
+             * @description 工作量项 ID
+             */
+            work_item_id?: number | null;
+            /**
+             * Match State
+             * @description 匹配状态
+             */
+            match_state?: string | null;
+            /**
+             * Price Changed
+             * @description 是否手工调价
+             * @default false
+             */
+            price_changed: boolean;
+            /**
+             * Merge Note
+             * @description 合并说明
+             */
+            merge_note?: string | null;
+            /**
+             * Material In Price
+             * @description 匹配材料的当前报入价（原价 vs 新价用，不落库）
+             */
+            material_in_price?: string | null;
         };
         /**
          * RedisCommandStat
@@ -12622,6 +15138,166 @@ export interface components {
             msg: string;
             data: components["schemas"]["GetOpenAppDetail"];
         };
+        /** ResponseSchemaModel[GetPmDocSeqNext] */
+        ResponseSchemaModel_GetPmDocSeqNext_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmDocSeqNext"];
+        };
+        /** ResponseSchemaModel[GetPmMailLogDetail] */
+        ResponseSchemaModel_GetPmMailLogDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmMailLogDetail"];
+        };
+        /** ResponseSchemaModel[GetPmMaterialDetail] */
+        ResponseSchemaModel_GetPmMaterialDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmMaterialDetail"];
+        };
+        /** ResponseSchemaModel[GetPmPartyDetail] */
+        ResponseSchemaModel_GetPmPartyDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmPartyDetail"];
+        };
+        /** ResponseSchemaModel[GetPmQuoteDetail] */
+        ResponseSchemaModel_GetPmQuoteDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmQuoteDetail"];
+        };
+        /** ResponseSchemaModel[GetPmQuoteFileDetail] */
+        ResponseSchemaModel_GetPmQuoteFileDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmQuoteFileDetail"];
+        };
+        /** ResponseSchemaModel[GetPmQuoteItemDetail] */
+        ResponseSchemaModel_GetPmQuoteItemDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmQuoteItemDetail"];
+        };
+        /** ResponseSchemaModel[GetPmSiDetail] */
+        ResponseSchemaModel_GetPmSiDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmSiDetail"];
+        };
+        /** ResponseSchemaModel[GetPmSiFileDetail] */
+        ResponseSchemaModel_GetPmSiFileDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmSiFileDetail"];
+        };
+        /** ResponseSchemaModel[GetPmWorkItemDetail] */
+        ResponseSchemaModel_GetPmWorkItemDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetPmWorkItemDetail"];
+        };
         /** ResponseSchemaModel[GetRoleWithRelationDetail] */
         ResponseSchemaModel_GetRoleWithRelationDetail_: {
             /**
@@ -12798,6 +15474,22 @@ export interface components {
             msg: string;
             data: components["schemas"]["GetWirRecordDetail"];
         };
+        /** ResponseSchemaModel[GetWirStatsDetail] */
+        ResponseSchemaModel_GetWirStatsDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetWirStatsDetail"];
+        };
         /** ResponseSchemaModel[GetWirTypeDetail] */
         ResponseSchemaModel_GetWirTypeDetail_: {
             /**
@@ -12813,6 +15505,22 @@ export interface components {
              */
             msg: string;
             data: components["schemas"]["GetWirTypeDetail"];
+        };
+        /** ResponseSchemaModel[GetWorkOrderDetail] */
+        ResponseSchemaModel_GetWorkOrderDetail_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["GetWorkOrderDetail"];
         };
         /** ResponseSchemaModel[ImportCommitDetail] */
         ResponseSchemaModel_ImportCommitDetail_: {
@@ -13246,6 +15954,118 @@ export interface components {
             msg: string;
             data: components["schemas"]["PageData_GetOperaLogDetail_"];
         };
+        /** ResponseSchemaModel[PageData[GetPmDocSeqDetail]] */
+        ResponseSchemaModel_PageData_GetPmDocSeqDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["PageData_GetPmDocSeqDetail_"];
+        };
+        /** ResponseSchemaModel[PageData[GetPmMailLogDetail]] */
+        ResponseSchemaModel_PageData_GetPmMailLogDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["PageData_GetPmMailLogDetail_"];
+        };
+        /** ResponseSchemaModel[PageData[GetPmMaterialDetail]] */
+        ResponseSchemaModel_PageData_GetPmMaterialDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["PageData_GetPmMaterialDetail_"];
+        };
+        /** ResponseSchemaModel[PageData[GetPmPartyDetail]] */
+        ResponseSchemaModel_PageData_GetPmPartyDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["PageData_GetPmPartyDetail_"];
+        };
+        /** ResponseSchemaModel[PageData[GetPmQuoteDetail]] */
+        ResponseSchemaModel_PageData_GetPmQuoteDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["PageData_GetPmQuoteDetail_"];
+        };
+        /** ResponseSchemaModel[PageData[GetPmSiDetail]] */
+        ResponseSchemaModel_PageData_GetPmSiDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["PageData_GetPmSiDetail_"];
+        };
+        /** ResponseSchemaModel[PageData[GetPmWorkItemDetail]] */
+        ResponseSchemaModel_PageData_GetPmWorkItemDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["PageData_GetPmWorkItemDetail_"];
+        };
         /** ResponseSchemaModel[PageData[GetRecycledFileDetail]] */
         ResponseSchemaModel_PageData_GetRecycledFileDetail__: {
             /**
@@ -13406,6 +16226,38 @@ export interface components {
             msg: string;
             data: components["schemas"]["PageData_GetWirRecordDetail_"];
         };
+        /** ResponseSchemaModel[PageData[GetWorkOrderDetail]] */
+        ResponseSchemaModel_PageData_GetWorkOrderDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["PageData_GetWorkOrderDetail_"];
+        };
+        /** ResponseSchemaModel[ParsePmQuoteResponse] */
+        ResponseSchemaModel_ParsePmQuoteResponse_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["ParsePmQuoteResponse"];
+        };
         /** ResponseSchemaModel[PingResult] */
         ResponseSchemaModel_PingResult_: {
             /**
@@ -13485,6 +16337,22 @@ export interface components {
              */
             msg: string;
             data: components["schemas"]["SmsSendResultSchema"];
+        };
+        /** ResponseSchemaModel[StartWirFlowResult] */
+        ResponseSchemaModel_StartWirFlowResult_: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            data: components["schemas"]["StartWirFlowResult"];
         };
         /** ResponseSchemaModel[SyncPage[OpenDeptOut]] */
         ResponseSchemaModel_SyncPage_OpenDeptOut__: {
@@ -13924,6 +16792,74 @@ export interface components {
             /** Data */
             data: components["schemas"]["GetNoticePublicItem"][];
         };
+        /** ResponseSchemaModel[list[GetPmPriceHistoryDetail]] */
+        ResponseSchemaModel_list_GetPmPriceHistoryDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            /** Data */
+            data: components["schemas"]["GetPmPriceHistoryDetail"][];
+        };
+        /** ResponseSchemaModel[list[GetPmQuoteFileDetail]] */
+        ResponseSchemaModel_list_GetPmQuoteFileDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            /** Data */
+            data: components["schemas"]["GetPmQuoteFileDetail"][];
+        };
+        /** ResponseSchemaModel[list[GetPmQuoteItemDetail]] */
+        ResponseSchemaModel_list_GetPmQuoteItemDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            /** Data */
+            data: components["schemas"]["GetPmQuoteItemDetail"][];
+        };
+        /** ResponseSchemaModel[list[GetPmSiFileDetail]] */
+        ResponseSchemaModel_list_GetPmSiFileDetail__: {
+            /**
+             * Code
+             * @description 返回状态码
+             * @default 200
+             */
+            code: number;
+            /**
+             * Msg
+             * @description 返回信息
+             * @default 请求成功
+             */
+            msg: string;
+            /** Data */
+            data: components["schemas"]["GetPmSiFileDetail"][];
+        };
         /** ResponseSchemaModel[list[GetRoleDetail]] */
         ResponseSchemaModel_list_GetRoleDetail__: {
             /**
@@ -14262,6 +17198,38 @@ export interface components {
             recipient_ids?: number[];
         };
         /**
+         * SendPmQuoteParam
+         * @description 报出单发送（邮件带 xlsx 附件）。收件人可空（不传则取往来单位默认收件人）。
+         */
+        SendPmQuoteParam: {
+            /**
+             * To Addrs
+             * @description 收件人（可空）
+             */
+            to_addrs?: string[] | null;
+            /**
+             * Cc Addrs
+             * @description 抄送（可空）
+             */
+            cc_addrs?: string[] | null;
+        };
+        /**
+         * SendPmSiParam
+         * @description 下发（发邮件）请求：收件人 / 抄送地址。可空 —— 不传就用往来单位里默认的收件人。
+         */
+        SendPmSiParam: {
+            /**
+             * To Addrs
+             * @description 收件邮箱（不传则取往来单位默认收件人）
+             */
+            to_addrs?: string[] | null;
+            /**
+             * Cc Addrs
+             * @description 抄送邮箱
+             */
+            cc_addrs?: string[] | null;
+        };
+        /**
          * ServerMonitorInfo
          * @description 服务器监控信息
          */
@@ -14509,6 +17477,14 @@ export interface components {
              * @default false
              */
             keep_draft: boolean;
+        };
+        /** StartWirFlowResult */
+        StartWirFlowResult: {
+            /**
+             * Instance Id
+             * @description 审批实例 ID
+             */
+            instance_id: number;
         };
         /**
          * StatusType
@@ -15342,6 +18318,361 @@ export interface components {
              */
             remark?: string | null;
         };
+        /** UpdatePmMaterialParam */
+        UpdatePmMaterialParam: {
+            /**
+             * Source Id
+             * @description 来源 Excel 行 ID（导入幂等键）
+             */
+            source_id?: number | null;
+            /**
+             * Kind
+             * @description 类型
+             */
+            kind?: string | null;
+            /**
+             * Category
+             * @description 类别
+             */
+            category?: string | null;
+            /**
+             * Name Cn
+             * @description 材料中文名
+             */
+            name_cn?: string | null;
+            /**
+             * Name En
+             * @description 材料英文名
+             */
+            name_en?: string | null;
+            /**
+             * Model
+             * @description 型号
+             */
+            model?: string | null;
+            /**
+             * Spec
+             * @description 规格描述
+             */
+            spec?: string | null;
+            /**
+             * Brand
+             * @description 品牌
+             */
+            brand?: string | null;
+            /**
+             * Qty
+             * @description 合同数量
+             */
+            qty?: number | string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Price
+             * @description 合同单价
+             */
+            price?: number | string | null;
+            /**
+             * Contract Price
+             * @description 合同合价
+             */
+            contract_price?: number | string | null;
+            /**
+             * In Price
+             * @description 报入单价
+             */
+            in_price?: number | string | null;
+            /**
+             * Out Price
+             * @description 报出价
+             */
+            out_price?: number | string | null;
+            /**
+             * Market Price
+             * @description 市场价
+             */
+            market_price?: number | string | null;
+            /**
+             * Memo
+             * @description 备注
+             */
+            memo?: string | null;
+            /**
+             * Source
+             * @description 来源
+             */
+            source?: string | null;
+            /**
+             * Currency
+             * @description 币种
+             */
+            currency?: string | null;
+            /**
+             * Active
+             * @description 是否启用
+             */
+            active?: boolean | null;
+        };
+        /** UpdatePmPartyParam */
+        UpdatePmPartyParam: {
+            /**
+             * Name
+             * @description 单位名称
+             */
+            name?: string | null;
+            /**
+             * Role
+             * @description 角色
+             */
+            role?: string | null;
+            /**
+             * Contact
+             * @description 联系人
+             */
+            contact?: string | null;
+            /**
+             * Email
+             * @description 收件邮箱（多行）
+             */
+            email?: string | null;
+            /**
+             * Cc
+             * @description 抄送邮箱
+             */
+            cc?: string | null;
+            /**
+             * Active
+             * @description 是否启用
+             */
+            active?: boolean | null;
+        };
+        /**
+         * UpdatePmQuoteItemParam
+         * @description 明细行部分更新（所有字段可选）。
+         *
+         *     - 单行改行（`PUT /quote/{pk}/items/{item_pk}`）：id 走路径，body 里 `id` 不读；
+         *     - 报出单逐项改价（`PUT /quote/{pk}/items`）：靠 `id` 定位行，`unit_price` / `qty` 是要改到的值。
+         */
+        UpdatePmQuoteItemParam: {
+            /**
+             * Id
+             * @description 报价行 ID（报出单逐项改价时传）
+             */
+            id?: number | null;
+            /**
+             * Item Type
+             * @description 类型（MATERIAL / WORK；空=待确认）
+             */
+            item_type?: string | null;
+            /**
+             * Name
+             * @description 名称（快照）
+             */
+            name?: string | null;
+            /**
+             * Spec
+             * @description 规格（快照）
+             */
+            spec?: string | null;
+            /**
+             * Brand
+             * @description 品牌（快照）
+             */
+            brand?: string | null;
+            /**
+             * Unit
+             * @description 单位（快照）
+             */
+            unit?: string | null;
+            /**
+             * Qty
+             * @description 数量
+             */
+            qty?: number | string | null;
+            /**
+             * Material Unit Price
+             * @description 材料单价
+             */
+            material_unit_price?: number | string | null;
+            /**
+             * Labor Unit Price
+             * @description 人工单价
+             */
+            labor_unit_price?: number | string | null;
+            /**
+             * Unit Price
+             * @description 单价（综合价，后端按两列重算）
+             */
+            unit_price?: number | string | null;
+            /**
+             * Material Id
+             * @description 材料 ID
+             */
+            material_id?: number | null;
+            /**
+             * Work Item Id
+             * @description 工作量项 ID
+             */
+            work_item_id?: number | null;
+        };
+        /**
+         * UpdatePmQuoteItemsParam
+         * @description 报出单逐项改价。改过的行 price_changed=True 并写价格历史。
+         */
+        UpdatePmQuoteItemsParam: {
+            /**
+             * Items
+             * @description 要改的行列表
+             */
+            items: components["schemas"]["UpdatePmQuoteItemParam"][];
+        };
+        /** UpdatePmQuoteParam */
+        UpdatePmQuoteParam: {
+            /**
+             * Dc
+             * @description 数据中心代号
+             */
+            dc?: string | null;
+            /**
+             * Pack
+             * @description 标段
+             */
+            pack?: string | null;
+            /**
+             * In No
+             * @description 对方编号
+             */
+            in_no?: string | null;
+            /**
+             * Si Id
+             * @description 关联 SI 指令单 ID
+             */
+            si_id?: number | null;
+            /**
+             * Party Id
+             * @description 往来单位 ID
+             */
+            party_id?: number | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+        };
+        /** UpdatePmSiParam */
+        UpdatePmSiParam: {
+            /**
+             * Dc
+             * @description 数据中心代号（DC1–DC5）
+             */
+            dc?: string | null;
+            /**
+             * Pack
+             * @description 标段（MAIN 主楼 / FITOUT）
+             */
+            pack?: string | null;
+            /**
+             * Title
+             * @description 指令标题
+             */
+            title?: string | null;
+            /**
+             * Content
+             * @description 指令内容
+             */
+            content?: string | null;
+            /**
+             * Status
+             * @description 状态（DRAFT / ISSUED / CLOSED）
+             */
+            status?: string | null;
+            /**
+             * Issued By
+             * @description 发出方
+             */
+            issued_by?: string | null;
+            /**
+             * Issued No
+             * @description 发出方编号
+             */
+            issued_no?: string | null;
+            /**
+             * Issued Date
+             * @description 收到日期
+             */
+            issued_date?: string | null;
+            /**
+             * Reply Due
+             * @description 要求完成时间
+             */
+            reply_due?: string | null;
+            /**
+             * Archived
+             * @description 是否归档
+             */
+            archived?: boolean | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+        };
+        /** UpdatePmWorkItemParam */
+        UpdatePmWorkItemParam: {
+            /**
+             * Dc
+             * @description 数据中心代号
+             */
+            dc?: string | null;
+            /**
+             * Discipline
+             * @description 专业
+             */
+            discipline?: string | null;
+            /**
+             * Name Cn
+             * @description 中文名
+             */
+            name_cn?: string | null;
+            /**
+             * Name En
+             * @description 英文名
+             */
+            name_en?: string | null;
+            /**
+             * Unit
+             * @description 单位
+             */
+            unit?: string | null;
+            /**
+             * Qty
+             * @description 数量
+             */
+            qty?: number | string | null;
+            /**
+             * In Price
+             * @description 报入价
+             */
+            in_price?: number | string | null;
+            /**
+             * Out Price
+             * @description 报出价
+             */
+            out_price?: number | string | null;
+            /**
+             * Remark
+             * @description 备注
+             */
+            remark?: string | null;
+            /**
+             * Active
+             * @description 是否启用
+             */
+            active?: boolean | null;
+        };
         /** UpdatePoliciesParam */
         UpdatePoliciesParam: {
             /**
@@ -15786,8 +19117,9 @@ export interface components {
             /**
              * Doc Status
              * @description 文件批复状态
+             * @default Pending Review
              */
-            doc_status?: string | null;
+            doc_status: string;
             /**
              * Comment
              * @description 顾问意见
@@ -17510,6 +20842,10 @@ export interface operations {
                 page?: number;
                 /** @description 每页数量 */
                 size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
             };
             header?: never;
             path?: never;
@@ -20811,6 +24147,10 @@ export interface operations {
                 page?: number;
                 /** @description 每页数量 */
                 size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
             };
             header?: never;
             path?: never;
@@ -21321,855 +24661,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResponseSchemaModel_BotTestResult_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_notices_api_v1_sys_notices_export_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StartExportParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_GetExportJobDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_notice_feed_api_v1_sys_notices_feed_get: {
-        parameters: {
-            query?: {
-                /** @description 页码 */
-                page?: number;
-                /** @description 每页数量 */
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetNoticeFeedItem__"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_notice_popups_api_v1_sys_notices_feed_popups_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetNoticeFeedDetail__"];
-                };
-            };
-        };
-    };
-    get_notice_banner_api_v1_sys_notices_feed_banner_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetNoticeFeedItem__"];
-                };
-            };
-        };
-    };
-    get_notice_feed_detail_api_v1_sys_notices_feed__pk__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 通知公告 ID */
-                pk: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_GetNoticeFeedDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_public_notices_api_v1_sys_notices_public_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetNoticePublicItem__"];
-                };
-            };
-        };
-    };
-    get_notice_reads_api_v1_sys_notices__pk__reads_get: {
-        parameters: {
-            query?: {
-                /** @description true：已读的；false：未读的（发布范围内、启用的账号） */
-                read?: boolean;
-                /** @description 页码 */
-                page?: number;
-                /** @description 每页数量 */
-                size?: number;
-            };
-            header?: never;
-            path: {
-                /** @description 通知公告 ID */
-                pk: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_GetNoticeReadsPage_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_notice_api_v1_sys_notices__pk__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 通知公告 ID */
-                pk: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_GetNoticeDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_notice_api_v1_sys_notices__pk__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 通知公告 ID */
-                pk: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateNoticeParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseModel"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_notices_paginated_api_v1_sys_notices_get: {
-        parameters: {
-            query?: {
-                /** @description 标题 */
-                title?: string | null;
-                /** @description 类型 */
-                type?: number | null;
-                /** @description 状态 */
-                status?: number | null;
-                /** @description 页码 */
-                page?: number;
-                /** @description 每页数量 */
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetNoticeDetail__"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_notice_api_v1_sys_notices_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateNoticeParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_GetNoticeDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_notices_api_v1_sys_notices_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteNoticeParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseModel"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    download_wir_type_import_template_api_v1_sys_wir_types_import_template_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    preview_wir_type_import_api_v1_sys_wir_types_import_preview_post: {
-        parameters: {
-            query?: {
-                /** @description 导入模式（create：只新增、upsert：新增并更新） */
-                mode?: "create" | "upsert" | "update";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_preview_wir_type_import_api_v1_sys_wir_types_import_preview_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_ImportPreviewDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    commit_wir_type_import_api_v1_sys_wir_types_import_commit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ImportCommitParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_ImportCommitDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    download_wir_import_template_api_v1_sys_wir_import_template_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    preview_wir_import_api_v1_sys_wir_import_preview_post: {
-        parameters: {
-            query?: {
-                /** @description 导入模式（create：只新增、upsert：新增并更新） */
-                mode?: "create" | "upsert" | "update";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_preview_wir_import_api_v1_sys_wir_import_preview_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_ImportPreviewDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    commit_wir_import_api_v1_sys_wir_import_commit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ImportCommitParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_ImportCommitDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_wir_types_api_v1_sys_wir_types_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetWirTypeDetail__"];
-                };
-            };
-        };
-    };
-    create_wir_type_api_v1_sys_wir_types_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateWirTypeParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_GetWirTypeDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_wir_type_api_v1_sys_wir_types__pk__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 类型 ID */
-                pk: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateWirTypeParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseModel"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_wir_type_api_v1_sys_wir_types__pk__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 类型 ID */
-                pk: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseModel"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_wir_records_api_v1_sys_wir_get: {
-        parameters: {
-            query?: {
-                /** @description 所属 DC */
-                dc?: string | null;
-                /** @description 专业 */
-                discipline?: string | null;
-                /** @description 批复状态 */
-                doc_status?: string | null;
-                /** @description 类型 ID */
-                type_id?: number | null;
-                /** @description 搜索（描述 / 别称 / 编号） */
-                search?: string | null;
-                /** @description 页码 */
-                page?: number;
-                /** @description 每页数量 */
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetWirRecordDetail__"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_wir_record_api_v1_sys_wir_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateWirRecordParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_GetWirRecordDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_wir_records_api_v1_sys_wir_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteWirRecordParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseModel"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_wir_record_api_v1_sys_wir__pk__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description WIR 记录 ID */
-                pk: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseSchemaModel_GetWirRecordDetail_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_wir_record_api_v1_sys_wir__pk__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description WIR 记录 ID */
-                pk: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateWirRecordParam"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ResponseModel"];
                 };
             };
             /** @description Validation Error */
@@ -23382,6 +25873,2857 @@ export interface operations {
             };
         };
     };
+    get_work_orders_api_v1_sys_work_orders_get: {
+        parameters: {
+            query?: {
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetWorkOrderDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_work_order_api_v1_sys_work_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorkOrderParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetWorkOrderDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_work_order_api_v1_sys_work_orders__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetWorkOrderDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_material_import_template_api_v1_sys_materials_import_template_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    preview_material_import_api_v1_sys_materials_import_preview_post: {
+        parameters: {
+            query?: {
+                /** @description 导入模式（create：只新增、upsert：新增并更新、update：只更新） */
+                mode?: "create" | "upsert" | "update";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_material_import_api_v1_sys_materials_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_ImportPreviewDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commit_material_import_api_v1_sys_materials_import_commit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCommitParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_ImportCommitDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_materials_api_v1_sys_materials_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartExportParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetExportJobDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_materials_api_v1_sys_materials_get: {
+        parameters: {
+            query?: {
+                /** @description 类型 */
+                kind?: string | null;
+                /** @description 类别 */
+                category?: string | null;
+                /** @description 品牌 */
+                brand?: string | null;
+                /** @description 是否启用（不传=全部） */
+                active?: boolean | null;
+                /** @description 搜索（中文名/英文名/型号/规格） */
+                search?: string | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetPmMaterialDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_material_api_v1_sys_materials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePmMaterialParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmMaterialDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_materials_api_v1_sys_materials_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletePmMaterialParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_material_api_v1_sys_materials__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 材料 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmMaterialDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_material_api_v1_sys_materials__pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 材料 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePmMaterialParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_material_prices_api_v1_sys_materials__pk__prices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 材料 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetPmPriceHistoryDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_notices_api_v1_sys_notices_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartExportParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetExportJobDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notice_feed_api_v1_sys_notices_feed_get: {
+        parameters: {
+            query?: {
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetNoticeFeedItem__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notice_popups_api_v1_sys_notices_feed_popups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetNoticeFeedDetail__"];
+                };
+            };
+        };
+    };
+    get_notice_banner_api_v1_sys_notices_feed_banner_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetNoticeFeedItem__"];
+                };
+            };
+        };
+    };
+    get_notice_feed_detail_api_v1_sys_notices_feed__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 通知公告 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetNoticeFeedDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_notices_api_v1_sys_notices_public_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetNoticePublicItem__"];
+                };
+            };
+        };
+    };
+    get_notice_reads_api_v1_sys_notices__pk__reads_get: {
+        parameters: {
+            query?: {
+                /** @description true：已读的；false：未读的（发布范围内、启用的账号） */
+                read?: boolean;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+            };
+            header?: never;
+            path: {
+                /** @description 通知公告 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetNoticeReadsPage_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notice_api_v1_sys_notices__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 通知公告 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetNoticeDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_notice_api_v1_sys_notices__pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 通知公告 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNoticeParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notices_paginated_api_v1_sys_notices_get: {
+        parameters: {
+            query?: {
+                /** @description 标题 */
+                title?: string | null;
+                /** @description 类型 */
+                type?: number | null;
+                /** @description 状态 */
+                status?: number | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetNoticeDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_notice_api_v1_sys_notices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateNoticeParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetNoticeDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_notices_api_v1_sys_notices_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteNoticeParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mails_api_v1_sys_pm_mails_get: {
+        parameters: {
+            query?: {
+                /** @description 业务类型（不传=全部） */
+                biz_type?: string | null;
+                /** @description 业务对象 ID（不传=全部） */
+                biz_id?: number | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetPmMailLogDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_mail_api_v1_sys_pm_mails_test_post: {
+        parameters: {
+            query: {
+                /** @description 收件邮箱（多个逗号分隔） */
+                to_addrs: string;
+                /** @description 邮件主题 */
+                subject?: string;
+                /** @description 邮件正文 */
+                content?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmMailLogDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_parties_api_v1_sys_pm_parties_get: {
+        parameters: {
+            query?: {
+                /** @description 角色（不传=全部） */
+                role?: string | null;
+                /** @description 是否启用（不传=全部） */
+                active?: boolean | null;
+                /** @description 搜索（名称 / 联系人） */
+                search?: string | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetPmPartyDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_party_api_v1_sys_pm_parties_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePmPartyParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmPartyDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_parties_api_v1_sys_pm_parties_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletePmPartyParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_party_api_v1_sys_pm_parties__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 往来单位 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmPartyDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_party_api_v1_sys_pm_parties__pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 往来单位 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePmPartyParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_doc_seqs_api_v1_sys_pm_doc_seqs_get: {
+        parameters: {
+            query?: {
+                /** @description 数据中心代号（不传=全部） */
+                dc?: string | null;
+                /** @description 标段（不传=全部） */
+                pack?: string | null;
+                /** @description 单据类型（不传=全部） */
+                doc_type?: string | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetPmDocSeqDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_doc_seq_next_api_v1_sys_pm_doc_seq_next_get: {
+        parameters: {
+            query: {
+                /** @description 数据中心代号（DC1–DC5） */
+                dc: string;
+                /** @description 标段（MAIN 主楼 / FITOUT） */
+                pack: string;
+                /** @description 单据类型（AUT 授权 / QIN 询价 / QTN 报价） */
+                doc_type: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmDocSeqNext_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_quotes_api_v1_sys_pm_quote_get: {
+        parameters: {
+            query?: {
+                /** @description 方向（不传=全部） */
+                direction?: string | null;
+                /** @description 数据中心代号（不传=全部） */
+                dc?: string | null;
+                /** @description 标段（不传=全部） */
+                pack?: string | null;
+                /** @description 状态（不传=全部） */
+                status?: string | null;
+                /** @description 搜索（编号 / 对方编号 / 备注） */
+                search?: string | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetPmQuoteDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_quote_api_v1_sys_pm_quote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePmQuoteParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_quotes_api_v1_sys_pm_quote_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletePmQuoteParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_quote_items_api_v1_sys_pm_quote__pk__items_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetPmQuoteItemDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_quote_items_api_v1_sys_pm_quote__pk__items_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePmQuoteItemsParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_quote_item_api_v1_sys_pm_quote__pk__items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPmQuoteItemParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteItemDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_quote_items_api_v1_sys_pm_quote__pk__items_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletePmQuoteItemParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_quote_item_api_v1_sys_pm_quote__pk__items__item_pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+                /** @description 报价行 ID */
+                item_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePmQuoteItemParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteItemDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_quote_files_api_v1_sys_pm_quote__pk__files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetPmQuoteFileDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_quote_file_api_v1_sys_pm_quote__pk__files_post: {
+        parameters: {
+            query?: {
+                /** @description 附件类型 */
+                kind?: string;
+            };
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_quote_file_api_v1_sys_pm_quote__pk__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteFileDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_quote_api_v1_sys_pm_quote__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_quote_api_v1_sys_pm_quote__pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePmQuoteParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_quote_api_v1_sys_pm_quote__pk__parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_parse_quote_api_v1_sys_pm_quote__pk__parse_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_ParsePmQuoteResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_quote_api_v1_sys_pm_quote__pk__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPmQuoteParam"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_out_api_v1_sys_pm_quote__pk__generate_out_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报入单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_quote_api_v1_sys_pm_quote__pk__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SendPmQuoteParam"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmQuoteDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_quote_api_v1_sys_pm_quote__pk__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 报价单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sis_api_v1_sys_pm_si_get: {
+        parameters: {
+            query?: {
+                /** @description 数据中心代号（不传=全部） */
+                dc?: string | null;
+                /** @description 标段（不传=全部） */
+                pack?: string | null;
+                /** @description 状态（不传=全部） */
+                status?: string | null;
+                /** @description 搜索（编号 / 标题 / 发出方） */
+                search?: string | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetPmSiDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_si_api_v1_sys_pm_si_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePmSiParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmSiDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_sis_api_v1_sys_pm_si_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletePmSiParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_si_api_v1_sys_pm_si__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 指令单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmSiDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_si_api_v1_sys_pm_si__pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 指令单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePmSiParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_si_api_v1_sys_pm_si__pk__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 指令单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SendPmSiParam"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmSiDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_si_api_v1_sys_pm_si__pk__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 指令单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmSiDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_si_api_v1_sys_pm_si__pk__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 指令单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SendPmSiParam"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmSiDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_si_files_api_v1_sys_pm_si__pk__files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 指令单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetPmSiFileDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_si_file_api_v1_sys_pm_si__pk__files_post: {
+        parameters: {
+            query?: {
+                /** @description 附件类型（ORDER / ATTACH / REPLY） */
+                kind?: string;
+            };
+            header?: never;
+            path: {
+                /** @description 指令单 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_si_file_api_v1_sys_pm_si__pk__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmSiFileDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_work_items_api_v1_sys_pm_work_items_get: {
+        parameters: {
+            query?: {
+                /** @description 数据中心代号（不传=全部） */
+                dc?: string | null;
+                /** @description 专业（不传=全部） */
+                discipline?: string | null;
+                /** @description 是否启用（不传=全部） */
+                active?: boolean | null;
+                /** @description 搜索（编号 / 中文名 / 英文名 / 专业） */
+                search?: string | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetPmWorkItemDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_work_item_api_v1_sys_pm_work_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePmWorkItemParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmWorkItemDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_work_items_api_v1_sys_pm_work_items_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletePmWorkItemParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_work_item_api_v1_sys_pm_work_items__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工作量项 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetPmWorkItemDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_work_item_api_v1_sys_pm_work_items__pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 工作量项 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePmWorkItemParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_wir_type_import_template_api_v1_sys_wir_types_import_template_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    preview_wir_type_import_api_v1_sys_wir_types_import_preview_post: {
+        parameters: {
+            query?: {
+                /** @description 导入模式（create：只新增、upsert：新增并更新） */
+                mode?: "create" | "upsert" | "update";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_wir_type_import_api_v1_sys_wir_types_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_ImportPreviewDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commit_wir_type_import_api_v1_sys_wir_types_import_commit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCommitParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_ImportCommitDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_wir_import_template_api_v1_sys_wir_import_template_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    preview_wir_import_api_v1_sys_wir_import_preview_post: {
+        parameters: {
+            query?: {
+                /** @description 导入模式（create：只新增、upsert：新增并更新） */
+                mode?: "create" | "upsert" | "update";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_wir_import_api_v1_sys_wir_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_ImportPreviewDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commit_wir_import_api_v1_sys_wir_import_commit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCommitParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_ImportCommitDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_wir_records_api_v1_sys_wir_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartExportParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetExportJobDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_wir_stats_api_v1_sys_wir_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetWirStatsDetail_"];
+                };
+            };
+        };
+    };
+    start_wir_flow_api_v1_sys_wir__pk__start_flow_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description WIR 记录 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_start_wir_flow_api_v1_sys_wir__pk__start_flow_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_StartWirFlowResult_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_wir_types_api_v1_sys_wir_types_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_list_GetWirTypeDetail__"];
+                };
+            };
+        };
+    };
+    create_wir_type_api_v1_sys_wir_types_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWirTypeParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetWirTypeDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_wir_type_api_v1_sys_wir_types__pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 类型 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWirTypeParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_wir_type_api_v1_sys_wir_types__pk__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 类型 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_wir_records_api_v1_sys_wir_get: {
+        parameters: {
+            query?: {
+                /** @description 所属 DC */
+                dc?: string | null;
+                /** @description 专业 */
+                discipline?: string | null;
+                /** @description 批复状态 */
+                doc_status?: string | null;
+                /** @description 类型 ID */
+                type_id?: number | null;
+                /** @description 搜索（描述 / 别称 / 编号） */
+                search?: string | null;
+                /** @description 页码 */
+                page?: number;
+                /** @description 每页数量 */
+                size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_PageData_GetWirRecordDetail__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_wir_record_api_v1_sys_wir_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWirRecordParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetWirRecordDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_wir_records_api_v1_sys_wir_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteWirRecordParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_wir_record_api_v1_sys_wir__pk__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description WIR 记录 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseSchemaModel_GetWirRecordDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_wir_record_api_v1_sys_wir__pk__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description WIR 记录 ID */
+                pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWirRecordParam"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponseModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_login_logs_paginated_api_v1_logs_login_get: {
         parameters: {
             query?: {
@@ -24351,6 +29693,10 @@ export interface operations {
                 page?: number;
                 /** @description 每页数量 */
                 size?: number;
+                /** @description 排序字段 */
+                order_by?: string;
+                /** @description 排序方向 */
+                order?: string;
             };
             header?: never;
             path?: never;
