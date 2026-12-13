@@ -1,11 +1,17 @@
-/*报出报价单详情抽屉：行列表（报入价 / 加价率 / 报出价）+ 加行 / 改行 / 删行 + 逐项改价（DRAFT）
- * + 确认 + 发送 + 导出
+/*报出报价单详情抽屉：行列表（报入价 / 加价率 / 报出价 各分材料·人工两列 + 综合报出价）
+ * + 加行 / 改行 / 删行 + 逐项改价（DRAFT）+ 确认 + 发送 + 导出
  *
  * 明细行的编辑入口判据和后端一致：**只拦 `SENT`**（`DRAFT` / `CONFIRMED` 都放行）。
  * 抽屉里其实有两条改价的路，刻意的：
- * - 底部「保存改价」是**批量**改报出价（`PUT /quote/{pk}/items`），一屏把整单价格扫一遍；
- * - 行内「编辑」是**单行**全字段（名称 / 规格 / 单位 / 数量 / 单价），
- *   走 `PUT /quote/{pk}/items/{item_pk}`，改单价会写价格历史并标 `price_changed`。
+ * - 底部「保存改价」是**批量**改价（`PUT /quote/{pk}/items`）：一屏把整单的
+ *   材料价 / 人工价扫一遍，每行两个输入框、综合价跟着现算；
+ * - 行内「编辑」是**单行**全字段（名称 / 规格 / 单位 / 数量 / 两列价），
+ *   走 `PUT /quote/{pk}/items/{item_pk}`，改价会写价格历史并标 `price_changed`。
+ *
+ * 🔴 两条路都**只发 `material_unit_price` / `labor_unit_price`**：后端
+ * （`quote_out_service.update_items` / `quote_service.update_item`）按两列之和
+ * 重算 `unit_price` 与 `amount`，前端传综合价会被直接覆盖 —— 旧版本发的就是
+ * `unit_price`，表现是「保存成功、价格没变」。
  */
 import * as React from "react"
 import { useTranslation } from "react-i18next"
@@ -43,8 +49,15 @@ import { ConfirmDialog } from "../../shell/confirm-dialog"
 import { useTabPortalContainer } from "../../shell/tab-outlet"
 import { EmptyCell } from "../_shared/cells"
 import { DetailIdRow, DetailSection } from "../_shared/detail-sheet"
+import { CombinedPrice, PricePair } from "../pm-shared/quote-item-cells"
 import { AddQuoteItemDialog, EditQuoteItemDialog } from "../pm-shared/quote-item-dialogs"
-import { sumAmount } from "../pm-shared/quote-item-types"
+import {
+  combinedPriceText,
+  decimalText,
+  editedOrOriginal,
+  pricePatch,
+  sumAmount,
+} from "../pm-shared/quote-item-types"
 import { PmAttachments } from "../pm-si/attachments"
 import {
   downloadQuote,
@@ -76,13 +89,6 @@ function Fmt({ value }: { value: number | string | null }) {
   return <span className="tabular-nums">{n.toFixed(4)}</span>
 }
 
-function Markup({ value }: { value: number | string | null }) {
-  const { t } = useTranslation()
-  const n = toNumber(value)
-  if (n === null) return <span className="text-amber-600">{t("加价率未配置")}</span>
-  return <span className="tabular-nums text-emerald-600">{n.toFixed(2)}%</span>
-}
-
 /** 明细行的编辑入口：`DRAFT` / `CONFIRMED` 可改，`SENT`（及归档）不给 */
 function isItemsEditable(status: string) {
   return status === "DRAFT" || status === "CONFIRMED"
@@ -112,7 +118,13 @@ export function QuoteOutDetailSheet({
   const send = useSendQuote()
   const upload = useUploadQuoteFile()
 
-  const [prices, setPrices] = React.useState<Record<string, string>>({})
+  /**
+   * 逐项改价的草稿：按行 id 记**两列价各自**的输入值。
+   *
+   * 空输入框 = **不改**（这两列是 Decimal，空串发过去会 422），所以现算的综合价也按
+   * 「空 = 用原值」算 —— 否则表格显示「材料空白 + 人工 100 = 100」，保存后却是 130。
+   */
+  const [prices, setPrices] = React.useState<Record<string, { material?: string; labor?: string }>>({})
   const [recipients, setRecipients] = React.useState("")
   const [err, setErr] = React.useState<string | null>(null)
   const [addOpen, setAddOpen] = React.useState(false)
@@ -146,18 +158,44 @@ export function QuoteOutDetailSheet({
   const canEditItems = can("pm:quote:edit") && isItemsEditable(current.status)
   const total = sumAmount(rows)
 
-  const priceOf = (id: string) => {
-    const p = prices[id]
-    return p !== undefined ? p : String((rows.find((r) => r.id === id)?.unit_price ?? "") as string)
+  /**
+   * 报出价某一列在表格里的当前值（输入框回显）：改过就用草稿，否则用后端的值。
+   * ⚠️ 空草稿要原样回显成空，**不能**在这里回落到原值 —— 否则用户删字时会被立刻填回去。
+   * 「空 = 不改」的回落只在算综合价时做（`editedOrOriginal`）。
+   */
+  const priceText = (row: QuoteItem, column: "material" | "labor") => {
+    const edited = prices[row.id]?.[column]
+    if (edited !== undefined) return edited
+    return decimalText(column === "material" ? row.material_unit_price : row.labor_unit_price)
   }
+
+  /** 综合报出价 = 材料 + 人工（四位小数对齐表格里其它数字），和保存后的后端结果同口径 */
+  const liveCombined = (row: QuoteItem) =>
+    combinedPriceText(
+      editedOrOriginal(prices[row.id]?.material, row.material_unit_price),
+      editedOrOriginal(prices[row.id]?.labor, row.labor_unit_price),
+      4,
+    )
 
   const savePrices = async () => {
     setErr(null)
-    const items = Object.entries(prices).map(([id, unit_price]) => ({
-      id,
-      unit_price: unit_price.trim() === "" ? null : unit_price,
-    }))
-    if (items.length === 0) return
+    // 每行只发真的改过的列（`pricePatch` 里定的口径：空 = 不改、归一后同值 = 不发），
+    // 按 rows 的顺序发，人眼对得上行号
+    const items = rows
+      .map((row) => {
+        const edit = prices[row.id]
+        if (!edit) return null
+        const diff = pricePatch(
+          { material: edit.material ?? "", labor: edit.labor ?? "" },
+          { material: row.material_unit_price, labor: row.labor_unit_price },
+        )
+        return Object.keys(diff).length > 0 ? { id: row.id, ...diff } : null
+      })
+      .filter((item) => item !== null)
+    if (items.length === 0) {
+      setPrices({})
+      return
+    }
     try {
       await updateItems.mutateAsync({ id: current.id, items })
       setPrices({})
@@ -261,7 +299,18 @@ export function QuoteOutDetailSheet({
                 <table className="w-full text-sm">
                   <thead className="border-b bg-muted/40 text-left">
                     <tr>
-                      {[t("行号"), t("类型"), t("名称"), t("单位"), t("数量"), t("报入价"), t("加价率"), t("报出价"), t("金额")].map(
+                      {[
+                        t("行号"),
+                        t("类型"),
+                        t("名称"),
+                        t("单位"),
+                        t("数量"),
+                        t("报入价"),
+                        t("加价率"),
+                        t("报出价"),
+                        t("综合报出价"),
+                        t("金额"),
+                      ].map(
                         (h) => (
                           <th key={h} className="px-2 py-2 font-medium text-muted-foreground whitespace-nowrap">
                             {h}
@@ -297,23 +346,50 @@ export function QuoteOutDetailSheet({
                         <td className="px-2 py-2 text-end">
                           <Fmt value={r.qty} />
                         </td>
+                        {/* 报入价 / 加价率 / 报出价 都拆成两列（材料 在上、人工 在下），
+                            综合报出价单独一列加粗 —— 三列数字会把这张十列的表挤成横向滚动 */}
                         <td className="px-2 py-2 text-end">
-                          <Fmt value={r.in_price_snapshot} />
+                          <PricePair material={r.in_price_snapshot} labor={r.labor_in_price_snapshot} />
                         </td>
-                        <td className="px-2 py-2 whitespace-nowrap">
-                          <Markup value={r.markup_rate} />
+                        <td className="px-2 py-2 text-end">
+                          <PricePair material={r.markup_rate} labor={r.labor_markup_rate} format="percent" />
                         </td>
                         <td className="px-2 py-2 text-end">
                           {isDraft ? (
-                            <Input
-                              className="w-24 text-end tabular-nums"
-                              value={priceOf(r.id)}
-                              inputMode="decimal"
-                              onChange={(e) => setPrices((p) => ({ ...p, [r.id]: e.target.value }))}
-                            />
+                            <div className="flex flex-col items-end gap-1">
+                              {(
+                                [
+                                  ["material", t("材料"), r.line_no],
+                                  ["labor", t("人工"), r.line_no],
+                                ] as const
+                              ).map(([column, label, lineNo]) => (
+                                <div key={column} className="flex items-center gap-1 whitespace-nowrap">
+                                  <span className="text-xs text-muted-foreground">{label}</span>
+                                  <Input
+                                    className="h-7 w-24 text-end tabular-nums"
+                                    value={priceText(r, column)}
+                                    inputMode="decimal"
+                                    aria-label={`${t("报出价")} · ${label}`}
+                                    onChange={(e) =>
+                                      setPrices((p) => ({
+                                        ...p,
+                                        [r.id]: { ...p[r.id], [column]: e.target.value },
+                                      }))
+                                    }
+                                    data-testid={`quote-out-price-${column}-${lineNo}`}
+                                  />
+                                </div>
+                              ))}
+                            </div>
                           ) : (
-                            <Fmt value={r.unit_price} />
+                            <PricePair material={r.material_unit_price} labor={r.labor_unit_price} />
                           )}
+                        </td>
+                        <td className="px-2 py-2 text-end">
+                          {/* 没动过的行照抄后端算的综合价，动过的才现算（两者口径一样，但后端是权威） */}
+                          <CombinedPrice
+                            value={isDraft && prices[r.id] ? liveCombined(r) : r.unit_price}
+                          />
                         </td>
                         <td className="px-2 py-2 text-end">
                           <Fmt value={r.amount} />
@@ -453,7 +529,7 @@ export function QuoteOutDetailSheet({
             if (!o) setEditing(null)
           }}
           item={editing}
-          priceHint={t("改单价会写价格历史，并把这一行标成「已改价」")}
+          priceHint={t("改材料价 / 人工价都会写价格历史，并把这一行标成「已改价」")}
           onSubmit={async (body) => {
             if (!editing) return
             await updateItem.mutateAsync({ id: current.id, itemId: editing.id, body })

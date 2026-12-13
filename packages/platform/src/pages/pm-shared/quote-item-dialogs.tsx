@@ -9,13 +9,18 @@
  * 1. **选了材料 / 工作量就不让人改名称规格**。后端在 `material_id` 有值时
  *    一律用主数据覆盖 `name_snapshot` / `spec_snapshot` / `brand_snapshot` / `unit`，
  *    body 里那几个字段**根本不读**。做成可编辑输入框 = 让人改完发现没生效。
- *    所以这里是「只读带出 + 只填数量和单价」。
- * 2. **单价留空 = 用主数据的报入价**（后端 `unit_price or in_price`），
+ *    所以这里是「只读带出 + 只填数量和两列价」。
+ * 2. **两列价留空 = 用主数据的报入价**（后端 `material_unit_price or 材料.in_price` /
+ *    `labor_unit_price or 工作量.in_price`，另一列按 0 计），
  *    所以 placeholder 直接显示那个值，不是空着让人猜。
  * 3. 改行发的是**差量**：`null` 在后端是「不改」，不是「置空」——
  *    全量回传会把没动过的字段也写一遍，报出单还会因为
- *    `unit_price` 没变而不留痕（这条是对的），但一旦有人往后端加「改了就写历史」
+ *    价格列表没变而不留痕（这条是对的），但一旦有人往后端加「改了就写历史」
  *    的字段，全量回传就会凭空造假记录。见 `quote-item-types.ts` 的注释。
+ *
+ * 🔴 **综合价（`unit_price`）与金额（`amount`）是后端算的**（材料 + 人工），
+ * 这里的两个 body 都不带它们 —— 类型上就没有这两个字段，别在后端覆盖之前
+ * 自己拼一个传过去。
  */
 import * as React from "react"
 import { useTranslation } from "react-i18next"
@@ -53,8 +58,11 @@ import { workItemsQuery, type WorkItem } from "../pm-work/api"
 import { useFieldError } from "../_shared/form-error"
 import { FormField } from "../_shared/form-fields"
 import {
+  combinedPriceText,
   decimalText,
+  pricePatch,
   type AddQuoteItemBody,
+  type Decimalish,
   type QuoteItemRecord,
   type UpdateQuoteItemBody,
 } from "./quote-item-types"
@@ -76,14 +84,19 @@ function toEditType(value: string | null | undefined): EditType {
   return value === "MATERIAL" || value === "WORK" ? value : "NONE"
 }
 
-/** 下单数量 / 单价的输入闸门（后端是 `Decimal`，空串会 422，所以空 = 不传） */
+/** 数量 / 两列价（材料单价、人工单价）的输入闸门（后端是 `Decimal`，空串会 422，所以空 = 不传） */
 const DECIMAL = /^-?\d+(\.\d+)?$/
 
+/** 一行里所有「是 Decimal」的输入框 —— 综合价 / 金额不在这里，它们由后端算 */
+type DecimalValues = { qty: string; material_unit_price: string; labor_unit_price: string }
+
+const DECIMAL_KEYS = ["qty", "material_unit_price", "labor_unit_price"] as const
+
 function checkDecimal(
-  v: { qty: string; unit_price: string },
+  v: DecimalValues,
   ctx: { addIssue: (issue: { code: "custom"; path: string[]; message: string }) => void },
 ) {
-  for (const key of ["qty", "unit_price"] as const) {
+  for (const key of DECIMAL_KEYS) {
     const s = v[key].trim()
     if (s && !DECIMAL.test(s)) ctx.addIssue({ code: "custom", path: [key], message: "请输入数字" })
   }
@@ -99,7 +112,8 @@ const addSchema = z
     brand: z.string(),
     unit: z.string(),
     qty: z.string(),
-    unit_price: z.string(),
+    material_unit_price: z.string(),
+    labor_unit_price: z.string(),
   })
   .superRefine((v, ctx) => {
     if (v.mode === "material" && !v.material_id) {
@@ -123,7 +137,8 @@ const editSchema = z
     brand: z.string(),
     unit: z.string(),
     qty: z.string(),
-    unit_price: z.string(),
+    material_unit_price: z.string(),
+    labor_unit_price: z.string(),
   })
   .superRefine((v, ctx) => {
     if (!v.name.trim()) ctx.addIssue({ code: "custom", path: ["name"], message: "请填写名称" })
@@ -140,16 +155,26 @@ const EMPTY_ADD: AddValues = {
   brand: "",
   unit: "",
   qty: "",
-  unit_price: "",
+  material_unit_price: "",
+  labor_unit_price: "",
 }
 
-/** 只把填了的数量 / 单价放进 body（空 = 交给后端，`unit_price` 会回落主数据报入价） */
-function numPatch(v: { qty: string; unit_price: string }): Pick<AddQuoteItemBody, "qty" | "unit_price"> {
-  const out: Pick<AddQuoteItemBody, "qty" | "unit_price"> = {}
+/**
+ * 只把填了的数量 / 两列价放进 body。
+ *
+ * 空 = 交给后端：材料行 `material_unit_price` 回落材料报入价、工作量行
+ * `labor_unit_price` 回落工作量报入价，另一列按 0。**综合价不在这里**（后端算）。
+ */
+function numPatch(
+  v: DecimalValues,
+): Pick<AddQuoteItemBody, "qty" | "material_unit_price" | "labor_unit_price"> {
+  const out: Pick<AddQuoteItemBody, "qty" | "material_unit_price" | "labor_unit_price"> = {}
   const qty = v.qty.trim()
-  const price = v.unit_price.trim()
+  const material = v.material_unit_price.trim()
+  const labor = v.labor_unit_price.trim()
   if (qty) out.qty = qty
-  if (price) out.unit_price = price
+  if (material) out.material_unit_price = material
+  if (labor) out.labor_unit_price = labor
   return out
 }
 
@@ -239,6 +264,34 @@ export function AddQuoteItemDialog({
 
   const pickedMaterial = (materials.data?.items ?? []).find((m) => m.id === materialId)
   const pickedWork = (workItems.data?.items ?? []).find((w) => w.id === workItemId)
+
+  /**
+   * 两列价各自的 placeholder = **留空时会回落成什么**（后端语义，不是猜的）：
+   *
+   * | 模式 | 材料单价 | 人工单价 |
+   * |---|---|---|
+   * | 选材料 | 留空 = 材料报入价 | 留空 = 0（后端 `labor` 为 None，`_sum_unit_price` 按 0 加） |
+   * | 选工作量 | 留空 = 0 | 留空 = 工作量报入价 |
+   * | 纯手动 | 留空 = 不填（两列都空 → 综合价为空，金额也算不出来） |
+   */
+  const fallbackPrice = (price: Decimalish) =>
+    t("留空 = {{price}}", { price: decimalText(price) || "—" })
+  const materialPlaceholder =
+    mode === "material"
+      ? pickedMaterial
+        ? fallbackPrice(pickedMaterial.in_price)
+        : t("留空 = 报入价")
+      : mode === "work"
+        ? t("留空 = 0")
+        : t("留空 = 不填")
+  const laborPlaceholder =
+    mode === "work"
+      ? pickedWork
+        ? fallbackPrice(pickedWork.in_price)
+        : t("留空 = 报入价")
+      : mode === "material"
+        ? t("留空 = 0")
+        : t("留空 = 不填")
 
   const errs = form.formState.errors
 
@@ -394,22 +447,35 @@ export function AddQuoteItemDialog({
             </>
           ) : null}
 
+          <FormField label={t("数量")} error={fe(errs.qty?.message)}>
+            <Input
+              {...form.register("qty")}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder={t("留空 = 不填")}
+              data-testid="quote-item-add-qty"
+            />
+          </FormField>
+
+          {/* 两列价：留空的那一列按占位提示的回落值算（材料行回落材料报入价、工作量行回落
+              工作量报入价、另一列按 0），综合价由后端相加 —— 这里没有「单价」输入框 */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label={t("数量")} error={fe(errs.qty?.message)}>
-              <Input {...form.register("qty")} inputMode="decimal" autoComplete="off" placeholder="留空 = 不填" />
-            </FormField>
-            <FormField label={t("单价")} error={fe(errs.unit_price?.message)}>
+            <FormField label={t("材料单价")} error={fe(errs.material_unit_price?.message)}>
               <Input
-                {...form.register("unit_price")}
+                {...form.register("material_unit_price")}
                 inputMode="decimal"
                 autoComplete="off"
-                placeholder={
-                  mode === "material" && pickedMaterial
-                    ? t("留空 = {{price}}", { price: decimalText(pickedMaterial.in_price) || "—" })
-                    : mode === "work" && pickedWork
-                      ? t("留空 = {{price}}", { price: decimalText(pickedWork.in_price) || "—" })
-                      : t("留空 = 不填")
-                }
+                placeholder={materialPlaceholder}
+                data-testid="quote-item-add-material-price"
+              />
+            </FormField>
+            <FormField label={t("人工单价")} error={fe(errs.labor_unit_price?.message)}>
+              <Input
+                {...form.register("labor_unit_price")}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder={laborPlaceholder}
+                data-testid="quote-item-add-labor-price"
               />
             </FormField>
           </div>
@@ -434,14 +500,17 @@ export function AddQuoteItemDialog({
 }
 
 /**
- * 改行弹窗。类型 / 名称 / 规格 / 品牌 / 单位 / 数量 / 单价。
+ * 改行弹窗。类型 / 名称 / 规格 / 品牌 / 单位 / 数量 / **材料单价 + 人工单价**（+ 只读的综合单价）。
  *
  * 「类型」是**独立字段**：这里名称 / 规格 / 单位都是可编辑的（和加行弹窗那种
  * 「选了主数据就只读」不是一回事），改类型只管这一行归到材料还是工作量，
  * 不覆盖任何快照、也不换已关联的主数据 —— 选「待确认」才由后端清掉关联。
  * 见 `quote-item-types.ts` 里 `UpdateQuoteItemBody.item_type` 的说明。
  *
- * 报出单多一句 `priceHint`（改单价会写价格历史并标「已改价」）—— 那是报出独有的，
+ * 综合单价是 `form.watch` 现算的**只读展示**（材料 + 人工，两位小数），只给人核对，
+ * 不进 body —— 后端会自己重算并覆盖。两列价各自只在「真的变了」才发差量。
+ *
+ * 报出单多一句 `priceHint`（改价会写价格历史并标「已改价」）—— 那是报出独有的，
  * 由调用方决定要不要给，这个组件不判断单据方向。
  */
 export function EditQuoteItemDialog({
@@ -454,7 +523,7 @@ export function EditQuoteItemDialog({
   open: boolean
   onOpenChange: (o: boolean) => void
   item: QuoteItemRecord | null
-  /** 单价下方常驻说明（报出单：改价留痕） */
+  /** 价格区下方常驻说明（报出单：改价留痕） */
   priceHint?: string
   onSubmit: (body: UpdateQuoteItemBody) => Promise<unknown>
 }) {
@@ -477,7 +546,8 @@ export function EditQuoteItemDialog({
             brand: item.brand_snapshot ?? "",
             unit: item.unit ?? "",
             qty: decimalText(item.qty),
-            unit_price: decimalText(item.unit_price),
+            material_unit_price: decimalText(item.material_unit_price),
+            labor_unit_price: decimalText(item.labor_unit_price),
           }
         : emptyEdit(),
     )
@@ -495,6 +565,14 @@ export function EditQuoteItemDialog({
   )
   const typeValue = form.watch("item_type")
 
+  // 综合单价：只读现算（材料 + 人工），两列都空就画「—」——和后端「都空返回 None」一致
+  const materialText = form.watch("material_unit_price")
+  const laborText = form.watch("labor_unit_price")
+  const combinedText = React.useMemo(
+    () => combinedPriceText(materialText, laborText, 2),
+    [materialText, laborText],
+  )
+
   const submit = form.handleSubmit(async (v) => {
     if (!item) return
     setErr(null)
@@ -504,7 +582,6 @@ export function EditQuoteItemDialog({
     const brand = v.brand.trim()
     const unit = v.unit.trim()
     const qty = v.qty.trim()
-    const price = v.unit_price.trim()
     // 差量：`null = 不改`，只有真的变了才发（清空可选字段发空串，那是后端能表达的「清掉」）
     //
     // 「待确认」发的是**空串**不是 null：后端把 `item_type is None` 当「不改」，
@@ -518,7 +595,14 @@ export function EditQuoteItemDialog({
     if (brand !== (item.brand_snapshot ?? "")) patch.brand = brand
     if (unit !== (item.unit ?? "")) patch.unit = unit
     if (qty && qty !== decimalText(item.qty)) patch.qty = qty
-    if (price && price !== decimalText(item.unit_price)) patch.unit_price = price
+    // 两列价走同一个差量函数（空 / 没变 = 不传；综合价不在里面，后端算）
+    Object.assign(
+      patch,
+      pricePatch(
+        { material: v.material_unit_price, labor: v.labor_unit_price },
+        { material: item.material_unit_price, labor: item.labor_unit_price },
+      ),
+    )
     if (Object.keys(patch).length === 0) {
       onOpenChange(false)
       return
@@ -585,14 +669,44 @@ export function EditQuoteItemDialog({
           <FormField label={t("单位")} error={fe(errs.unit?.message)}>
             <Input {...form.register("unit")} autoComplete="off" />
           </FormField>
+          <FormField label={t("数量")} error={fe(errs.qty?.message)}>
+            <Input {...form.register("qty")} inputMode="decimal" autoComplete="off" data-testid="quote-item-edit-qty" />
+          </FormField>
+
+          {/* 两列价可编辑；综合单价只读现算（后端会重算并覆盖，所以它不进 body） */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label={t("数量")} error={fe(errs.qty?.message)}>
-              <Input {...form.register("qty")} inputMode="decimal" autoComplete="off" />
+            <FormField label={t("材料单价")} error={fe(errs.material_unit_price?.message)}>
+              <Input
+                {...form.register("material_unit_price")}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder={t("留空 = 不填")}
+                data-testid="quote-item-edit-material-price"
+              />
             </FormField>
-            <FormField label={t("单价")} error={fe(errs.unit_price?.message)} hint={priceHint}>
-              <Input {...form.register("unit_price")} inputMode="decimal" autoComplete="off" />
+            <FormField label={t("人工单价")} error={fe(errs.labor_unit_price?.message)}>
+              <Input
+                {...form.register("labor_unit_price")}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder={t("留空 = 不填")}
+                data-testid="quote-item-edit-labor-price"
+              />
             </FormField>
           </div>
+          <div
+            className="flex items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm"
+            data-testid="quote-item-edit-combined"
+          >
+            <span className="text-muted-foreground">
+              {t("综合单价")}
+              <span className="ms-1 text-xs">{t("材料 + 人工，后端计算")}</span>
+            </span>
+            <span className="font-medium tabular-nums">
+              {combinedText === null ? <span className="text-muted-foreground">—</span> : combinedText}
+            </span>
+          </div>
+          {priceHint ? <p className="text-xs text-muted-foreground">{priceHint}</p> : null}
 
           {err ? (
             <p className="text-sm text-destructive" data-testid="quote-item-edit-error">
@@ -614,5 +728,14 @@ export function EditQuoteItemDialog({
 }
 
 function emptyEdit(): EditValues {
-  return { item_type: "NONE", name: "", spec: "", brand: "", unit: "", qty: "", unit_price: "" }
+  return {
+    item_type: "NONE",
+    name: "",
+    spec: "",
+    brand: "",
+    unit: "",
+    qty: "",
+    material_unit_price: "",
+    labor_unit_price: "",
+  }
 }

@@ -101,6 +101,11 @@ export type QuoteItem = {
   brand_snapshot: string | null
   unit: string | null
   qty: Decimalish
+  /** 材料单价（可空；后端在材料行留空时回落材料报入价） */
+  material_unit_price: Decimalish
+  /** 人工单价（可空） */
+  labor_unit_price: Decimalish
+  /** 综合单价 = 材料 + 人工，**后端算的下发值**，前端只读 */
   unit_price: Decimalish
   amount: Decimalish
   merge_note: string | null

@@ -69,11 +69,22 @@ export type QuoteItem = {
   brand_snapshot: string | null
   unit: string | null
   qty: Decimalish
+  /** 材料单价 = 材料**报出价**（生成时报入价 × 材料加价率，可手改） */
+  material_unit_price: Decimalish
+  /** 人工单价 = 人工**报出价**（人工报入价 × 人工加价率，可手改） */
+  labor_unit_price: Decimalish
+  /** 综合单价 = 材料 + 人工，**后端算的下发值**，前端只读 */
   unit_price: Decimalish
   amount: Decimalish
   merge_note: string | null
+  /** 生成那一刻的**材料**报入价（`pm_quote_item.unit_price` 的源） */
   in_price_snapshot: Decimalish
+  /** 生成那一刻的**人工**报入价 */
+  labor_in_price_snapshot: Decimalish
+  /** 材料加价率（%，空 = 未配置 → 按 0% 生成） */
   markup_rate: Decimalish
+  /** 人工加价率（%，空 = 未配置） */
+  labor_markup_rate: Decimalish
   price_changed: boolean
   match_state: string | null
 }
@@ -164,7 +175,13 @@ export function useGenerateOut() {
   })
 }
 
-/** 逐项改价（DRAFT 阶段）。body: [{ id, unit_price, qty }] */
+/**
+ * 逐项改价（DRAFT 阶段）。
+ *
+ * 🔴 body 只带两列价（+ 可选 qty）：后端 `quote_out_service.update_items` 会
+ * **忽略** 传上来的 `unit_price`，自己按 `material + labor` 重算 —— 所以发
+ * 综合价等于白发（旧版本发的就是它，改价看起来「保存成功但价格没变」）。
+ */
 export function useUpdateQuoteItems() {
   const invalidate = useInvalidate()
   return useMutation({
@@ -173,7 +190,12 @@ export function useUpdateQuoteItems() {
       items,
     }: {
       id: string
-      items: { id: string; unit_price: string | null; qty?: string | null }[]
+      items: {
+        id: string
+        material_unit_price?: string | null
+        labor_unit_price?: string | null
+        qty?: string | null
+      }[]
     }) => api.PUT<Quote>(`${BASE}/${id}/items`, { body: { items } }),
     onSuccess: invalidate,
     meta: { suppressErrorToast: true },
@@ -215,9 +237,10 @@ export function useAddQuoteItem() {
 /**
  * 改一行。
  *
- * ⚠️ 报出单这一路上，**改了 `unit_price` 会写 `pm_price_history` 并把行标成
- * `price_changed`**（后端 `update_item`）—— 所以调用方只该发真的变了的字段，
- * 别全量回传（见 `quote-item-types.ts` 的差量说明）。
+ * ⚠️ 报出单这一路上，**改了 `material_unit_price` / `labor_unit_price` 任何一列都会写
+ * `pm_price_history` 并把行标成 `price_changed`**（后端 `quote_service.update_item`）——
+ * 所以调用方只该发真的变了的字段，别全量回传（见 `quote-item-types.ts` 的差量说明）。
+ * 综合价 `unit_price` 不在 body 里：后端按两列之和重算并覆盖。
  */
 export function useUpdateQuoteItem() {
   const invalidate = useInvalidateItems()

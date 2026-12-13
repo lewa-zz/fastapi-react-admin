@@ -41,6 +41,7 @@ import { ConfirmDialog } from "../../shell/confirm-dialog"
 import { useTabPortalContainer } from "../../shell/tab-outlet"
 import { EmptyCell } from "../_shared/cells"
 import { DetailIdRow, DetailSection } from "../_shared/detail-sheet"
+import { CombinedPrice, PricePair } from "../pm-shared/quote-item-cells"
 import { AddQuoteItemDialog, EditQuoteItemDialog } from "../pm-shared/quote-item-dialogs"
 import { sumAmount } from "../pm-shared/quote-item-types"
 import { PmAttachments } from "../pm-si/attachments"
@@ -193,11 +194,13 @@ function ItemTable({
       <table className="w-full text-sm">
         <thead className="border-b bg-muted/40 text-left">
           <tr>
-            {[t("行号"), t("类型"), t("名称"), t("单位"), t("数量"), t("单价"), t("金额"), t("匹配")].map((h) => (
-              <th key={h} className="px-2 py-2 font-medium text-muted-foreground whitespace-nowrap">
-                {h}
-              </th>
-            ))}
+            {[t("行号"), t("类型"), t("名称"), t("单位"), t("数量"), t("单价"), t("综合单价"), t("金额"), t("匹配")].map(
+              (h) => (
+                <th key={h} className="px-2 py-2 font-medium text-muted-foreground whitespace-nowrap">
+                  {h}
+                </th>
+              ),
+            )}
             {actions ? (
               <th className="sticky right-0 z-20 bg-[color-mix(in_oklab,var(--muted)_40%,var(--popover))] px-2 py-2 text-end font-medium text-muted-foreground whitespace-nowrap shadow-[inset_1px_0_0_var(--border)]">
                 {t("操作")}
@@ -227,8 +230,12 @@ function ItemTable({
               <td className="px-2 py-2 text-end">
                 <Fmt value={r.qty} />
               </td>
+              {/* 两列价叠一格（材料 / 人工），综合价单独一列加粗 —— 三列数字会把表挤成横向滚动 */}
               <td className="px-2 py-2 text-end">
-                <Fmt value={r.unit_price} />
+                <PricePair material={r.material_unit_price} labor={r.labor_unit_price} />
+              </td>
+              <td className="px-2 py-2 text-end">
+                <CombinedPrice value={r.unit_price} />
               </td>
               <td className="px-2 py-2 text-end">
                 <Fmt value={r.amount} />
