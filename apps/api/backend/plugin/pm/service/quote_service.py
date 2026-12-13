@@ -35,7 +35,7 @@ from backend.plugin.pm.crud.crud_quote import pm_quote_dao, pm_quote_item_dao
 from backend.plugin.pm.enums import PmMatchState, PmQuoteDirection, PmQuoteItemType, PmQuoteStatus
 from backend.plugin.pm.model import PmParty, PmQuote, PmQuoteFile, PmQuoteItem, PmSi, PmWorkItem
 from backend.plugin.pm.schema.quote import GetPmQuoteDetail, GetPmQuoteFileDetail
-from backend.plugin.pm.service.quote_parser import ParsedLine, _compute_amount, _norm
+from backend.plugin.pm.service.quote_parser import ParsedLine, _compute_amount, _norm, _sum_unit_price
 from backend.utils.timezone import timezone
 
 if TYPE_CHECKING:
@@ -92,13 +92,6 @@ def from_parsed(line: ParsedLine) -> QuoteLine:
         remark=line.remark,
         delivery=line.delivery,
     )
-
-
-def _sum_unit_price(material: Decimal | None, labor: Decimal | None) -> Decimal | None:
-    """综合单价 = 材料单价 + 人工单价（两列都空返回 None，单列空按 0 算）。"""
-    if material is None and labor is None:
-        return None
-    return (material or Decimal(0)) + (labor or Decimal(0))
 
 
 def _first_matching(materials: list[PmMaterial], predicate: Callable[[PmMaterial], bool]) -> PmMaterial | None:

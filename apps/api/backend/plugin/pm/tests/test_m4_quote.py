@@ -331,3 +331,62 @@ def test_parse_xlsx_splits_sections_and_detects_currency() -> None:
     assert parsed.lines[0].qty == Decimal(100)
     assert parsed.lines[0].unit_price == Decimal('0.86')
     assert parsed.lines[0].amount == Decimal('86.0000'), '金额 = 数量 × 单价（后端算）'
+
+
+def test_parse_xlsx_new_two_price_format() -> None:
+    """新格式一行两价：表头有「材料单价」+「人工单价」，综合单价 = 两者之和。"""
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.append([
+        '序号',
+        '品名',
+        '规格/技术要求',
+        '单位',
+        '数量',
+        '材料单价(CNY)',
+        '材料合计',
+        '人工单价(CNY)',
+        '人工费合计',
+        '合价(CNY)',
+        '品牌',
+        '货期',
+        '备注',
+    ])
+    ws.append(['1', '网线', '六类', '米', '100', '0.86', None, '0.5', None, None, 'iCONEC', '7天', None])
+    ws.append(['2', '摄像机拆改', None, '个', '10', None, None, '91', None, None, None, None, None])
+    import io
+
+    buf = io.BytesIO()
+    wb.save(buf)
+
+    parsed = parse_xlsx(buf.getvalue())
+    assert parsed.currency == 'RMB'
+    # 第一行：材料 + 人工都有
+    assert parsed.lines[0].material_unit_price == Decimal('0.86')
+    assert parsed.lines[0].labor_unit_price == Decimal('0.5')
+    assert parsed.lines[0].unit_price == Decimal('1.36'), '综合价 = 材料 0.86 + 人工 0.5'
+    assert parsed.lines[0].amount == Decimal('136.0000')
+    # 第二行：纯人工（材料单价空 → 综合价 = 人工价）
+    assert parsed.lines[1].material_unit_price is None
+    assert parsed.lines[1].labor_unit_price == Decimal(91)
+    assert parsed.lines[1].unit_price == Decimal(91)
+    assert parsed.lines[1].amount == Decimal('910.0000')
+
+
+def test_parse_xlsx_old_format_maps_section_to_two_prices() -> None:
+    """旧格式（分节 + 单一综合单价）：材料节 → 材料列有值人工列 0；人工节反之。"""
+    parsed = parse_xlsx(_sample_xlsx())
+    # 材料节两行（网线 0.86 / 配管 0.93）
+    assert parsed.lines[0].item_type == 'MATERIAL'
+    assert parsed.lines[0].material_unit_price == Decimal('0.86')
+    assert parsed.lines[0].labor_unit_price == Decimal(0), '材料节人工列填 0'
+    assert parsed.lines[0].unit_price == Decimal('0.86'), '综合价 = 材料 0.86 + 人工 0'
+    assert parsed.lines[1].material_unit_price == Decimal('0.93')
+    assert parsed.lines[1].labor_unit_price == Decimal(0)
+    # 人工节（摄像机拆改 91）
+    assert parsed.lines[2].item_type == 'WORK'
+    assert parsed.lines[2].material_unit_price == Decimal(0), '人工节材料列填 0'
+    assert parsed.lines[2].labor_unit_price == Decimal(91)
+    assert parsed.lines[2].unit_price == Decimal(91), '综合价 = 材料 0 + 人工 91'

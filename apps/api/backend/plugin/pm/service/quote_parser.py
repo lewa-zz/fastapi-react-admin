@@ -40,6 +40,8 @@ _HEADER_ALIASES: dict[str, tuple[str, ...]] = {
     'unit': ('单位', 'unit'),
     'qty': ('数量', 'qty', 'quantity', 'qty(pcs)'),
     'unit_price': ('综合单价', '单价', 'unitprice', 'price', 'unitprice(usd)', 'unitprice(rmb)'),
+    'material_unit_price': ('材料单价', '材料费', '材料价'),
+    'labor_unit_price': ('人工单价', '人工费', '人工价'),
     'amount': ('合计', '合价', '金额', '总价', 'amount', 'subtotal'),
     'remark': ('备注', 'remarks', 'remark', 'note'),
     'delivery': ('交货周期', '交货期', '货期', '交付周期', 'delivery', 'leadtime'),
@@ -102,6 +104,8 @@ class ParsedLine:
     amount: Decimal | None
     remark: str | None
     delivery: str | None
+    material_unit_price: Decimal | None = None  #: 材料单价（M5.2 两列价；旧格式材料节填综合价、人工节填 0）
+    labor_unit_price: Decimal | None = None  #: 人工单价（旧格式人工节填综合价、材料节填 0）
 
 
 @dataclass
@@ -142,6 +146,13 @@ def _compute_amount(qty: Decimal | None, unit_price: Decimal | None) -> Decimal 
     if qty is None or unit_price is None:
         return None
     return (qty * unit_price).quantize(Decimal('0.0001'))
+
+
+def _sum_unit_price(material: Decimal | None, labor: Decimal | None) -> Decimal | None:
+    """综合单价 = 材料单价 + 人工单价（两列都空返回 None，单列空按 0 算）。"""
+    if material is None and labor is None:
+        return None
+    return (material or Decimal(0)) + (labor or Decimal(0))
 
 
 def _classify_first_cell(cell: str | None) -> str:
@@ -216,9 +227,19 @@ def _parse_header_cell(cell: str | None) -> int | None:
 
 
 def _emit_data_row(
-    quote: ParsedQuote, row: list[str | None], row_no: int, current_section: str | None, header_map: dict[str, int]
+    quote: ParsedQuote,
+    row: list[str | None],
+    row_no: int,
+    current_section: str | None,
+    header_map: dict[str, int],
+    *,
+    two_price_format: bool,
 ) -> None:
-    """把一行数据格转成 `ParsedLine` 追加进 `quote.lines`（读不懂的地方记 warning，不静默留空）。"""
+    """把一行数据格转成 `ParsedLine` 追加进 `quote.lines`（读不懂的地方记 warning，不静默留空）。
+
+    `two_price_format`：表头同时有「材料单价」+「人工单价」→ 一行两价（新格式）；
+    否则走旧格式（分节 + 单一综合单价），材料节单价进材料列人工列 0、人工节反之。
+    """
     name = _cell(row, header_map.get('name', -1))
     if not name:
         # 没有名称的行不能算数据行（要么是空行、要么是读不懂的行）—— 记 warning 跳过，
@@ -228,7 +249,23 @@ def _emit_data_row(
         return
 
     qty = _to_decimal(_cell(row, header_map.get('qty', -1)))
-    unit_price = _to_decimal(_cell(row, header_map.get('unit_price', -1)))
+    if two_price_format:
+        material_unit_price = _to_decimal(_cell(row, header_map.get('material_unit_price', -1)))
+        labor_unit_price = _to_decimal(_cell(row, header_map.get('labor_unit_price', -1)))
+        unit_price = _sum_unit_price(material_unit_price, labor_unit_price)
+    else:
+        unit_price = _to_decimal(_cell(row, header_map.get('unit_price', -1)))
+        # 旧格式（分节 + 单一综合单价）：材料节 → 材料列有值人工列 0；人工节反之
+        if current_section == 'MATERIAL':
+            material_unit_price = unit_price
+            labor_unit_price = Decimal(0)
+        elif current_section == 'WORK':
+            material_unit_price = Decimal(0)
+            labor_unit_price = unit_price
+        else:
+            material_unit_price = None
+            labor_unit_price = None
+
     line = ParsedLine(
         line_no=_parse_header_cell(_cell(row, header_map.get('line_no', -1))),
         row_no=row_no,
@@ -242,9 +279,16 @@ def _emit_data_row(
         amount=_compute_amount(qty, unit_price),
         remark=_cell(row, header_map.get('remark', -1)),
         delivery=_cell(row, header_map.get('delivery', -1)),
+        material_unit_price=material_unit_price,
+        labor_unit_price=labor_unit_price,
     )
     # 数字读不懂的地方显式记 warning，不静默留空
-    for key, label in (('qty', '数量'), ('unit_price', '单价')):
+    for key, label in (
+        ('qty', '数量'),
+        ('material_unit_price', '材料单价'),
+        ('labor_unit_price', '人工单价'),
+        ('unit_price', '综合单价'),
+    ):
         if getattr(line, key) is None and _cell(row, header_map.get(key, -1)):
             quote.warnings.append(f'第 {row_no} 行「{label}」读不懂（原值 {_cell(row, header_map.get(key, -1))!r}）')
     quote.lines.append(line)
@@ -288,6 +332,9 @@ def parse_xlsx(raw: bytes) -> ParsedQuote:
         quote.warnings.append(f'币种识别为 {quote.currency}（一期不换算，原币种金额直接落库）')
     quote.title = _find_title(rows, header_idx)
 
+    # 表头同时出现「材料单价」+「人工单价」→ 新格式（一行两价）；只有「综合单价」→ 旧格式（分节）
+    two_price_format = 'material_unit_price' in header_map and 'labor_unit_price' in header_map
+
     current_section: str | None = None
     for row_no, row in enumerate(rows[header_idx + 1 :], start=header_idx + 2):
         kind = _classify_first_cell(next((c for c in row if c), None))
@@ -302,7 +349,7 @@ def parse_xlsx(raw: bytes) -> ParsedQuote:
         elif kind == 'work':
             current_section = 'WORK'
         else:
-            _emit_data_row(quote, row, row_no, current_section, header_map)
+            _emit_data_row(quote, row, row_no, current_section, header_map, two_price_format=two_price_format)
 
     if not quote.lines:
         quote.warnings.append('没有解析出任何数据行（可能表头识别错了）')
