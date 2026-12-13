@@ -62,6 +62,7 @@ const DISCIPLINE_OPTIONS = [
 
 const DOC_STATUS_OPTIONS = [
   { value: DOC_STATUS.pending, label: "Pending Review（未提交）" },
+  { value: DOC_STATUS.running, label: "审批中" },
   { value: DOC_STATUS.approved, label: "已批复" },
   { value: DOC_STATUS.approvedAsNoted, label: "批复（带意见）" },
 ]

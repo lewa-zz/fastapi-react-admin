@@ -32,6 +32,7 @@ from backend.plugin.wir.crud.crud_wir import wir_record_dao
 from backend.plugin.wir.model.wir import (
     DOC_STATUS_APPROVED,
     DOC_STATUS_PENDING,
+    DOC_STATUS_RUNNING,
     WirRecord,
 )
 from backend.plugin.workflow.enums import Action, InstanceStatus
@@ -162,6 +163,8 @@ class WirHandler:
         record = await wir_record_dao.get(db, biz_id) if biz_id is not None else None
         if record is None:
             raise errors.NotFoundError(msg=t('error.wir.record_not_found', pk=biz_id))
+        if record.doc_status == DOC_STATUS_RUNNING:
+            raise errors.ConflictError(msg=t('error.wir.flow_in_progress'))
         if record.doc_status != DOC_STATUS_PENDING:
             raise errors.ConflictError(msg=t('error.wir.already_settled', status=record.doc_status))
         running = await db.scalar(
@@ -209,9 +212,12 @@ class WirHandler:
         if event.status != InstanceStatus.approved:
             if event.status == InstanceStatus.rejected and biz_id is not None:
                 record = await wir_record_dao.get(db, biz_id)
-                if record is not None and event.opinion:
-                    # 驳回意见进「顾问意见」，批复状态保持 Pending Review，可重新发起
-                    record.comment = event.opinion
+                if record is not None:
+                    if event.opinion:
+                        # 驳回意见进「顾问意见」
+                        record.comment = event.opinion
+                    # 驳回：批复状态从 Running 改回 Pending Review，可重新发起
+                    record.doc_status = DOC_STATUS_PENDING
             return
         # approved 兜底：节点回调正常情况下已写，这里只补没写上的（拿回 / 重走等边缘情形）
         record = await wir_record_dao.get(db, biz_id) if biz_id is not None else None
@@ -222,7 +228,7 @@ class WirHandler:
             record.pmweb_no = form_data['f_pmweb_no']
         if not record.tml_no and form_data.get('f_tml_no'):
             record.tml_no = form_data['f_tml_no']
-        if record.doc_status == DOC_STATUS_PENDING:
+        if record.doc_status in (DOC_STATUS_PENDING, DOC_STATUS_RUNNING):
             record.doc_status = form_data.get('f_doc_status') or DOC_STATUS_APPROVED
         # 签字件：`f_cb_pdf` 是 sys_file 的 ID 数组，落进台账的是文件路径（`File.path`）
         paths = await _file_paths(db, form_data.get(_FIELD_CB_PDF) or [])

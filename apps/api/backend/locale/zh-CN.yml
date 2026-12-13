@@ -164,7 +164,7 @@ error:
     type_source_id_conflict: 类型 ID={source_id} 已被「{type_cn}」占用，请换一个 ID 或留空
     already_settled: 批复状态为「{status}」，已批复的记录不能再次发起流程
     flow_in_progress: 该记录正在审批中，请等流程结束后再操作
-    import_doc_status_unknown: 批复状态「{value}」不是合法取值（approved / approved as noted / Pending Review）
+    import_doc_status_unknown: 批复状态「{value}」不是合法取值（Pending Review / approved / approved as noted / Running）
   workorder:
     not_found: 工单 ID={pk} 不存在
   pm:

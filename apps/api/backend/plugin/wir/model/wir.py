@@ -30,13 +30,21 @@ _TML_NO_UNIQUE = (
     else sa.UniqueConstraint('tml_no', 'deleted', name='uk_wir_record_tml_no_deleted')
 )
 
-#: 批复状态三态（用户口径：默认 Pending Review，字段不能为空）。
+#: 批复状态（用户口径：默认 Pending Review，字段不能为空）。
 #: 存量归一：'Approved' → approved、'Approved as Noted' → approved as noted、
-#: NULL → Pending Review（见迁移 xxxxxx）
+#: NULL → Pending Review（见迁移 xxxxxx）。
+#: Running 是流程流转中的中间态（发起时写入、驳回改回 Pending Review、通过写 approved），
+#: 不是人工可选，不出现在编辑表单下拉里，只在列表与筛选里可见。
 DOC_STATUS_PENDING = 'Pending Review'
 DOC_STATUS_APPROVED = 'approved'
 DOC_STATUS_APPROVED_AS_NOTED = 'approved as noted'
-DOC_STATUS_CHOICES = frozenset({DOC_STATUS_PENDING, DOC_STATUS_APPROVED, DOC_STATUS_APPROVED_AS_NOTED})
+DOC_STATUS_RUNNING = 'Running'
+DOC_STATUS_CHOICES = frozenset({
+    DOC_STATUS_PENDING,
+    DOC_STATUS_APPROVED,
+    DOC_STATUS_APPROVED_AS_NOTED,
+    DOC_STATUS_RUNNING,
+})
 #: 已批复 = approved + approved as noted（统计口径）
 DOC_STATUS_SETTLED = (DOC_STATUS_APPROVED, DOC_STATUS_APPROVED_AS_NOTED)
 

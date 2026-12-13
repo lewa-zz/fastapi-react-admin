@@ -247,9 +247,10 @@ def test_flow_runs_to_approved_and_writes_back(client: TestClient, login: Login)
     pk = _create_record(client, login('sunqiang'), f'{_MARK} full')
     instance_id = _start_flow(client, login('sunqiang'), pk)
 
-    # 发起后 drt_submitted 已记
+    # 发起后 drt_submitted 已记，批复状态切到 Running（流转中）
     detail = ok(client.get(f'/sys/wir/{pk}', headers=login('sunqiang')))
     assert detail['drt_submitted'] is not None
+    assert detail['doc_status'] == 'Running', detail
 
     # PMX（zhoumin）填 PMWeb 编号 + 改后 PDF，同意
     pmx_pdf = _upload_file(client, login('zhoumin'), 'pmx.pdf')
@@ -265,7 +266,7 @@ def test_flow_runs_to_approved_and_writes_back(client: TestClient, login: Login)
     detail = ok(client.get(f'/sys/wir/{pk}', headers=login('sunqiang')))
     assert detail['pmweb_no'] == 'PMWEB-2026-001', detail
     assert detail['pmx_submitted'] is not None, detail
-    assert detail['doc_status'] == 'Pending Review', detail
+    assert detail['doc_status'] == 'Running', detail
 
     # CB（wangfang）填 TML 编号 + 签名 PDF + 批复状态，同意 → 流程结束
     cb_pdf = _upload_file(client, login('wangfang'), 'cb.pdf')

@@ -22,18 +22,20 @@ const col = createColumnHelper<typeof features, WirRecord>()
 
 type T = (k: string, vars?: Record<string, unknown>) => string
 
-/** 批复状态三态的色：已批复绿、带意见黄、未提交 / 审批中蓝 */
+/** 批复状态的色：已批复绿、带意见黄、未提交 / 审批中蓝 */
 const STATUS_TONE: Record<string, Tone> = {
   [DOC_STATUS.approved]: "success",
   [DOC_STATUS.approvedAsNoted]: "warning",
   [DOC_STATUS.pending]: "info",
+  [DOC_STATUS.running]: "info",
 }
 
-/** 批复状态三态的显示文案（键是后端存的英文值） */
+/** 批复状态的显示文案（键是后端存的英文值） */
 export const DOC_STATUS_LABEL: Record<string, string> = {
   [DOC_STATUS.approved]: "已批复",
   [DOC_STATUS.approvedAsNoted]: "批复（带意见）",
   [DOC_STATUS.pending]: "Pending Review",
+  [DOC_STATUS.running]: "审批中",
 }
 
 /**

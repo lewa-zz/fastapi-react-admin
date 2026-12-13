@@ -19,11 +19,12 @@ export type WirType = {
   type_en: string
 }
 
-/** 批复状态三态（后端 `wir_record.doc_status`，非空、默认 Pending Review） */
+/** 批复状态（后端 `wir_record.doc_status`，非空、默认 Pending Review；Running 是流转中态） */
 export const DOC_STATUS = {
   pending: "Pending Review",
   approved: "approved",
   approvedAsNoted: "approved as noted",
+  running: "Running",
 } as const
 
 /**

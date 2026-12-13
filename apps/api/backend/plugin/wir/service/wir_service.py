@@ -12,7 +12,7 @@ from backend.common.i18n import t
 from backend.common.pagination import paging_data
 from backend.plugin.wir.crud.crud_wir import wir_record_dao, wir_type_dao
 from backend.plugin.wir.handler import WIR_BIZ_TYPE, WIR_CODE
-from backend.plugin.wir.model.wir import DOC_STATUS_SETTLED, WirRecord, WirType
+from backend.plugin.wir.model.wir import DOC_STATUS_RUNNING, DOC_STATUS_SETTLED, WirRecord, WirType
 from backend.plugin.wir.schema.wir import (
     CreateWirRecordParam,
     CreateWirTypeParam,
@@ -246,6 +246,7 @@ class WirService:
             db, code=WIR_CODE, biz_id=pk, actor=actor, form_data={'f_doc_pdf': [str(stored.id)]}
         )
         record.drt_submitted = timezone.now()
+        record.doc_status = DOC_STATUS_RUNNING
         for i, eff in enumerate(effects):
             run_after_commit(db, f'wir:{pk}:{i}', eff)
         return inst
