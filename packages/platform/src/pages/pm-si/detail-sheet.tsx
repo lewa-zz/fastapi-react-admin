@@ -110,9 +110,9 @@ export function SiDetailSheet({
             <DetailIdRow label={t("指令单 ID")} value={current.id} labelWidth="w-24" />
             <Descriptions columns={2}>
               <DescriptionItem label={t("编号")} value={current.si_no} mono />
-              <DescriptionItem label={t("状态")} value={STATUS_LABEL[current.status] ?? current.status} />
+              <DescriptionItem label={t("状态")} value={t(STATUS_LABEL[current.status] ?? current.status)} />
               <DescriptionItem label={t("楼栋")} value={current.dc} />
-              <DescriptionItem label={t("标段")} value={PACK_LABEL[current.pack] ?? current.pack} />
+              <DescriptionItem label={t("标段")} value={t(PACK_LABEL[current.pack] ?? current.pack)} />
               <DescriptionItem label={t("发出方")} value={current.issued_by ?? "—"} />
               <DescriptionItem label={t("发出方编号")} value={current.issued_no ?? "—"} mono />
               <DescriptionItem label={t("收到日期")} value={current.issued_date ? formatDateTime(current.issued_date) : "—"} />
@@ -232,4 +232,16 @@ export function SiDetailSheet({
       </SheetContent>
     </Sheet>
   )
+}
+
+/**
+ * 抽取锚点 —— **永不调用**，只为让抽取器看见字面量。
+ *
+ * 本文件的这些标签表 —— `STATUS_LABEL` / `PACK_LABEL` 这两张表 —— 值都是中文原文，
+ * 渲染处用 `t(常量[x])` 翻（同 `_shared/status.tsx` 的 `STATUS_META`）。
+ * 但抽取器与 `i18n:check` 只认**字符串字面量**，静态分析看不进 `t(变量)`，
+ * 所以在这里再列一遍。加新文案时记得同步，否则 `pnpm i18n:check` 不会提醒漏翻。
+ */
+export function _i18nExtractionAnchors(t: (k: string) => string) {
+  return [t("草稿"), t("已发出"), t("已归档"), t("主楼")]
 }

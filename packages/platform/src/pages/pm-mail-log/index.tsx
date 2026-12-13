@@ -131,7 +131,7 @@ export function PmMailLogPage({
         header: t("业务类型"),
         cell: ({ getValue }) => {
           const value = getValue()
-          return <span className="whitespace-nowrap">{BIZ_TYPE_LABEL[value] ?? value}</span>
+          return <span className="whitespace-nowrap">{t(BIZ_TYPE_LABEL[value] ?? value)}</span>
         },
       }),
       col.accessor("biz_no", {
@@ -167,7 +167,7 @@ export function PmMailLogPage({
           const value = getValue()
           return (
             <StatusPill tone={RESULT_TONE[value] ?? "muted"}>
-              {RESULT_LABEL[value] ?? value}
+              {t(RESULT_LABEL[value] ?? value)}
             </StatusPill>
           )
         },
@@ -287,4 +287,16 @@ const COLUMN_LABELS: Record<string, string> = {
   result: "结果",
   error: "失败原因",
   created_time: "创建时间",
+}
+
+/**
+ * 抽取锚点 —— **永不调用**，只为让抽取器看见字面量。
+ *
+ * 本文件的这些标签表 —— `BIZ_TYPE_LABEL` / `RESULT_LABEL` 这两张表 —— 值都是中文原文，
+ * 渲染处用 `t(常量[x])` 翻（同 `_shared/status.tsx` 的 `STATUS_META`）。
+ * 但抽取器与 `i18n:check` 只认**字符串字面量**，静态分析看不进 `t(变量)`，
+ * 所以在这里再列一遍。加新文案时记得同步，否则 `pnpm i18n:check` 不会提醒漏翻。
+ */
+export function _i18nExtractionAnchors(t: (k: string) => string) {
+  return [t("指令单"), t("报价单"), t("成功"), t("失败")]
 }

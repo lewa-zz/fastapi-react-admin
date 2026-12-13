@@ -239,9 +239,9 @@ export function QuoteOutDetailSheet({
             <DetailIdRow label={t("报价单 ID")} value={current.id} labelWidth="w-24" />
             <Descriptions columns={2}>
               <DescriptionItem label={t("编号")} value={current.quote_no} mono />
-              <DescriptionItem label={t("状态")} value={STATUS_LABEL[current.status] ?? current.status} />
+              <DescriptionItem label={t("状态")} value={t(STATUS_LABEL[current.status] ?? current.status)} />
               <DescriptionItem label={t("楼栋")} value={current.dc} />
-              <DescriptionItem label={t("标段")} value={current.pack === "FITOUT" ? "FITOUT" : "主楼"} />
+              <DescriptionItem label={t("标段")} value={current.pack === "FITOUT" ? "FITOUT" : t("主楼")} />
               <DescriptionItem label={t("币种")} value={current.currency} />
               <DescriptionItem label={t("往来单位")} value={current.party_name ?? "—"} />
               {/* 指令单编号可点：跳到指令单台账并按编号搜一次（页面 router-独立，用 <Link>） */}
@@ -329,7 +329,7 @@ export function QuoteOutDetailSheet({
                       <tr key={r.id} className="border-b last:border-0">
                         <td className="px-2 py-2 whitespace-nowrap tabular-nums">{r.line_no}</td>
                         <td className="px-2 py-2 whitespace-nowrap">
-                          {r.item_type === "MATERIAL" ? "材料" : r.item_type === "WORK" ? "工作量" : "—"}
+                          {r.item_type === "MATERIAL" ? t("材料") : r.item_type === "WORK" ? t("工作量") : "—"}
                         </td>
                         <td className="px-2 py-2 max-w-[13rem]">
                           <div className="truncate" title={r.name_snapshot}>
@@ -570,4 +570,16 @@ export function QuoteOutDetailSheet({
       </SheetContent>
     </Sheet>
   )
+}
+
+/**
+ * 抽取锚点 —— **永不调用**，只为让抽取器看见字面量。
+ *
+ * 本文件的这些标签表 —— `STATUS_LABEL` 与明细行的类型、标段 —— 值都是中文原文，
+ * 渲染处用 `t(常量[x])` 翻（同 `_shared/status.tsx` 的 `STATUS_META`）。
+ * 但抽取器与 `i18n:check` 只认**字符串字面量**，静态分析看不进 `t(变量)`，
+ * 所以在这里再列一遍。加新文案时记得同步，否则 `pnpm i18n:check` 不会提醒漏翻。
+ */
+export function _i18nExtractionAnchors(t: (k: string) => string) {
+  return [t("草稿"), t("已确认"), t("已发送"), t("已归档"), t("主楼"), t("材料"), t("工作量")]
 }
