@@ -344,11 +344,15 @@ def test_export_has_two_sheets_with_out_price() -> None:
                 wb = load_workbook(io.BytesIO(raw))
                 assert wb.sheetnames == ['Materials', 'Works'], wb.sheetnames
                 ws = wb['Materials']
-                # 表头：序号/名称/规格/品牌/单位/数量/综合单价/合计
-                headers = [ws.cell(row=1, column=c).value for c in range(1, 9)]
-                assert headers[6] == '综合单价', headers
-                # 数据行第 2 行，单价列（第 7 列）= 报出价 115.0000
+                # 表头：序号/名称/规格/品牌/单位/数量/材料单价/人工单价/综合单价/合计（M5.2 拆三列）
+                headers = [ws.cell(row=1, column=c).value for c in range(1, 11)]
+                assert headers[6] == '材料单价', headers
+                assert headers[7] == '人工单价', headers
+                assert headers[8] == '综合单价', headers
+                # 数据行第 2 行：材料单价（第 7 列）= 报出价 115、人工单价（第 8 列）= 0、综合价（第 9 列）= 115
                 assert ws.cell(row=2, column=7).value == '115.0000', ws.cell(row=2, column=7).value
+                assert ws.cell(row=2, column=8).value == '0.0000', ws.cell(row=2, column=8).value
+                assert ws.cell(row=2, column=9).value == '115.0000', ws.cell(row=2, column=9).value
         finally:
             await engine.dispose()
 

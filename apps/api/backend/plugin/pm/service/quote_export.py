@@ -29,6 +29,7 @@ _THIN = Side(style='thin', color='BFBFBF')
 _BORDER = Border(left=_THIN, right=_THIN, top=_THIN, bottom=_THIN)
 
 #: 两个 sheet 共用的列定义：(表头, 取值函数)。金额 / 数量列右对齐。
+#: M5.2 起「综合单价」拆成「材料单价 + 人工单价 + 综合单价」三列（综合价 = 材料 + 人工，后端算）。
 _COLUMNS = (
     ('序号', lambda it: it.line_no),
     ('名称', lambda it: it.name_snapshot),
@@ -36,6 +37,8 @@ _COLUMNS = (
     ('品牌', lambda it: it.brand_snapshot),
     ('单位', lambda it: it.unit),
     ('数量', lambda it: _fmt_number(it.qty)),
+    ('材料单价', lambda it: _fmt_number(it.material_unit_price)),
+    ('人工单价', lambda it: _fmt_number(it.labor_unit_price)),
     ('综合单价', lambda it: _fmt_number(it.unit_price)),
     ('合计', lambda it: _fmt_number(it.amount)),
 )
@@ -49,10 +52,10 @@ def _fmt_number(value: Decimal | None) -> str | None:
 
 
 def _write_header(ws: Any, currency: str) -> None:
-    """写深蓝表头（白字），综合单价 / 合计两列带上币种。"""
+    """写深蓝表头（白字），单价 / 合计列带上币种。"""
     for idx, (header, _) in enumerate(_COLUMNS, start=1):
         text = header
-        if header in ('综合单价', '合计') and currency and currency != 'RMB':
+        if header in ('材料单价', '人工单价', '综合单价', '合计') and currency and currency != 'RMB':
             text = f'{header}（{currency}）'
         cell = ws.cell(row=1, column=idx, value=text)
         cell.fill = _HEADER_FILL
@@ -69,7 +72,7 @@ def _write_rows(ws: Any, items: list[PmQuoteItem]) -> int:
             value = getter(item)
             cell = ws.cell(row=row_idx, column=col_idx, value=value)
             cell.border = _BORDER
-            if _COLUMNS[col_idx - 1][0] in ('数量', '综合单价', '合计'):
+            if _COLUMNS[col_idx - 1][0] in ('数量', '材料单价', '人工单价', '综合单价', '合计'):
                 cell.alignment = Alignment(horizontal='right')
             else:
                 cell.alignment = Alignment(horizontal='left', vertical='center', wrap_text=True)
@@ -78,7 +81,7 @@ def _write_rows(ws: Any, items: list[PmQuoteItem]) -> int:
 
 
 def _write_subtotal(ws: Any, row: int, label: str, amount: Decimal, currency: str, n_cols: int) -> None:
-    """写一行小计 / 总计：金额落在「合计」列（第 8 列），其余合并。"""
+    """写一行小计 / 总计：金额落在「合计」列（最后一列），其余合并。"""
     ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=n_cols - 1)
     label_cell = ws.cell(row=row, column=1, value=label)
     label_cell.font = Font(bold=True)
@@ -127,7 +130,7 @@ def build_quote_xlsx(quote: PmQuote, items: list[PmQuoteItem]) -> bytes:
     )
 
     for ws in (ws_m, ws_w):
-        widths = (6, 30, 40, 14, 8, 10, 14, 14)
+        widths = (6, 30, 40, 14, 8, 10, 14, 14, 14, 14)
         for idx, width in enumerate(widths, start=1):
             ws.column_dimensions[get_column_letter(idx)].width = width
 
