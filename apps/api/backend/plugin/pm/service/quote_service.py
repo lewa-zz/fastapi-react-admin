@@ -842,6 +842,33 @@ class QuoteService:
                     operator_name=operator_name,
                 )
 
+            # 改人工价 + 写历史（对称材料价）：PRICE_UPDATE 直接写、PRICE_CONFLICT 点了才写；
+            # work_item 没有 price_source / material_code，直接构造历史行 + 就地改 in_price
+            should_write_labor_price = (
+                work_item is not None
+                and line.labor_unit_price is not None
+                and (
+                    line.labor_match_state == PmMatchState.price_update.value
+                    or (line.labor_match_state == PmMatchState.price_conflict.value and line.price_changed)
+                )
+            )
+            if should_write_labor_price:
+                db.add(
+                    PmPriceHistory(
+                        material_id=None,
+                        work_item_id=work_item.id,
+                        field=IN_PRICE,
+                        source_type='QUOTE',
+                        material_code=work_item.code,
+                        old_value=work_item.in_price,
+                        new_value=line.labor_unit_price,
+                        source_no=quote.quote_no,
+                        operator_id=operator_id,
+                        operator_name=operator_name,
+                    )
+                )
+                work_item.in_price = line.labor_unit_price
+
             item = PmQuoteItem(
                 quote_id=quote.id,
                 line_no=idx,

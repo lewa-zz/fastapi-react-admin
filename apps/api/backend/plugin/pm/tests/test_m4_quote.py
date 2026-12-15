@@ -497,3 +497,47 @@ def test_match_lines_handles_two_price_single_line() -> None:
             await engine.dispose()
 
     asyncio.run(_run())
+
+
+def test_confirm_writes_work_item_in_price_when_price_update() -> None:
+    """报入单确认：人工行 labor_match_state=PRICE_UPDATE → 写 work_item.in_price + 历史（work_item_id 非空）。"""
+
+    async def _run() -> None:
+        engine = create_database_async_engine(get_database_url(unittest=True))
+        maker = create_database_async_session(engine)
+        try:
+            async with maker.begin() as db:
+                # 人工主数据 in_price 为空 → 匹配到后判 PRICE_UPDATE
+                db.add(PmWorkItem(code='WK-人工价', name_cn='人工改价行', unit='米', in_price=None))
+                await db.flush()
+                quote = await _make_quote(db)
+
+                lines = await match_lines(
+                    db,
+                    [line(name='人工改价行', unit='米', unit_price='80', item_type='WORK')],
+                )
+                assert lines[0].labor_match_state == PmMatchState.price_update.value
+
+                await quote_service.confirm_quote(
+                    db,
+                    quote.id,
+                    lines=lines,
+                    currency='RMB',
+                    confirmed_by='测试员',
+                    operator_id=None,
+                    operator_name='测试员',
+                )
+
+                work_item = (await db.scalars(select(PmWorkItem).where(PmWorkItem.code == 'WK-人工价'))).one()
+                assert work_item.in_price == Decimal('80.0000'), '人工报入价写进 work_item.in_price'
+
+                history = list((await db.scalars(select(PmPriceHistory))).all())
+                assert len(history) == 1
+                assert history[0].work_item_id == work_item.id, '人工历史记 work_item_id'
+                assert history[0].material_id is None
+                assert history[0].field == 'in_price'
+                assert history[0].new_value == Decimal('80.0000')
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_run())
